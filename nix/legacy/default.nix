@@ -10,6 +10,13 @@ let
     })
     { inherit system; };
 
+  pkgs-2605 = import
+    (builtins.fetchTarball {
+      url = "https://github.com/NixOS/nixpkgs/archive/c508844df6c28fa6dabc1b6af70f3ccbd65c5201.tar.gz";
+      sha256 = "1qna2ba5v8vg2hbw1kvylgajfwmiv83mx3jwfplwblzlgimhvvp9";
+    })
+    { inherit system; };
+
   pkgs-2305 = import
     (builtins.fetchTarball {
       url = "https://github.com/NixOS/nixpkgs/archive/70bdadeb94ffc8806c0570eb5c2695ad29f0e421.tar.gz";
@@ -48,5 +55,6 @@ in
     zig0_10 = pkgs-2405.zig_0_10;
     zig0_11 = pkgs-2405.zig_0_11;
     zig0_12 = pkgs-2405.zig_0_12;
+    zig0_13 = pkgs-2605.zig_0_13;
   };
 }
