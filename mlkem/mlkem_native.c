@@ -96,6 +96,8 @@
 #if defined(MLK_SYS_PPC64LE)
 #include "src/native/ppc64le/src/consts.c"
 #endif
+#if defined(MLK_SYS_RISCV32)
+#endif
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 
 #if defined(MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202)
@@ -507,12 +509,6 @@
 #undef MLK_NTT_BOUND
 /* mlkem/src/native/meta.h */
 #undef MLK_NATIVE_META_H
-/* mlkem/src/native/rv32im/fastmul.h */
-#undef MLK_ARITH_BACKEND_RV32IM
-#undef MLK_NATIVE_RV32IM_FASTMUL_H
-#undef MLK_RV32IM_NEED_FASTMUL
-/* mlkem/src/native/rv32im/src/arith_native_rv32im.h */
-#undef MLK_NATIVE_RV32IM_SRC_ARITH_NATIVE_RV32IM_H
 #if defined(MLK_SYS_AARCH64)
 /*
  * Undefine macros from native code (Arith, AArch64)
@@ -706,6 +702,17 @@
 #undef MLK_PPC_ZETA_NTT_TW_OFFSET
 #undef mlk_ppc_qdata
 #endif /* MLK_SYS_PPC64LE */
+#if defined(MLK_SYS_RISCV32)
+/*
+ * Undefine macros from native code (Arith, RV32IM)
+ */
+/* mlkem/src/native/rv32im/fastmul.h */
+#undef MLK_ARITH_BACKEND_RV32IM
+#undef MLK_NATIVE_RV32IM_FASTMUL_H
+#undef MLK_RV32IM_NEED_FASTMUL
+/* mlkem/src/native/rv32im/src/arith_native_rv32im.h */
+#undef MLK_NATIVE_RV32IM_SRC_ARITH_NATIVE_RV32IM_H
+#endif /* MLK_SYS_RISCV32 */
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 /* mlkem/src/sys.h */
 #undef MLK_ALIGN
