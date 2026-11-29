@@ -140,8 +140,8 @@ jobs:
           check_namespace: 'false'
       - name: build + test (cross, opt)
         uses: ./.github/actions/functest
-        # There is no native code yet on riscv32 or AArch64_be, so no point running opt tests
-        if: ${{ matrix.target.platform != 'native' && (matrix.target.arch != 'riscv32' && matrix.target.arch != 'aarch64_be') }}
+        # There is no native code yet on AArch64_be, so no point running opt tests
+        if: ${{ matrix.target.platform != 'native' && matrix.target.arch != 'aarch64_be' }}
         with:
           nix-shell: ${{ matrix.target.nix_shell }}
           nix-cache: ${{ matrix.target.platform == 'native' && 'false' || 'true' }}
@@ -152,8 +152,8 @@ jobs:
           opt: 'opt'
       - name: build + test (cross, opt, +debug)
         uses: ./.github/actions/functest
-        # There is no native code yet on riscv32 or AArch64_be, so no point running opt tests
-        if: ${{ matrix.target.platform != 'native' && (matrix.target.arch != 'riscv32' && matrix.target.arch != 'aarch64_be') }}
+        # There is no native code yet on AArch64_be, so no point running opt tests
+        if: ${{ matrix.target.platform != 'native' && matrix.target.arch != 'aarch64_be' }}
         with:
           nix-shell: ${{ matrix.target.nix_shell }}
           nix-cache: ${{ matrix.target.platform == 'native' && 'false' || 'true' }}
