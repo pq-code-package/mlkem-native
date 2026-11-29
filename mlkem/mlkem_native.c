@@ -507,6 +507,12 @@
 #undef MLK_NTT_BOUND
 /* mlkem/src/native/meta.h */
 #undef MLK_NATIVE_META_H
+/* mlkem/src/native/rv32im/fastmul.h */
+#undef MLK_ARITH_BACKEND_RV32IM
+#undef MLK_NATIVE_RV32IM_FASTMUL_H
+#undef MLK_RV32IM_NEED_FASTMUL
+/* mlkem/src/native/rv32im/src/arith_native_rv32im.h */
+#undef MLK_NATIVE_RV32IM_SRC_ARITH_NATIVE_RV32IM_H
 #if defined(MLK_SYS_AARCH64)
 /*
  * Undefine macros from native code (Arith, AArch64)
@@ -726,6 +732,7 @@
 #undef MLK_SYS_PPC64LE
 #undef MLK_SYS_PPC64LE_POWER8_VECTOR
 #undef MLK_SYS_RISCV32
+#undef MLK_SYS_RISCV32_M
 #undef MLK_SYS_RISCV64
 #undef MLK_SYS_RISCV64_RVV
 #undef MLK_SYS_WINDOWS
