@@ -5,7 +5,7 @@
 # Definitions added by loading proofs/hol_light/x86_64/proofs/keccak_avx512_utils.ml.
 # The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
 # pin: hol_light https://github.com/jrh13/hol-light/commit/9b510bc76da4cecf6e509be44d327c9236ec273f
-# pin: s2n_bignum https://github.com/awslabs/s2n-bignum/commit/1d097f630f0ca91cc2271491b9dd57dc9c9023a5
+# pin: s2n_bignum https://github.com/awslabs/s2n-bignum/commit/67f472f3217d5b734e1e7a05d4cbc1477e7eec38
 # source: proofs/hol_light/x86_64/proofs/keccak_avx512_utils.ml ca6a4cd2d7422bbf30308eb73a80d793940c6bdbc985c612a667de7a296c7762
 
 definition keccak_avx512_layout0

@@ -5,7 +5,7 @@
 # Definitions added by loading s2n_bignum/x86/proofs/base.ml, s2n_bignum/x86/proofs/consttime.ml, s2n_bignum/common/misc.ml, and the HOL Light libraries that these load.
 # The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
 # pin: hol_light https://github.com/jrh13/hol-light/commit/9b510bc76da4cecf6e509be44d327c9236ec273f
-# pin: s2n_bignum https://github.com/awslabs/s2n-bignum/commit/1d097f630f0ca91cc2271491b9dd57dc9c9023a5
+# pin: s2n_bignum https://github.com/awslabs/s2n-bignum/commit/67f472f3217d5b734e1e7a05d4cbc1477e7eec38
 
 definition ITER
   |- (ITER : num -> ('?1 -> '?1) -> '?1 -> '?1)
@@ -1161,11 +1161,12 @@ definition _<EventLoad>
          _mk_address_uarch_event ((\a:('A word # num).
            CONSTR 0
              (a
-             , (@v:('A word # 'A word). T)
-               , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
+             , (@v:('A word # 'A word # bool). T)
+               , (@v:(int64 # int64). T)
+                 , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
              (\n:num.
-               (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                   (int64 # num) # int64) recspace))) a))
+               (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                   (int64 # int64 # num) # (int64 # num) # int64) recspace))) a))
 
 definition _<EventStore>
   |- (_<EventStore> : 'A word # num -> 'A address_uarch_event)
@@ -1173,55 +1174,73 @@ definition _<EventStore>
          _mk_address_uarch_event ((\a:('A word # num).
            CONSTR (SUC 0)
              (a
-             , (@v:('A word # 'A word). T)
-               , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
+             , (@v:('A word # 'A word # bool). T)
+               , (@v:(int64 # int64). T)
+                 , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
              (\n:num.
-               (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                   (int64 # num) # int64) recspace))) a))
+               (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                   (int64 # int64 # num) # (int64 # num) # int64) recspace))) a))
 
 definition _<EventJump>
-  |- (_<EventJump> : 'A word # 'A word -> 'A address_uarch_event)
-     = (\a:('A word # 'A word).
-         _mk_address_uarch_event ((\a:('A word # 'A word).
+  |- (_<EventJump> : 'A word # 'A word # bool -> 'A address_uarch_event)
+     = (\a:('A word # 'A word # bool).
+         _mk_address_uarch_event ((\a:('A word # 'A word # bool).
            CONSTR (SUC (SUC 0))
              ((@v:('A word # num). T)
-             , a, (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
+             , a
+               , (@v:(int64 # int64). T)
+                 , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
              (\n:num.
-               (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                   (int64 # num) # int64) recspace))) a))
+               (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                   (int64 # int64 # num) # (int64 # num) # int64) recspace))) a))
+
+definition _<EventDIV>
+  |- (_<EventDIV> : int64 # int64 -> 'A address_uarch_event)
+     = (\a:(int64 # int64).
+         _mk_address_uarch_event ((\a:(int64 # int64).
+           CONSTR (SUC (SUC (SUC 0)))
+             ((@v:('A word # num). T)
+             , (@v:('A word # 'A word # bool). T)
+               , a, (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
+             (\n:num.
+               (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                   (int64 # int64 # num) # (int64 # num) # int64) recspace))) a))
 
 definition _<EventX86PEXT>
   |- (_<EventX86PEXT> : int64 # int64 # num -> 'A address_uarch_event)
      = (\a:(int64 # int64 # num).
          _mk_address_uarch_event ((\a:(int64 # int64 # num).
-           CONSTR (SUC (SUC (SUC 0)))
+           CONSTR (SUC (SUC (SUC (SUC 0))))
              ((@v:('A word # num). T)
-             , (@v:('A word # 'A word). T), a, (@v:(int64 # num). T), (@v:int64. T))
+             , (@v:('A word # 'A word # bool). T)
+               , (@v:(int64 # int64). T), a, (@v:(int64 # num). T), (@v:int64. T))
              (\n:num.
-               (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                   (int64 # num) # int64) recspace))) a))
+               (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                   (int64 # int64 # num) # (int64 # num) # int64) recspace))) a))
 
 definition _<EventX86POPCNT>
   |- (_<EventX86POPCNT> : int64 # num -> 'A address_uarch_event)
      = (\a:(int64 # num).
          _mk_address_uarch_event ((\a:(int64 # num).
-           CONSTR (SUC (SUC (SUC (SUC 0))))
+           CONSTR (SUC (SUC (SUC (SUC (SUC 0)))))
              ((@v:('A word # num). T)
-             , (@v:('A word # 'A word). T), (@v:(int64 # int64 # num). T), a, (@v:int64. T))
+             , (@v:('A word # 'A word # bool). T)
+               , (@v:(int64 # int64). T), (@v:(int64 # int64 # num). T), a, (@v:int64. T))
              (\n:num.
-               (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                   (int64 # num) # int64) recspace))) a))
+               (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                   (int64 # int64 # num) # (int64 # num) # int64) recspace))) a))
 
 definition _<EventX86Opmask>
   |- (_<EventX86Opmask> : int64 -> 'A address_uarch_event)
      = (\a:int64.
          _mk_address_uarch_event ((\a:int64.
-           CONSTR (SUC (SUC (SUC (SUC (SUC 0)))))
+           CONSTR (SUC (SUC (SUC (SUC (SUC (SUC 0))))))
              ((@v:('A word # num). T)
-             , (@v:('A word # 'A word). T), (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), a)
+             , (@v:('A word # 'A word # bool). T)
+               , (@v:(int64 # int64). T), (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), a)
              (\n:num.
-               (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                   (int64 # num) # int64) recspace))) a))
+               (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                   (int64 # int64 # num) # (int64 # num) # int64) recspace))) a))
 
 definition EventLoad
   |- (EventLoad : 'A word # num -> 'A address_uarch_event)
@@ -1232,8 +1251,12 @@ definition EventStore
      = (_<EventStore> : 'A word # num -> 'A address_uarch_event)
 
 definition EventJump
-  |- (EventJump : 'A word # 'A word -> 'A address_uarch_event)
-     = (_<EventJump> : 'A word # 'A word -> 'A address_uarch_event)
+  |- (EventJump : 'A word # 'A word # bool -> 'A address_uarch_event)
+     = (_<EventJump> : 'A word # 'A word # bool -> 'A address_uarch_event)
+
+definition EventDIV
+  |- (EventDIV : int64 # int64 -> 'A address_uarch_event)
+     = (_<EventDIV> : int64 # int64 -> 'A address_uarch_event)
 
 definition EventX86PEXT
   |- (EventX86PEXT : int64 # int64 # num -> 'A address_uarch_event)
@@ -17397,7 +17420,7 @@ definition x86_PXOR
 definition x86_CALL
   |- x86_CALL
      = (\_1:int64 _2:x86state.
-         (,,) (:= events (CONS (EventJump (read RIP _2, _1)) (read events _2)))
+         (,,) (:= events (CONS (EventJump (read RIP _2, _1, T)) (read events _2)))
            (x86_PUSH RIP ,, := RIP _1)
            _2)
 
@@ -17408,7 +17431,7 @@ definition x86_RET
          let p':int64 = word_add p (word 8 : int64)
          and ip':int64 = read (memory :> bytes64 p) _1 in
          (,,)
-           (:= events (CONS (EventJump (read RIP _1, ip'))
+           (:= events (CONS (EventJump (read RIP _1, ip', T))
              (CONS (EventLoad (p, 8)) (read events _1))))
            (:= RSP p' ,, := RIP ip')
            _1)
@@ -19339,7 +19362,7 @@ definition add_mask_event
                    _UNGUARDED_PATTERN (GEQ _ "GEN%PVAR%9") (GEQ ((=) s0) "GEN%PVAR%10")))))
 
 definition x86_execute
-  sha256 88ffd06f43a7975159a1bc8b4ab8394ead9ccc8d8436805b86bcfc5b8525dec2 (2878027 characters, not shown)
+  sha256 8275db27bfa2fabf49d904ce2a4216cbe248e5630fefe39437525a10e74d6727 (2876721 characters, not shown)
 
 definition x86
   |- x86
@@ -19624,87 +19647,105 @@ typedef component
        = {r:('S -> 'V) # ('V -> 'S -> 'S)})
 
 typedef address_uarch_event
-  |- (\a:((('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) # int64)
-         recspace).
-       !address_uarch_event':((('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                (int64 # num) # int64) recspace -> bool).
-         (!a:((('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) #
-               int64) recspace).
+  |- (\a:((('A word # num) # ('A word # 'A word # bool) # (int64 # int64) # (int64 # int64 # num) #
+           (int64 # num) # int64) recspace).
+       !address_uarch_event':((('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                (int64 # int64 # num) # (int64 # num) # int64) recspace -> bool).
+         (!a:((('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+               (int64 # int64 # num) # (int64 # num) # int64) recspace).
            (?a:('A word # num).
-             {a:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) #
-                 int64) recspace}
+             {a:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                 (int64 # int64 # num) # (int64 # num) # int64) recspace}
              = (\a:('A word # num).
                  CONSTR 0
                    (a
-                   , (@v:('A word # 'A word). T)
-                     , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
+                   , (@v:('A word # 'A word # bool). T)
+                     , (@v:(int64 # int64). T)
+                       , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
                    (\n:num.
-                     (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                         (int64 # num) # int64) recspace))) a)
+                     (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                         (int64 # int64 # num) # (int64 # num) # int64) recspace))) a)
            \/ (?a:('A word # num).
-                {a:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) #
-                    int64) recspace}
+                {a:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                    (int64 # int64 # num) # (int64 # num) # int64) recspace}
                 = (\a:('A word # num).
                     CONSTR (SUC 0)
                       (a
-                      , (@v:('A word # 'A word). T)
-                        , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
+                      , (@v:('A word # 'A word # bool). T)
+                        , (@v:(int64 # int64). T)
+                          , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
                       (\n:num.
-                        (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                            (int64 # num) # int64) recspace))) a)
-           \/ (?a:('A word # 'A word).
-                {a:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) #
-                    int64) recspace}
-                = (\a:('A word # 'A word).
+                        (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                            (int64 # int64 # num) # (int64 # num) # int64) recspace))) a)
+           \/ (?a:('A word # 'A word # bool).
+                {a:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                    (int64 # int64 # num) # (int64 # num) # int64) recspace}
+                = (\a:('A word # 'A word # bool).
                     CONSTR (SUC (SUC 0))
                       ((@v:('A word # num). T)
-                      , a, (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
+                      , a
+                        , (@v:(int64 # int64). T)
+                          , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
                       (\n:num.
-                        (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                            (int64 # num) # int64) recspace))) a)
-           \/ (?a:(int64 # int64 # num).
-                {a:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) #
-                    int64) recspace}
-                = (\a:(int64 # int64 # num).
+                        (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                            (int64 # int64 # num) # (int64 # num) # int64) recspace))) a)
+           \/ (?a:(int64 # int64).
+                {a:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                    (int64 # int64 # num) # (int64 # num) # int64) recspace}
+                = (\a:(int64 # int64).
                     CONSTR (SUC (SUC (SUC 0)))
                       ((@v:('A word # num). T)
-                      , (@v:('A word # 'A word). T), a, (@v:(int64 # num). T), (@v:int64. T))
+                      , (@v:('A word # 'A word # bool). T)
+                        , a, (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), (@v:int64. T))
                       (\n:num.
-                        (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                            (int64 # num) # int64) recspace))) a)
-           \/ (?a:(int64 # num).
-                {a:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) #
-                    int64) recspace}
-                = (\a:(int64 # num).
+                        (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                            (int64 # int64 # num) # (int64 # num) # int64) recspace))) a)
+           \/ (?a:(int64 # int64 # num).
+                {a:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                    (int64 # int64 # num) # (int64 # num) # int64) recspace}
+                = (\a:(int64 # int64 # num).
                     CONSTR (SUC (SUC (SUC (SUC 0))))
                       ((@v:('A word # num). T)
-                      , (@v:('A word # 'A word). T)
-                        , (@v:(int64 # int64 # num). T), a, (@v:int64. T))
+                      , (@v:('A word # 'A word # bool). T)
+                        , (@v:(int64 # int64). T), a, (@v:(int64 # num). T), (@v:int64. T))
                       (\n:num.
-                        (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                            (int64 # num) # int64) recspace))) a)
-           \/ (?a:int64.
-                {a:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) #
-                    int64) recspace}
-                = (\a:int64.
+                        (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                            (int64 # int64 # num) # (int64 # num) # int64) recspace))) a)
+           \/ (?a:(int64 # num).
+                {a:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                    (int64 # int64 # num) # (int64 # num) # int64) recspace}
+                = (\a:(int64 # num).
                     CONSTR (SUC (SUC (SUC (SUC (SUC 0)))))
                       ((@v:('A word # num). T)
-                      , (@v:('A word # 'A word). T)
-                        , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), a)
+                      , (@v:('A word # 'A word # bool). T)
+                        , (@v:(int64 # int64). T), (@v:(int64 # int64 # num). T), a, (@v:int64. T))
                       (\n:num.
-                        (BOTTOM : (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) #
-                            (int64 # num) # int64) recspace))) a)
+                        (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                            (int64 # int64 # num) # (int64 # num) # int64) recspace))) a)
+           \/ (?a:int64.
+                {a:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                    (int64 # int64 # num) # (int64 # num) # int64) recspace}
+                = (\a:int64.
+                    CONSTR (SUC (SUC (SUC (SUC (SUC (SUC 0))))))
+                      ((@v:('A word # num). T)
+                      , (@v:('A word # 'A word # bool). T)
+                        , (@v:(int64 # int64). T)
+                          , (@v:(int64 # int64 # num). T), (@v:(int64 # num). T), a)
+                      (\n:num.
+                        (BOTTOM : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+                            (int64 # int64 # num) # (int64 # num) # int64) recspace))) a)
            ==> address_uarch_event' a)
-         ==> address_uarch_event' a) {r:(('A word # num) # ('A word # 'A word) #
-         (int64 # int64 # num) # (int64 # num) # int64) recspace}
+         ==> address_uarch_event' a) {r:(('A word # num) # ('A word # 'A word # bool) #
+         (int64 # int64) # (int64 # int64 # num) # (int64 # num) # int64) recspace}
      = ((_dest_address_uarch_event : 'A address_uarch_event ->
-           (('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) # int64)
-             recspace) ((_mk_address_uarch_event : (('A word # num) # ('A word # 'A word) #
-               (int64 # int64 # num) # (int64 # num) # int64) recspace -> 'A address_uarch_event)
-         {r:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) # int64)
-           recspace})
-       = {r:(('A word # num) # ('A word # 'A word) # (int64 # int64 # num) # (int64 # num) # int64)
-           recspace})
+           (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) # (int64 # int64 # num) #
+               (int64 # num) # int64) recspace) ((_mk_address_uarch_event
+         : (('A word # num) # ('A word # 'A word # bool) # (int64 # int64) # (int64 # int64 # num) #
+                 (int64 # num) # int64) recspace -> 'A address_uarch_event)
+         {r:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+             (int64 # int64 # num) # (int64 # num) # int64) recspace})
+       = {r:(('A word # num) # ('A word # 'A word # bool) # (int64 # int64) #
+             (int64 # int64 # num) # (int64 # num) # int64) recspace})
 
 typedef wordsize
   |- (\a:(bool recspace).

@@ -1342,7 +1342,7 @@ let KECCAK_F1600_X4_NOIBT_SUBROUTINE_SAFE = time prove
   EXISTS_TAC
    `\(rc_pointer:int64) (rho8_ptr:int64) (rho56_ptr:int64)
      (bitstate_in:int64) (pc:num) (stackpointer:int64) (returnaddress:int64).
-       CONS (EventJump (word(pc + LENGTH keccak_f1600_x4_avx2_tmc):int64, returnaddress))
+       CONS (EventJump (word(pc + LENGTH keccak_f1600_x4_avx2_tmc):int64, returnaddress,T))
          (CONS (EventLoad (stackpointer, 8))
             (inner_f_events rc_pointer rho8_ptr rho56_ptr bitstate_in pc
                (word_sub
@@ -1400,7 +1400,7 @@ let KECCAK_F1600_X4_NOIBT_SUBROUTINE_SAFE = time prove
   (* Witness for the post-condition's `e2` matches the wrapper f_events
      specialized at the concrete arguments. *)
   EXISTS_TAC
-   `CONS (EventJump (word(pc + LENGTH keccak_f1600_x4_avx2_tmc):int64, returnaddress:int64))
+   `CONS (EventJump (word(pc + LENGTH keccak_f1600_x4_avx2_tmc):int64, returnaddress:int64,T))
       (CONS (EventLoad (stackpointer:int64, 8))
          ((inner_f_events:int64->int64->int64->int64->num->int64->uarch_event list)
             rc_pointer rho8_ptr rho56_ptr bitstate_in pc
