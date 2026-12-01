@@ -242,10 +242,12 @@ def run_encaps_test(data_file):
             check_known_fields("encaps", tc)
             info(f"  tcId={tc['tcId']} ... ", end="")
             out = run_binary([binary, "encaps", f"ek={tc['ek']}", f"m={tc['m']}"])
+            # _error: the binary failed, which is never an expected result
+            require("_error" not in out, f"binary error on tcId={tc['tcId']}")
             if tc["result"] == "invalid":
-                # _error: non-zero exit code; decode_error: explicit validation failure
+                # decode_error: explicit validation failure; valid=0: rejected key
                 require(
-                    "_error" in out or "decode_error" in out,
+                    "decode_error" in out or out.get("valid") == "0",
                     f"binary success on invalid tcId={tc['tcId']}",
                 )
             elif tc["result"] == "valid":
@@ -280,10 +282,12 @@ def run_semi_expanded_decaps_test(data_file):
             check_known_fields("semi_expanded_decaps", tc)
             info(f"  tcId={tc['tcId']} ... ", end="")
             out = run_binary([binary, "decaps", f"dk={tc['dk']}", f"c={tc['c']}"])
+            # _error: the binary failed, which is never an expected result
+            require("_error" not in out, f"binary error on tcId={tc['tcId']}")
             if tc["result"] == "invalid":
-                # _error: non-zero exit code; decode_error: explicit validation failure
+                # decode_error: explicit validation failure; valid=0: rejected key
                 require(
-                    "_error" in out or "decode_error" in out,
+                    "decode_error" in out or out.get("valid") == "0",
                     f"binary success on invalid tcId={tc['tcId']}",
                 )
             elif tc["result"] == "valid":
@@ -333,10 +337,12 @@ def run_combined_test(data_file):
             # Decapsulate
             dk = keygen_out["dk"]
             decaps_out = run_binary([binary, "decaps", f"dk={dk}", f"c={tc['c']}"])
+            # _error: the binary failed, which is never an expected result
+            require("_error" not in decaps_out, f"binary error on tcId={tc['tcId']}")
             if tc["result"] == "invalid":
-                # _error: non-zero exit code; decode_error: explicit validation failure
+                # decode_error: explicit validation failure; valid=0: rejected key
                 require(
-                    "_error" in decaps_out or "decode_error" in decaps_out,
+                    "decode_error" in decaps_out or decaps_out.get("valid") == "0",
                     f"binary success on invalid tcId={tc['tcId']}",
                 )
             elif tc["result"] == "valid":

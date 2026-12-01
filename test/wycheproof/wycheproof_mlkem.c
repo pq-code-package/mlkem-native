@@ -162,6 +162,7 @@ int main(int argc, char *argv[])
     unsigned char m[MLKEM_SYMBYTES];
     unsigned char ct[MLKEM_CT_BYTES];
     unsigned char ss[MLKEM_BYTES];
+    int rc;
 
     if (argc != 4)
     {
@@ -175,7 +176,14 @@ int main(int argc, char *argv[])
       return 0;
     }
 
-    CHECK_ERR(mlk_kem_enc_derand(ct, ss, ek, m), 0);
+    rc = mlk_kem_enc_derand(ct, ss, ek, m);
+    /* Report a rejected key; any other failure is an error. */
+    if (rc == MLK_ERR_INVALID_PK)
+    {
+      printf("valid=0\n");
+      return 0;
+    }
+    CHECK_ERR(rc, 0);
     print_hex("c", ct, sizeof(ct));
     print_hex("K", ss, sizeof(ss));
   }
@@ -188,6 +196,7 @@ int main(int argc, char *argv[])
     unsigned char dk[MLKEM_SK_BYTES];
     unsigned char c[MLKEM_CT_BYTES];
     unsigned char ss[MLKEM_BYTES];
+    int rc;
 
     if (argc != 4)
     {
@@ -206,7 +215,14 @@ int main(int argc, char *argv[])
       return 0;
     }
 
-    CHECK_ERR(mlk_kem_dec(ss, c, dk), 0);
+    rc = mlk_kem_dec(ss, c, dk);
+    /* Report a rejected key; any other failure is an error. */
+    if (rc == MLK_ERR_INVALID_SK)
+    {
+      printf("valid=0\n");
+      return 0;
+    }
+    CHECK_ERR(rc, 0);
     print_hex("K", ss, sizeof(ss));
   }
   else
