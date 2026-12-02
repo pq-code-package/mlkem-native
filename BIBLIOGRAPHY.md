@@ -262,6 +262,7 @@ source code and documentation.
 * Referenced from:
   - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i](dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i](dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i](dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i)
 
@@ -340,6 +341,7 @@ source code and documentation.
 * Referenced from:
   - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i](dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i](dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i](dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i)
 

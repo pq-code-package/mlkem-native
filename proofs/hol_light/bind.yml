@@ -215,6 +215,11 @@ poly_mulcache_compute_avx2_asm:
   sha256:
     mlkem_mulcache_compute_mc: acbc0b0754b8003a6edb95bb3753ee1d9e68f16499ef419c2b1b7a9f7ec4957c
     mlkem_mulcache_compute_tmc: d9d7b656679bb175b9d9e8f2c417e3742e8feb2e3db3c0dc442bd42b6e5f8369
+poly_mulcache_compute_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_poly_mulcache_compute_rv32im_asm
+  sha256:
+    mlkem_poly_mulcache_compute_mc: 9cc8977f61ffb8008eea255f82b3751db3a9920df62f4ef5d24344c773487575
 poly_reduce_aarch64_asm:
   arch: aarch64
   function: mlkem_poly_reduce_aarch64_asm

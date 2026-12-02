@@ -33,6 +33,7 @@ OBJ = mlkem/mlkem_ntt_rv32im_asm.o \
       mlkem/mlkem_intt_rv32im_asm.o \
       mlkem/mlkem_poly_reduce_rv32im_asm.o \
       mlkem/mlkem_poly_tomont_rv32im_asm.o \
+      mlkem/mlkem_poly_mulcache_compute_rv32im_asm.o \
 
 $(OBJ): %.o : %.S
 	@echo "Preparing $@ ..."

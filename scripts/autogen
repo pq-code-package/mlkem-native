@@ -1118,6 +1118,13 @@ def gen_rv32im_inv_ntt_zetas():
             yield rv32im_plantard_constant(rv32im_zeta(2**layer - 1 - s))
 
 
+def gen_rv32im_mulcache_zetas():
+    """Yield the Plantard constants for the multiplication cache: entry i
+    multiplies by zeta_{64+i}, the twiddle of block i of the last layer."""
+    for i in range(64):
+        yield rv32im_plantard_constant(rv32im_zeta(64 + i))
+
+
 def gen_rv32im_zeta_file():
     def gen():
         yield from gen_header()
@@ -1130,8 +1137,8 @@ def gen_rv32im_zeta_file():
         yield ""
         yield "/*"
         yield " * Tables of Plantard twiddle constants used in the RV32-IM"
-        yield " * forward and inverse NTT, in the order the assembly consumes them."
-        yield " * See autogen for details."
+        yield " * forward NTT, inverse NTT and multiplication cache, in the order"
+        yield " * the assembly consumes them. See autogen for details."
         yield " */"
         yield from emit_c_array(
             "const int32_t",
@@ -1147,6 +1154,12 @@ def gen_rv32im_zeta_file():
             gen_rv32im_inv_ntt_zetas(),
         )
         yield "#endif"
+        yield ""
+        yield from emit_c_array(
+            "const int32_t",
+            "mlk_rv32im_mulcache_zetas",
+            gen_rv32im_mulcache_zetas(),
+        )
         yield ""
         yield "#else"
         yield ""
@@ -1171,6 +1184,7 @@ def gen_rv32im_hol_light_zeta_file():
         for name, g in [
             ("rv32_mlkem_ntt_zetas", gen_rv32im_fwd_ntt_zetas()),
             ("rv32_mlkem_intt_zetas", gen_rv32im_inv_ntt_zetas()),
+            ("rv32_mlkem_mulcache_zetas", gen_rv32im_mulcache_zetas()),
         ]:
             yield f"let {name} = define `{name}:int list = ["
             yield from print_hol_light_array(g, entries_per_line=4)
@@ -4010,6 +4024,7 @@ RV32IM_KERNELS = [
         "intt",
         "poly_reduce",
         "poly_tomont",
+        "poly_mulcache_compute",
     )
 ]
 RV32IM_HOL_LIGHT_PROVED = [
@@ -4017,6 +4032,7 @@ RV32IM_HOL_LIGHT_PROVED = [
     ("intt", ""),
     ("poly_reduce", ""),
     ("poly_tomont", ""),
+    ("poly_mulcache_compute", ""),
 ]
 
 

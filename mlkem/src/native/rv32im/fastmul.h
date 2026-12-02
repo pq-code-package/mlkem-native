@@ -33,6 +33,7 @@
 #define MLK_USE_NATIVE_INTT
 #define MLK_USE_NATIVE_POLY_REDUCE
 #define MLK_USE_NATIVE_POLY_TOMONT
+#define MLK_USE_NATIVE_POLY_MULCACHE_COMPUTE
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -75,6 +76,14 @@ static MLK_INLINE int mlk_poly_tomont_native(int16_t data[MLKEM_N])
   return MLK_NATIVE_FUNC_SUCCESS;
 }
 #endif /* !MLK_CONFIG_NO_KEYPAIR_API */
+
+MLK_MUST_CHECK_RETURN_VALUE
+static MLK_INLINE int mlk_poly_mulcache_compute_native(int16_t x[MLKEM_N / 2],
+                                                       const int16_t y[MLKEM_N])
+{
+  mlk_poly_mulcache_compute_rv32im_fastmul_asm(x, y, mlk_rv32im_mulcache_zetas);
+  return MLK_NATIVE_FUNC_SUCCESS;
+}
 
 #endif /* !__ASSEMBLER__ */
 
