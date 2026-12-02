@@ -529,6 +529,7 @@ jobs:
           unit: true
           alloc: false
           rng_fail: false
+          fips202_fail: false
           check_namespace: false
           # Disable AArch64 SHA3 extension and x86_64 AVX-512: valgrind cannot
           # emulate them
