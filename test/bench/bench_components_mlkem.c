@@ -87,11 +87,11 @@ static int bench(void)
   BENCH("keccak-f1600-x1", mlk_keccakf1600_permute(data0))
   BENCH("keccak-f1600-x4", mlk_keccakf1600x4_permute(data0))
   BENCH("mlk_poly_rej_uniform",
-        mlk_poly_rej_uniform((mlk_poly *)data0, (uint8_t *)data1))
+        CHECK(mlk_poly_rej_uniform((mlk_poly *)data0, (uint8_t *)data1) == 0))
   BENCH("mlk_poly_rej_uniform_x4",
-        mlk_poly_rej_uniform_x4((mlk_poly *)data0, (mlk_poly *)data1,
-                                (mlk_poly *)data2, (mlk_poly *)data3,
-                                (uint8_t (*)[64])data4))
+        CHECK(mlk_poly_rej_uniform_x4((mlk_poly *)data0, (mlk_poly *)data1,
+                                      (mlk_poly *)data2, (mlk_poly *)data3,
+                                      (uint8_t (*)[64])data4) == 0))
 
   /* mlk_poly */
   /* mlk_poly_compress_du */
@@ -127,24 +127,25 @@ static int bench(void)
 
   /* mlk_poly_getnoise_eta1_4x */
   BENCH("mlk_poly_getnoise_eta1_4x",
-        mlk_poly_getnoise_eta1_4x((mlk_poly *)data0, (mlk_poly *)data1,
-                                  (mlk_poly *)data2, (mlk_poly *)data3,
-                                  (uint8_t *)data4, nonce0, nonce1, nonce2,
-                                  nonce3))
+        CHECK(mlk_poly_getnoise_eta1_4x((mlk_poly *)data0, (mlk_poly *)data1,
+                                        (mlk_poly *)data2, (mlk_poly *)data3,
+                                        (uint8_t *)data4, nonce0, nonce1,
+                                        nonce2, nonce3) == 0))
 
 #if MLKEM_K == 2 || MLKEM_K == 4
   /* mlk_poly_getnoise_eta2 */
   BENCH("mlk_poly_getnoise_eta2",
-        mlk_poly_getnoise_eta2((mlk_poly *)data0, (uint8_t *)data1, nonce0))
-#endif
+        CHECK(mlk_poly_getnoise_eta2((mlk_poly *)data0, (uint8_t *)data1,
+                                     nonce0) == 0))
+#endif /* MLKEM_K == 2 || MLKEM_K == 4 */
 
 #if MLKEM_K == 2
   /* mlk_poly_getnoise_eta1122_4x */
   BENCH("mlk_poly_getnoise_eta1122_4x",
-        mlk_poly_getnoise_eta1122_4x((mlk_poly *)data0, (mlk_poly *)data1,
-                                     (mlk_poly *)data2, (mlk_poly *)data3,
-                                     (uint8_t *)data4, nonce0, nonce1, nonce2,
-                                     nonce3))
+        CHECK(mlk_poly_getnoise_eta1122_4x((mlk_poly *)data0, (mlk_poly *)data1,
+                                           (mlk_poly *)data2, (mlk_poly *)data3,
+                                           (uint8_t *)data4, nonce0, nonce1,
+                                           nonce2, nonce3) == 0))
 #endif /* MLKEM_K == 2 */
 
   /* mlk_poly_tomont */
@@ -212,7 +213,7 @@ static int bench(void)
   /* indcpa */
   /* mlk_gen_matrix */
   BENCH("mlk_gen_matrix",
-        mlk_gen_matrix((mlk_polymat *)data0, (uint8_t *)data1, 0))
+        CHECK(mlk_gen_matrix((mlk_polymat *)data0, (uint8_t *)data1, 0) == 0))
 
   /* Native backend components */
 
