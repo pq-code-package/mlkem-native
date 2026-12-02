@@ -2,7 +2,7 @@
 
 # HOL Light proofs
 
-This directory contains proofs for all AArch64 and x86_64 assembly in mlkem-native.
+This directory contains proofs for all AArch64, x86_64 and RV32IM assembly in mlkem-native.
 They are written in the [HOL Light](https://hol-light.github.io/) theorem prover, utilizing the assembly verification
 infrastructure from [s2n-bignum](https://github.com/awslabs/s2n-bignum).
 
@@ -15,13 +15,19 @@ The one exception is rejection sampling (`rej_uniform_aarch64_asm` and `rej_unif
 functionally correct and memory-safe, but not constant-time. Rejection sampling operates on public data only and is
 safely variable-time, so no constant-time proof is needed.
 
+For RV32IM, the timing claim follows the s2n-bignum RISC-V model. In
+particular, `MUL` and `MULH` are modeled without operand-dependent timing
+events. The proof therefore applies to implementations where those
+instructions have fixed latency, or where any operand-dependent latency is
+otherwise excluded from the attacker model.
+
 See [SOUNDNESS.md](../../SOUNDNESS.md) for a detailed analysis of the scope, assumptions and risks of the formal verification efforts.
 Since proof scripts are OCaml code that could bypass HOL Light's kernel, the proofs can also be re-checked by replaying
 their kernel traces in a separate kernel and comparing definitions and statements with *accepted* copies: reviewed
 text files, checked into [hol_trace/accepted/](hol_trace/accepted), that record which definitions each proof may rely on
 and which theorems it claims. See [hol_trace/README.md](hol_trace/README.md).
 
-Each function is proved in a separate `.ml` file in [aarch64/proofs/](aarch64/proofs) and [x86_64/proofs/](x86_64/proofs). Each file
+Each function is proved in a separate `.ml` file in [aarch64/proofs/](aarch64/proofs), [x86_64/proofs/](x86_64/proofs) and [riscv32/proofs/](riscv32/proofs). Each file
 contains the byte code being verified, as well as the specification that is being proved.
 
 ## Primer
@@ -103,7 +109,15 @@ make -C proofs/hol_light/x86_64
 
 will build and run the proofs. Note that this make take hours even on powerful machines.
 
-For convenience, you can also use `tests hol_light` which wraps the `make` invocation above; see `tests hol_light --help`.
+For RV32IM, use the shell containing the cross toolchain:
+
+```bash
+nix develop .#hol_light-cross-riscv32 --experimental-features 'nix-command flakes'
+make -C proofs/hol_light/riscv32
+```
+
+For convenience, you can also use `tests hol_light` which wraps the `make` invocation above. Pass `-a riscv32` for the
+RV32IM proofs; see `tests hol_light --help`.
 
 Each proof's definitions and main theorems are also recorded in accepted files under
 [hol_trace/accepted/](hol_trace/accepted), which CI checks by replaying the proof in a separate HOL Light process
@@ -135,7 +149,7 @@ echo '1+1;;' | nc -w 5 127.0.0.1 2012
 
 ## What is covered?
 
-All AArch64 and x86_64 assembly routines used in mlkem-native are covered.
+All AArch64, x86_64 and RV32IM assembly routines used in mlkem-native are covered.
 
 ### AArch64
 

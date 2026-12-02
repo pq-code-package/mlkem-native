@@ -24,6 +24,7 @@ jobs:
       run_needed: ${{ steps.select.outputs.run_needed }}
       aarch64: ${{ steps.select.outputs.aarch64 }}
       x86_64: ${{ steps.select.outputs.x86_64 }}
+      riscv32: ${{ steps.select.outputs.riscv32 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,6 +55,7 @@ jobs:
           {
             echo "aarch64=$(jq -c .aarch64 <<<"$selected")"
             echo "x86_64=$(jq -c .x86_64 <<<"$selected")"
+            echo "riscv32=$(jq -c .riscv32 <<<"$selected")"
             echo "run_needed=$(jq '[.[] | length] | add > 0' <<<"$selected")"
           } >> "$GITHUB_OUTPUT"
   # The proofs also check that the byte code is up to date,
@@ -181,3 +183,67 @@ jobs:
           nix-shell: 'hol_light'
           script: |
             tests hol_light -p ${{ matrix.proof }} --verbose
+
+  # RV32IM proofs
+  hol_light_bytecode_riscv32:
+    name: RV32IM HOL-Light bytecode check
+    runs-on: ubuntu-latest
+    needs: [ check_modified_files ]
+    if: needs.check_modified_files.outputs.run_needed == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          nix-shell: 'hol_light-cross-riscv32'
+          nix-cache: true
+          script: |
+            autogen --update-hol-light-bytecode --dry-run \
+              --force-cross riscv32
+  hol_light_interactive_riscv32:
+    name: RV32IM HOL-Light interactive shell test
+    runs-on: ubuntu-latest
+    needs: [ check_modified_files, hol_light_bytecode_riscv32 ]
+    if: needs.check_modified_files.outputs.run_needed == 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          nix-shell: 'hol_light-cross-riscv32'
+          nix-cache: true
+          script: |
+            set -o pipefail
+            printf '%s\n' \
+              'try use_file_raise_failure := true;' \
+              '    needs "mlkem_native/riscv32/proofs/mlkem_specs_aux.ml";' \
+              '    print_endline "HOL_LIGHT_SMOKE_OK"' \
+              'with e -> prerr_endline (Printexc.to_string e);;' \
+              '#quit;;' |
+              hol.sh 2>&1 |
+              awk '{ print } $0 == "HOL_LIGHT_SMOKE_OK" { ok = 1 } END { if (!ok) exit 1 }'
+  hol_light_proofs_riscv32:
+    needs: [ check_modified_files, hol_light_bytecode_riscv32 ]
+    if: needs.check_modified_files.outputs.riscv32 != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        proof: ${{ fromJSON(needs.check_modified_files.outputs.riscv32) }}
+    name: RV32IM HOL Light proof for ${{ matrix.proof }}.S
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          nix-shell: 'hol_light-cross-riscv32'
+          nix-cache: true
+          script: |
+            tests hol_light -a riscv32 \
+              -p ${{ matrix.proof }} --verbose

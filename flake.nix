@@ -127,6 +127,9 @@
           devShells.hol_light-cross-x86_64 = mkHolLightShell (
             builtins.attrValues { inherit (config.packages) linters toolchain_x86_64 hol_light s2n_bignum hol_server; } ++ holLightToolchain
           );
+          devShells.hol_light-cross-riscv32 = mkHolLightShell (
+            builtins.attrValues { inherit (config.packages) linters toolchain_riscv32 hol_light s2n_bignum hol_server; } ++ holLightToolchain
+          );
           # hol_light-cross with HOLTrace's recording tools and HolLean.
           devShells.hol_trace-cross = mkHolLightShell (holLightCrossPackages ++ [
             config.packages.hol_trace
