@@ -44,3 +44,10 @@ print_string
 print_literal_from_elf
   "riscv32/mlkem/mlkem_intt_rv32im_asm.o";;
 print_string "==== bytecode end =====================================\n\n";;
+
+print_string
+  ("=== bytecode start: " ^
+   "riscv32/mlkem/mlkem_poly_reduce_rv32im_asm.o ===\n");;
+print_literal_from_elf
+  "riscv32/mlkem/mlkem_poly_reduce_rv32im_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;

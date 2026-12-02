@@ -31,6 +31,7 @@
 /* Set of primitives that this backend replaces. */
 #define MLK_USE_NATIVE_NTT
 #define MLK_USE_NATIVE_INTT
+#define MLK_USE_NATIVE_POLY_REDUCE
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -57,6 +58,13 @@ static MLK_INLINE int mlk_intt_native(int16_t data[MLKEM_N])
   return MLK_NATIVE_FUNC_SUCCESS;
 }
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
+
+MLK_MUST_CHECK_RETURN_VALUE
+static MLK_INLINE int mlk_poly_reduce_native(int16_t data[MLKEM_N])
+{
+  mlk_poly_reduce_rv32im_fastmul_asm(data);
+  return MLK_NATIVE_FUNC_SUCCESS;
+}
 
 #endif /* !__ASSEMBLER__ */
 

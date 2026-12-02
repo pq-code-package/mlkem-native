@@ -220,6 +220,11 @@ poly_reduce_aarch64_asm:
   function: mlkem_poly_reduce_aarch64_asm
   sha256:
     mlkem_poly_reduce_mc: 5e7c08b8d4c19ecc8425ef8c30a9263b6f11ecd94109bebc07873fb3a2cf24f7
+poly_reduce_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_poly_reduce_rv32im_asm
+  sha256:
+    mlkem_poly_reduce_mc: 713e4a9b8673118ce69db3e5c425c3ba8c095ce7bfd538f8cd2754211ab3c52f
 poly_tobytes_aarch64_asm:
   arch: aarch64
   function: mlkem_poly_tobytes_aarch64_asm

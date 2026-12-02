@@ -1,0 +1,50 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_poly_reduce_rv32im_asm
+#
+# The main theorems. Written by `hol-trace outline` or `hol-trace
+# compare --accept`. This is what the proof claims.
+
+theorem mlkem_poly_reduce_rv32im_asm MLKEM_POLY_REDUCE_SUBROUTINE_CORRECT
+  |- !a:int32 x:(num -> int16) pc:num returnaddress:int32.
+       aligned 2 a
+       /\ aligned 4 returnaddress
+       /\ nonoverlapping ((word pc : int32), LENGTH mlkem_poly_reduce_mc) (a, 512)
+       ==> ensures riscv
+             (\s:riscvstate.
+               aligned_bytes_loaded s (word pc : int32) mlkem_poly_reduce_mc
+               /\ read PC s = (word pc : int32)
+               /\ read RA s = returnaddress
+               /\ C_ARGUMENTS [a] s
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add a (word (2 * i) : int32))) s = x i))
+             (\s:riscvstate.
+               read PC s = returnaddress
+               /\ (!i:num.
+                    i < 256
+                    ==> ival (read (memory :> bytes16 (word_add a (word (2 * i) : int32))) s)
+                        = ival (x i) rem &3329))
+             (MAYCHANGE_REGS_PERMITTED_BY_ABI ,, MAYCHANGE [memory :> bytes (a, 512)])
+
+theorem mlkem_poly_reduce_rv32im_asm MLKEM_POLY_REDUCE_SUBROUTINE_SAFE
+  |- ?f_events:(int32 -> num -> int32 -> (32 address_uarch_event) list).
+       !e:((32 address_uarch_event) list) a:int32 pc:num returnaddress:int32.
+         aligned 2 a
+         /\ aligned 4 returnaddress
+         /\ nonoverlapping ((word pc : int32), LENGTH mlkem_poly_reduce_mc) (a, 512)
+         ==> ensures riscv
+               (\s:riscvstate.
+                 aligned_bytes_loaded s (word pc : int32) mlkem_poly_reduce_mc
+                 /\ read PC s = (word pc : int32)
+                 /\ read RA s = returnaddress
+                 /\ C_ARGUMENTS [a] s
+                 /\ read events s = e)
+               (\s:riscvstate.
+                 read PC s = returnaddress
+                 /\ (?e2:((32 address_uarch_event) list).
+                      read events s = APPEND e2 e
+                      /\ e2 = f_events a pc returnaddress
+                      /\ memaccess_inbounds e2 [a, 512] [a, 512]))
+               (\s:riscvstate s':riscvstate. T)

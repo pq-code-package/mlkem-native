@@ -262,6 +262,7 @@ source code and documentation.
 * Referenced from:
   - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i](dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i)
 
 ### `KyberSlash`
 
@@ -338,6 +339,7 @@ source code and documentation.
 * Referenced from:
   - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i](dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i)
 
 ### `REF`
 

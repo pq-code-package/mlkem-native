@@ -4008,11 +4008,13 @@ RV32IM_KERNELS = [
     for name in (
         "ntt",
         "intt",
+        "poly_reduce",
     )
 ]
 RV32IM_HOL_LIGHT_PROVED = [
     ("ntt", ""),
     ("intt", ""),
+    ("poly_reduce", ""),
 ]
 
 
