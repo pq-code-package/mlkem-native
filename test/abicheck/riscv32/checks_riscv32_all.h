@@ -19,11 +19,13 @@
 #if defined(MLK_SYS_RISCV32)
 
 #if defined(MLK_SYS_RISCV32_M)
+int check_intt_rv32im_fastmul_asm(void);
 int check_ntt_rv32im_fastmul_asm(void);
 #endif
 
 static const abicheck_entry_t all_checks[] = {
 #if defined(MLK_SYS_RISCV32_M)
+    {"intt_rv32im_fastmul_asm", check_intt_rv32im_fastmul_asm},
     {"ntt_rv32im_fastmul_asm", check_ntt_rv32im_fastmul_asm},
 #endif
     {NULL, NULL} /* Sentinel */

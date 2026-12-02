@@ -23,6 +23,11 @@ intt_aarch64_asm:
   function: mlkem_intt_aarch64_asm
   sha256:
     mlkem_intt_mc: 7eac00f17f0f21a85521b826334bec742dfbe97acbfbc50200f67400070b5c80
+intt_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_intt_rv32im_asm
+  sha256:
+    mlkem_intt_mc: 230951cbc29e8564b75628a40107f1fe3c1bb18b351e18d67aec966ab736a76b
 invntt_avx2_asm:
   arch: x86_64
   function: mlkem_intt_avx2_asm

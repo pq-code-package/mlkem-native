@@ -260,6 +260,7 @@ source code and documentation.
   - Donglong Chen
 * URL: https://arxiv.org/abs/2309.00440
 * Referenced from:
+  - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
 
 ### `KyberSlash`
@@ -335,6 +336,7 @@ source code and documentation.
   - Thomas Plantard
 * URL: https://doi.org/10.1109/TETC.2021.3073475
 * Referenced from:
+  - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
   - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
 
 ### `REF`

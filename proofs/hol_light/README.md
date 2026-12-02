@@ -196,6 +196,7 @@ The NTT and invNTT functions are super-optimized using SLOTHY[^SLOTHY].
 
 - ML-KEM Arithmetic:
   * RV32IM forward NTT: [mlkem_ntt_rv32im_asm.S](riscv32/mlkem/mlkem_ntt_rv32im_asm.S)
+  * RV32IM inverse NTT: [mlkem_intt_rv32im_asm.S](riscv32/mlkem/mlkem_intt_rv32im_asm.S)
 
 <!--- bibliography --->
 [^HYBRID]: Becker, Kannwischer: Hybrid scalar/vector implementations of Keccak and SPHINCS+ on AArch64, [https://eprint.iacr.org/2022/1243](https://eprint.iacr.org/2022/1243)

@@ -1095,6 +1095,29 @@ def gen_rv32im_fwd_ntt_zetas():
                 yield rv32im_plantard_constant(rv32im_zeta(2 ** (layer - 1) + i))
 
 
+def gen_rv32im_inv_ntt_zetas():
+    """Yield Plantard twiddle constants in the order consumed by the 4+3
+    inverse NTT. The C reference uses zeta_k with k = 2^L - 1 - s for block s
+    of layer L in its Gentleman-Sande butterflies.
+
+    Pass 1 (layers 7-4) processes 8 blocks of 32 coefficients and loads 15
+    twiddles per block b:
+        layer 7 blocks 8b..8b+7; layer 6 blocks 4b..4b+3;
+        layer 5 blocks 2b, 2b+1; layer 4 block b.
+
+    Pass 2 (layers 3-1) loads all 7 twiddles once:
+        layer 3 blocks 0..3; layer 2 blocks 0, 1; layer 1 block 0.
+
+    Total: 8 * 15 + 7 = 127 constants."""
+    for b in range(8):
+        for layer, n in [(7, 8), (6, 4), (5, 2), (4, 1)]:
+            for s in range(n * b, n * b + n):
+                yield rv32im_plantard_constant(rv32im_zeta(2**layer - 1 - s))
+    for layer, blocks in [(3, [0, 1, 2, 3]), (2, [0, 1]), (1, [0])]:
+        for s in blocks:
+            yield rv32im_plantard_constant(rv32im_zeta(2**layer - 1 - s))
+
+
 def gen_rv32im_zeta_file():
     def gen():
         yield from gen_header()
@@ -1107,7 +1130,7 @@ def gen_rv32im_zeta_file():
         yield ""
         yield "/*"
         yield " * Tables of Plantard twiddle constants used in the RV32-IM"
-        yield " * forward NTT, in the order the assembly consumes them."
+        yield " * forward and inverse NTT, in the order the assembly consumes them."
         yield " * See autogen for details."
         yield " */"
         yield from emit_c_array(
@@ -1115,6 +1138,15 @@ def gen_rv32im_zeta_file():
             "mlk_rv32im_ntt_zetas",
             gen_rv32im_fwd_ntt_zetas(),
         )
+        yield ""
+        yield "#if !defined(MLK_CONFIG_NO_ENCAPS_API) || \\"
+        yield "    !defined(MLK_CONFIG_NO_DECAPS_API)"
+        yield from emit_c_array(
+            "const int32_t",
+            "mlk_rv32im_intt_zetas",
+            gen_rv32im_inv_ntt_zetas(),
+        )
+        yield "#endif"
         yield ""
         yield "#else"
         yield ""
@@ -1138,6 +1170,7 @@ def gen_rv32im_hol_light_zeta_file():
         yield ""
         for name, g in [
             ("rv32_mlkem_ntt_zetas", gen_rv32im_fwd_ntt_zetas()),
+            ("rv32_mlkem_intt_zetas", gen_rv32im_inv_ntt_zetas()),
         ]:
             yield f"let {name} = define `{name}:int list = ["
             yield from print_hol_light_array(g, entries_per_line=4)
@@ -3974,10 +4007,12 @@ RV32IM_KERNELS = [
     (name, "")
     for name in (
         "ntt",
+        "intt",
     )
 ]
 RV32IM_HOL_LIGHT_PROVED = [
     ("ntt", ""),
+    ("intt", ""),
 ]
 
 
