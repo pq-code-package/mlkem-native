@@ -197,6 +197,9 @@ extern "C"
  *                               MLK_CUSTOM_ALLOC returned NULL.
  * @retval MLK_ERR_RNG_FAIL      MLK_CONFIG_KEYGEN_PCT enabled and random
  *                               number generation failed within the PCT.
+ * @retval MLK_ERR_FIPS202_FAIL  MLK_CONFIG_FIPS202_CAN_FAIL was used and
+ *                               the custom FIPS202 implementation
+ *                               reported a failure.
  */
 MLK_API_QUALIFIER
 MLK_API_MUST_CHECK_RETURN_VALUE
@@ -239,6 +242,9 @@ int MLK_API_NAMESPACE(keypair_derand)(
  * @retval MLK_ERR_OUT_OF_MEMORY MLK_CONFIG_CUSTOM_ALLOC_FREE was used and
  *                               MLK_CUSTOM_ALLOC returned NULL.
  * @retval MLK_ERR_RNG_FAIL      Random number generation failed.
+ * @retval MLK_ERR_FIPS202_FAIL  MLK_CONFIG_FIPS202_CAN_FAIL was used and
+ *                               the custom FIPS202 implementation
+ *                               reported a failure.
  */
 MLK_API_QUALIFIER
 MLK_API_MUST_CHECK_RETURN_VALUE
@@ -276,6 +282,9 @@ int MLK_API_NAMESPACE(keypair)(
  *                               for the public key failed.
  * @retval MLK_ERR_OUT_OF_MEMORY MLK_CONFIG_CUSTOM_ALLOC_FREE was used and
  *                               MLK_CUSTOM_ALLOC returned NULL.
+ * @retval MLK_ERR_FIPS202_FAIL  MLK_CONFIG_FIPS202_CAN_FAIL was used and
+ *                               the custom FIPS202 implementation
+ *                               reported a failure.
  */
 MLK_API_QUALIFIER
 MLK_API_MUST_CHECK_RETURN_VALUE
@@ -313,6 +322,9 @@ int MLK_API_NAMESPACE(enc_derand)(
  * @retval MLK_ERR_OUT_OF_MEMORY MLK_CONFIG_CUSTOM_ALLOC_FREE was used and
  *                               MLK_CUSTOM_ALLOC returned NULL.
  * @retval MLK_ERR_RNG_FAIL      Random number generation failed.
+ * @retval MLK_ERR_FIPS202_FAIL  MLK_CONFIG_FIPS202_CAN_FAIL was used and
+ *                               the custom FIPS202 implementation
+ *                               reported a failure.
  */
 MLK_API_QUALIFIER
 MLK_API_MUST_CHECK_RETURN_VALUE
@@ -350,6 +362,9 @@ int MLK_API_NAMESPACE(enc)(
  *                               for the secret key failed.
  * @retval MLK_ERR_OUT_OF_MEMORY MLK_CONFIG_CUSTOM_ALLOC_FREE was used and
  *                               MLK_CUSTOM_ALLOC returned NULL.
+ * @retval MLK_ERR_FIPS202_FAIL  MLK_CONFIG_FIPS202_CAN_FAIL was used and
+ *                               the custom FIPS202 implementation
+ *                               reported a failure.
  */
 MLK_API_QUALIFIER
 MLK_API_MUST_CHECK_RETURN_VALUE
@@ -410,6 +425,9 @@ int MLK_API_NAMESPACE(check_pk)(
  * @retval MLK_ERR_INVALID_SK    Public key hash check failed.
  * @retval MLK_ERR_OUT_OF_MEMORY MLK_CONFIG_CUSTOM_ALLOC_FREE was used and
  *                               MLK_CUSTOM_ALLOC returned NULL.
+ * @retval MLK_ERR_FIPS202_FAIL  MLK_CONFIG_FIPS202_CAN_FAIL was used and
+ *                               the custom FIPS202 implementation
+ *                               reported a failure.
  */
 #if !defined(MLK_CONFIG_NO_DECAPS_API)
 MLK_API_QUALIFIER
