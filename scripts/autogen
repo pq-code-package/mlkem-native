@@ -3863,6 +3863,13 @@ def gen_hol_light_asm_file(job):
     )
 
 
+# RV32IM kernels, as (routine, profile) with profile "" (fastmul).
+RV32IM_KERNELS = [
+    (name, "")
+    for name in ()
+]
+
+
 def hol_light_asm_joblist():
     """Return the list of simpasm export jobs, each (basename, dev_dir, cflags,
     arch). Consumed by the HOL-Light assembly copies (gen_hol_light_asm) and, as
@@ -5691,6 +5698,49 @@ ABI_CAPS = {
         "syscap": "MLK_SYS_CAP_PPC64LE_POWER8_VECTOR",
         "description": "AltiVec/VSX and POWER8 vector extensions (Power ISA 2.07)",
     },
+    "RV32M": {
+        "guard": "MLK_SYS_RISCV32_M",
+        "syscap": None,
+        "description": "RISC-V RV32M integer multiplication",
+    },
+}
+
+
+# RISC-V integer-register ABI names and architectural indices.
+RISCV32_GPR_NUMBERS = {
+    "zero": 0,
+    "ra": 1,
+    "sp": 2,
+    "gp": 3,
+    "tp": 4,
+    "t0": 5,
+    "t1": 6,
+    "t2": 7,
+    "s0": 8,
+    "fp": 8,
+    "s1": 9,
+    "a0": 10,
+    "a1": 11,
+    "a2": 12,
+    "a3": 13,
+    "a4": 14,
+    "a5": 15,
+    "a6": 16,
+    "a7": 17,
+    "s2": 18,
+    "s3": 19,
+    "s4": 20,
+    "s5": 21,
+    "s6": 22,
+    "s7": 23,
+    "s8": 24,
+    "s9": 25,
+    "s10": 26,
+    "s11": 27,
+    "t3": 28,
+    "t4": 29,
+    "t5": 30,
+    "t6": 31,
 }
 
 
@@ -5758,6 +5808,18 @@ ARCH_CALLINGS = {
         "check_func": "check_armv81m_aapcs32_compliance",
         # AAPCS32 GPRs r0-r12 map directly to gpr[0..12].
         "reg_to_field": lambda reg: f"gpr[{int(reg[1:])}]",
+    },
+    ("riscv32", "ILP32"): {
+        "arch_guard": "MLK_SYS_RISCV32",
+        "extra_guards": [],
+        "asm_subdir": "riscv32",
+        "state_type": "struct riscv32_register_state",
+        "gpr_int_type": "uint32_t",
+        "fn_qualifier": "",
+        "init_func": "init_riscv32_register_state",
+        "stub_func": "call_stub_riscv32",
+        "check_func": "check_riscv32_ilp32_compliance",
+        "reg_to_field": lambda reg: f"gpr[{RISCV32_GPR_NUMBERS[reg]}]",
     },
 }
 
@@ -5855,19 +5917,27 @@ def gen_abicheck():
     """Generate ABI checker tests"""
 
     # Sources the ABI checker covers in addition to those exported for
-    # HOL-Light proofs (ppc64le, armv81m). Shape matches hol_light_asm_joblist
-    # (basename, dev_dir, _cflags, arch); the cflags slot is unused here.
-    joblist_abicheck_extra = [
-        (f"mlkem_{name}.S", "dev/ppc64le/src", "", "powerpc64le")
-        for name in (
-            "ntt_ppc_asm",
-            "intt_ppc_asm",
-            "reduce_ppc_asm",
-            "poly_tomont_ppc_asm",
-        )
-    ] + [
-        ("keccak_f1600_x4_mve.S", "dev/fips202/armv81m/src", "", "armv81m"),
-    ]
+    # HOL-Light proofs (ppc64le, armv81m, riscv32). Shape matches
+    # hol_light_asm_joblist (basename, dev_dir, _cflags, arch); the cflags
+    # slot is unused here.
+    joblist_abicheck_extra = (
+        [
+            (f"mlkem_{name}.S", "dev/ppc64le/src", "", "powerpc64le")
+            for name in (
+                "ntt_ppc_asm",
+                "intt_ppc_asm",
+                "reduce_ppc_asm",
+                "poly_tomont_ppc_asm",
+            )
+        ]
+        + [
+            ("keccak_f1600_x4_mve.S", "dev/fips202/armv81m/src", "", "armv81m"),
+        ]
+        + [
+            (f"mlkem_{name}_rv32im{prof}_asm.S", "dev/riscv32/src", "", "riscv32")
+            for (name, prof) in RV32IM_KERNELS
+        ]
+    )
     joblist = hol_light_asm_joblist() + joblist_abicheck_extra
 
     # Bucket joblist entries by their YAML-declared (arch, calling) pair so a
