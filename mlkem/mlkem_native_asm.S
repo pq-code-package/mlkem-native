@@ -114,7 +114,8 @@
 #include "src/native/rv32im/src/mlkem_intt_rv32im_asm.S"
 #include "src/native/rv32im/src/mlkem_ntt_rv32im_asm.S"
 #include "src/native/rv32im/src/mlkem_poly_reduce_rv32im_asm.S"
-#endif
+#include "src/native/rv32im/src/mlkem_poly_tomont_rv32im_asm.S"
+#endif /* MLK_SYS_RISCV32 */
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 
 #if defined(MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202)
@@ -753,11 +754,13 @@
 #undef MLK_USE_NATIVE_INTT
 #undef MLK_USE_NATIVE_NTT
 #undef MLK_USE_NATIVE_POLY_REDUCE
+#undef MLK_USE_NATIVE_POLY_TOMONT
 /* mlkem/src/native/rv32im/src/arith_native_rv32im.h */
 #undef MLK_NATIVE_RV32IM_SRC_ARITH_NATIVE_RV32IM_H
 #undef mlk_intt_rv32im_fastmul_asm
 #undef mlk_ntt_rv32im_fastmul_asm
 #undef mlk_poly_reduce_rv32im_fastmul_asm
+#undef mlk_poly_tomont_rv32im_fastmul_asm
 #undef mlk_rv32im_intt_zetas
 #undef mlk_rv32im_ntt_zetas
 #endif /* MLK_SYS_RISCV32 */

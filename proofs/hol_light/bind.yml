@@ -235,6 +235,11 @@ poly_tomont_aarch64_asm:
   function: mlkem_poly_tomont_aarch64_asm
   sha256:
     poly_tomont_asm_mc: 064c8bdd8b021e44dfdf41b9fef250afc1443a4091cfad31c3ab6fa8c4b1ce50
+poly_tomont_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_poly_tomont_rv32im_asm
+  sha256:
+    mlkem_poly_tomont_mc: b6acf0b9da806582a80e9436a40e9fcd325540ae4f53eeddc60a141553099403
 polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm:
   arch: aarch64
   function: mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm

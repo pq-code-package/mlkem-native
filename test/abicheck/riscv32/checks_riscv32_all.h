@@ -22,14 +22,16 @@
 int check_intt_rv32im_fastmul_asm(void);
 int check_ntt_rv32im_fastmul_asm(void);
 int check_poly_reduce_rv32im_fastmul_asm(void);
-#endif
+int check_poly_tomont_rv32im_fastmul_asm(void);
+#endif /* MLK_SYS_RISCV32_M */
 
 static const abicheck_entry_t all_checks[] = {
 #if defined(MLK_SYS_RISCV32_M)
     {"intt_rv32im_fastmul_asm", check_intt_rv32im_fastmul_asm},
     {"ntt_rv32im_fastmul_asm", check_ntt_rv32im_fastmul_asm},
     {"poly_reduce_rv32im_fastmul_asm", check_poly_reduce_rv32im_fastmul_asm},
-#endif
+    {"poly_tomont_rv32im_fastmul_asm", check_poly_tomont_rv32im_fastmul_asm},
+#endif           /* MLK_SYS_RISCV32_M */
     {NULL, NULL} /* Sentinel */
 };
 

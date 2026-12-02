@@ -4009,12 +4009,14 @@ RV32IM_KERNELS = [
         "ntt",
         "intt",
         "poly_reduce",
+        "poly_tomont",
     )
 ]
 RV32IM_HOL_LIGHT_PROVED = [
     ("ntt", ""),
     ("intt", ""),
     ("poly_reduce", ""),
+    ("poly_tomont", ""),
 ]
 
 

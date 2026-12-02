@@ -68,4 +68,15 @@ __contract__(
   ensures(array_bound(r, 0, MLKEM_N, 0, MLKEM_Q))
 );
 
+#define mlk_poly_tomont_rv32im_fastmul_asm \
+  MLK_NAMESPACE(poly_tomont_rv32im_fastmul_asm)
+void mlk_poly_tomont_rv32im_fastmul_asm(int16_t r[MLKEM_N])
+/* This must be kept in sync with the HOL-Light subroutine specification in
+ * proofs/hol_light/riscv32/proofs/mlkem_poly_tomont_rv32im_asm.ml. */
+__contract__(
+  requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
+  assigns(memory_slice(r, sizeof(int16_t) * MLKEM_N))
+  ensures(array_abs_bound(r, 0, MLKEM_N, MLKEM_Q))
+);
+
 #endif /* !MLK_DEV_RISCV32_SRC_ARITH_NATIVE_RV32IM_H */
