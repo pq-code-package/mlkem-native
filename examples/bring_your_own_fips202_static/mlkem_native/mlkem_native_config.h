@@ -372,7 +372,9 @@
  * implementation, different from the one shipped with mlkem-native.
  *
  * If set, it must be the name of a file serving as the replacement for
- * mlkem/src/fips202/fips202.h, and exposing the same API (see FIPS202.md).
+ * mlkem/src/fips202/fips202.h, and exposing the same API (see FIPS202.md),
+ * except that its functions return void unless MLK_CONFIG_FIPS202_CAN_FAIL
+ * is set.
  */
 #define MLK_CONFIG_FIPS202_CUSTOM_HEADER "../custom_fips202/fips202.h"
 
@@ -385,9 +387,44 @@
  * implementation, different from the one shipped with mlkem-native.
  *
  * If set, it must be the name of a file serving as the replacement for
- * mlkem/src/fips202/fips202x4.h, and exposing the same API (see FIPS202.md).
+ * mlkem/src/fips202/fips202x4.h, and exposing the same API (see FIPS202.md),
+ * except that its functions return void unless MLK_CONFIG_FIPS202_CAN_FAIL
+ * is set.
  */
 #define MLK_CONFIG_FIPS202X4_CUSTOM_HEADER "../custom_fips202/fips202x4.h"
+
+/**
+ * MLK_CONFIG_FIPS202_CAN_FAIL
+ *
+ * Set this option if your custom FIPS-202 implementation (see
+ * MLK_CONFIG_FIPS202_CUSTOM_HEADER and MLK_CONFIG_FIPS202X4_CUSTOM_HEADER)
+ * can fail.
+ *
+ * If this option is set, all functions of the custom FIPS-202 API, including
+ * the init and release functions, must return an int: 0 on success, and any
+ * non-zero value on failure. If any call fails, the public API function
+ * returns MLK_ERR_FIPS202_FAIL, and its output buffers are left unmodified
+ * or zeroized.
+ *
+ * mlkem-native calls release exactly once after every init, even if init
+ * or a later call on the context failed; after a failure, release is the
+ * only call made on that context. Release must be safe to call in whatever
+ * state the last call left the context, and must free all its resources.
+ *
+ * Whether a call fails must not depend on the contents of its input and
+ * output buffers or of the FIPS-202 state, as these can be secret. It may
+ * depend on the lengths of the inputs and outputs, which are public.
+ *
+ * If this option is unset, the functions of the custom FIPS-202 API return
+ * void and cannot fail.
+ *
+ * This option has no effect if the FIPS-202 implementation shipped with
+ * mlkem-native is used, as it never fails.
+ *
+ * @note In the next major version (v3), the custom FIPS-202 API is planned to
+ *       always return int, and this option will be removed.
+ */
+/* #define MLK_CONFIG_FIPS202_CAN_FAIL */
 
 /**
  * MLK_CONFIG_CUSTOM_ZEROIZE
