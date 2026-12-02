@@ -197,6 +197,7 @@ The NTT and invNTT functions are super-optimized using SLOTHY[^SLOTHY].
 - ML-KEM Arithmetic:
   * RV32IM forward NTT: [mlkem_ntt_rv32im_asm.S](riscv32/mlkem/mlkem_ntt_rv32im_asm.S)
   * RV32IM inverse NTT: [mlkem_intt_rv32im_asm.S](riscv32/mlkem/mlkem_intt_rv32im_asm.S)
+  * RV32IM base multiplications: [mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S](riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S) [mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S](riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S) [mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S](riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S)
   * RV32IM modular reduction: [mlkem_poly_reduce_rv32im_asm.S](riscv32/mlkem/mlkem_poly_reduce_rv32im_asm.S)
   * RV32IM conversion to Montgomery form: [mlkem_poly_tomont_rv32im_asm.S](riscv32/mlkem/mlkem_poly_tomont_rv32im_asm.S)
   * RV32IM 'multiplication cache' computation: [mlkem_poly_mulcache_compute_rv32im_asm.S](riscv32/mlkem/mlkem_poly_mulcache_compute_rv32im_asm.S)

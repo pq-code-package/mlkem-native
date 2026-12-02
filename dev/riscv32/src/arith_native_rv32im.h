@@ -97,4 +97,55 @@ __contract__(
   ensures(array_abs_bound(cache, 0, MLKEM_N / 2, MLKEM_Q))
 );
 
+#define mlk_polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm \
+  MLK_NAMESPACE(polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm)
+void mlk_polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm(
+    int16_t r[MLKEM_N], const int16_t a[2 * MLKEM_N],
+    const int16_t b[2 * MLKEM_N], const int16_t b_cache[2 * (MLKEM_N / 2)])
+/* This must be kept in sync with the HOL-Light subroutine specification in
+ * proofs/hol_light/riscv32/proofs/
+ * mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.ml. */
+__contract__(
+  requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
+  requires(memory_no_alias(a, sizeof(int16_t) * 2 * MLKEM_N))
+  requires(memory_no_alias(b, sizeof(int16_t) * 2 * MLKEM_N))
+  requires(memory_no_alias(b_cache, sizeof(int16_t) * 2 * (MLKEM_N / 2)))
+  requires(array_bound(a, 0, 2 * MLKEM_N, 0, MLKEM_UINT12_LIMIT))
+  assigns(memory_slice(r, sizeof(int16_t) * MLKEM_N))
+);
+
+#define mlk_polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm \
+  MLK_NAMESPACE(polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm)
+void mlk_polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm(
+    int16_t r[MLKEM_N], const int16_t a[3 * MLKEM_N],
+    const int16_t b[3 * MLKEM_N], const int16_t b_cache[3 * (MLKEM_N / 2)])
+/* This must be kept in sync with the HOL-Light subroutine specification in
+ * proofs/hol_light/riscv32/proofs/
+ * mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.ml. */
+__contract__(
+  requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
+  requires(memory_no_alias(a, sizeof(int16_t) * 3 * MLKEM_N))
+  requires(memory_no_alias(b, sizeof(int16_t) * 3 * MLKEM_N))
+  requires(memory_no_alias(b_cache, sizeof(int16_t) * 3 * (MLKEM_N / 2)))
+  requires(array_bound(a, 0, 3 * MLKEM_N, 0, MLKEM_UINT12_LIMIT))
+  assigns(memory_slice(r, sizeof(int16_t) * MLKEM_N))
+);
+
+#define mlk_polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm \
+  MLK_NAMESPACE(polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm)
+void mlk_polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm(
+    int16_t r[MLKEM_N], const int16_t a[4 * MLKEM_N],
+    const int16_t b[4 * MLKEM_N], const int16_t b_cache[4 * (MLKEM_N / 2)])
+/* This must be kept in sync with the HOL-Light subroutine specification in
+ * proofs/hol_light/riscv32/proofs/
+ * mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.ml. */
+__contract__(
+  requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
+  requires(memory_no_alias(a, sizeof(int16_t) * 4 * MLKEM_N))
+  requires(memory_no_alias(b, sizeof(int16_t) * 4 * MLKEM_N))
+  requires(memory_no_alias(b_cache, sizeof(int16_t) * 4 * (MLKEM_N / 2)))
+  requires(array_bound(a, 0, 4 * MLKEM_N, 0, MLKEM_UINT12_LIMIT))
+  assigns(memory_slice(r, sizeof(int16_t) * MLKEM_N))
+);
+
 #endif /* !MLK_DEV_RISCV32_SRC_ARITH_NATIVE_RV32IM_H */

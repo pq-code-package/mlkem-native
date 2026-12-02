@@ -16,8 +16,9 @@
  * ILP32D family of ABIs. This is the default arithmetic backend selected by
  * mlkem/src/native/meta.h on RV32IM targets.
  *
- * This profile multiplies by q with an RV32M `mulh` by q*2^16 in the
- * Plantard multiplications.
+ * This profile multiplies by q with RV32M multiplications: a `mulh` by q*2^16
+ * in the Plantard multiplications and a low `mul` in the Barrett
+ * multiplication of the base multiplication.
  *
  * The assembly has fixed control flow and secret-independent memory
  * addresses. Constant-time use also relies on the target's 32-bit multiplier
@@ -34,6 +35,7 @@
 #define MLK_USE_NATIVE_POLY_REDUCE
 #define MLK_USE_NATIVE_POLY_TOMONT
 #define MLK_USE_NATIVE_POLY_MULCACHE_COMPUTE
+#define MLK_USE_NATIVE_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -84,6 +86,42 @@ static MLK_INLINE int mlk_poly_mulcache_compute_native(int16_t x[MLKEM_N / 2],
   mlk_poly_mulcache_compute_rv32im_fastmul_asm(x, y, mlk_rv32im_mulcache_zetas);
   return MLK_NATIVE_FUNC_SUCCESS;
 }
+
+#if defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) || MLKEM_K == 2
+MLK_MUST_CHECK_RETURN_VALUE
+static MLK_INLINE int mlk_polyvec_basemul_acc_montgomery_cached_k2_native(
+    int16_t r[MLKEM_N], const int16_t a[2 * MLKEM_N],
+    const int16_t b[2 * MLKEM_N], const int16_t b_cache[2 * (MLKEM_N / 2)])
+{
+  mlk_polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm(r, a, b,
+                                                                  b_cache);
+  return MLK_NATIVE_FUNC_SUCCESS;
+}
+#endif /* MLK_CONFIG_MULTILEVEL_WITH_SHARED || MLKEM_K == 2 */
+
+#if defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) || MLKEM_K == 3
+MLK_MUST_CHECK_RETURN_VALUE
+static MLK_INLINE int mlk_polyvec_basemul_acc_montgomery_cached_k3_native(
+    int16_t r[MLKEM_N], const int16_t a[3 * MLKEM_N],
+    const int16_t b[3 * MLKEM_N], const int16_t b_cache[3 * (MLKEM_N / 2)])
+{
+  mlk_polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm(r, a, b,
+                                                                  b_cache);
+  return MLK_NATIVE_FUNC_SUCCESS;
+}
+#endif /* MLK_CONFIG_MULTILEVEL_WITH_SHARED || MLKEM_K == 3 */
+
+#if defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) || MLKEM_K == 4
+MLK_MUST_CHECK_RETURN_VALUE
+static MLK_INLINE int mlk_polyvec_basemul_acc_montgomery_cached_k4_native(
+    int16_t r[MLKEM_N], const int16_t a[4 * MLKEM_N],
+    const int16_t b[4 * MLKEM_N], const int16_t b_cache[4 * (MLKEM_N / 2)])
+{
+  mlk_polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm(r, a, b,
+                                                                  b_cache);
+  return MLK_NATIVE_FUNC_SUCCESS;
+}
+#endif /* MLK_CONFIG_MULTILEVEL_WITH_SHARED || MLKEM_K == 4 */
 
 #endif /* !__ASSEMBLER__ */
 

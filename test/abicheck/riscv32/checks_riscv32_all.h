@@ -24,6 +24,9 @@ int check_ntt_rv32im_fastmul_asm(void);
 int check_poly_mulcache_compute_rv32im_fastmul_asm(void);
 int check_poly_reduce_rv32im_fastmul_asm(void);
 int check_poly_tomont_rv32im_fastmul_asm(void);
+int check_polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm(void);
+int check_polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm(void);
+int check_polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm(void);
 #endif /* MLK_SYS_RISCV32_M */
 
 static const abicheck_entry_t all_checks[] = {
@@ -34,6 +37,12 @@ static const abicheck_entry_t all_checks[] = {
      check_poly_mulcache_compute_rv32im_fastmul_asm},
     {"poly_reduce_rv32im_fastmul_asm", check_poly_reduce_rv32im_fastmul_asm},
     {"poly_tomont_rv32im_fastmul_asm", check_poly_tomont_rv32im_fastmul_asm},
+    {"polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm",
+     check_polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm},
+    {"polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm",
+     check_polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm},
+    {"polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm",
+     check_polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm},
 #endif           /* MLK_SYS_RISCV32_M */
     {NULL, NULL} /* Sentinel */
 };

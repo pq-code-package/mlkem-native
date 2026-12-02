@@ -116,6 +116,9 @@
 #include "src/native/rv32im/src/mlkem_poly_mulcache_compute_rv32im_asm.S"
 #include "src/native/rv32im/src/mlkem_poly_reduce_rv32im_asm.S"
 #include "src/native/rv32im/src/mlkem_poly_tomont_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S"
 #endif /* MLK_SYS_RISCV32 */
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 
@@ -754,6 +757,7 @@
 #undef MLK_RV32IM_NEED_FASTMUL
 #undef MLK_USE_NATIVE_INTT
 #undef MLK_USE_NATIVE_NTT
+#undef MLK_USE_NATIVE_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED
 #undef MLK_USE_NATIVE_POLY_MULCACHE_COMPUTE
 #undef MLK_USE_NATIVE_POLY_REDUCE
 #undef MLK_USE_NATIVE_POLY_TOMONT
@@ -764,6 +768,9 @@
 #undef mlk_poly_mulcache_compute_rv32im_fastmul_asm
 #undef mlk_poly_reduce_rv32im_fastmul_asm
 #undef mlk_poly_tomont_rv32im_fastmul_asm
+#undef mlk_polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm
+#undef mlk_polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm
+#undef mlk_polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm
 #undef mlk_rv32im_intt_zetas
 #undef mlk_rv32im_mulcache_zetas
 #undef mlk_rv32im_ntt_zetas

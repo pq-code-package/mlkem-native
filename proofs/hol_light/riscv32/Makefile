@@ -34,6 +34,9 @@ OBJ = mlkem/mlkem_ntt_rv32im_asm.o \
       mlkem/mlkem_poly_reduce_rv32im_asm.o \
       mlkem/mlkem_poly_tomont_rv32im_asm.o \
       mlkem/mlkem_poly_mulcache_compute_rv32im_asm.o \
+      mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.o \
+      mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.o \
+      mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.o \
 
 $(OBJ): %.o : %.S
 	@echo "Preparing $@ ..."

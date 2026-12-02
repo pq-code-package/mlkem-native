@@ -65,3 +65,24 @@ print_string
 print_literal_from_elf
   "riscv32/mlkem/mlkem_poly_mulcache_compute_rv32im_asm.o";;
 print_string "==== bytecode end =====================================\n\n";;
+
+print_string
+  ("=== bytecode start: " ^
+   "riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.o ===\n");;
+print_literal_from_elf
+  "riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;
+
+print_string
+  ("=== bytecode start: " ^
+   "riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.o ===\n");;
+print_literal_from_elf
+  "riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;
+
+print_string
+  ("=== bytecode start: " ^
+   "riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.o ===\n");;
+print_literal_from_elf
+  "riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;

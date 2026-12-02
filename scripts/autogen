@@ -4025,6 +4025,9 @@ RV32IM_KERNELS = [
         "poly_reduce",
         "poly_tomont",
         "poly_mulcache_compute",
+        "polyvec_basemul_acc_montgomery_cached_k2",
+        "polyvec_basemul_acc_montgomery_cached_k3",
+        "polyvec_basemul_acc_montgomery_cached_k4",
     )
 ]
 RV32IM_HOL_LIGHT_PROVED = [
@@ -4033,6 +4036,9 @@ RV32IM_HOL_LIGHT_PROVED = [
     ("poly_reduce", ""),
     ("poly_tomont", ""),
     ("poly_mulcache_compute", ""),
+    ("polyvec_basemul_acc_montgomery_cached_k2", ""),
+    ("polyvec_basemul_acc_montgomery_cached_k3", ""),
+    ("polyvec_basemul_acc_montgomery_cached_k4", ""),
 ]
 
 

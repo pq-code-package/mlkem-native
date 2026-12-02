@@ -348,6 +348,39 @@ riscv32/mlkem_poly_tomont_rv32im_asm:
   - common/misc.ml
   - riscv/proofs/base.ml
   - riscv/proofs/consttime.ml
+riscv32/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm:
+  files:
+  - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S
+  - proofs/hol_light/riscv32/proofs/consttime_aux.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_specs_aux.ml
+  s2n_bignum:
+  - common/misc.ml
+  - riscv/proofs/base.ml
+  - riscv/proofs/consttime.ml
+riscv32/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm:
+  files:
+  - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S
+  - proofs/hol_light/riscv32/proofs/consttime_aux.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_specs_aux.ml
+  s2n_bignum:
+  - common/misc.ml
+  - riscv/proofs/base.ml
+  - riscv/proofs/consttime.ml
+riscv32/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm:
+  files:
+  - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S
+  - proofs/hol_light/riscv32/proofs/consttime_aux.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_specs_aux.ml
+  s2n_bignum:
+  - common/misc.ml
+  - riscv/proofs/base.ml
+  - riscv/proofs/consttime.ml
 x86_64/keccak_f1600_x1_avx512_asm:
   files:
   - proofs/hol_light/common/keccak_constants.ml
