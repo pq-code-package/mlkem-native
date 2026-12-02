@@ -20,8 +20,10 @@ PROOF_SOURCES += $(PROOFDIR)/$(HARNESS_FILE).c
 PROJECT_SOURCES += $(SRCDIR)/mlkem/src/sampling.c $(SRCDIR)/mlkem/src/fips202/fips202x4.c
 
 CHECK_FUNCTION_CONTRACTS=mlk_poly_rej_uniform_x4
-USE_FUNCTION_CONTRACTS = mlk_shake128x4_absorb_once
+USE_FUNCTION_CONTRACTS = mlk_shake128x4_init
+USE_FUNCTION_CONTRACTS += mlk_shake128x4_absorb_once
 USE_FUNCTION_CONTRACTS += mlk_shake128x4_squeezeblocks
+USE_FUNCTION_CONTRACTS += mlk_shake128x4_release
 USE_FUNCTION_CONTRACTS += mlk_rej_uniform
 USE_FUNCTION_CONTRACTS += mlk_zeroize
 APPLY_LOOP_CONTRACTS=on
