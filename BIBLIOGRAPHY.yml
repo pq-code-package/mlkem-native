@@ -157,6 +157,26 @@
   name: "Faster AVX2 optimized NTT multiplication for Ring-LWE lattice cryptography."
   url: https://eprint.iacr.org/2018/039
 
+- id: Plantard21
+  name: "Efficient Word Size Modular Arithmetic"
+  year: 2021
+  url: https://doi.org/10.1109/TETC.2021.3073475
+  author: Plantard, Thomas
+
+- id: ImprovedPlantard
+  name: "Yet Another Improvement of Plantard Arithmetic for Faster Kyber on Low-End 32-bit IoT Devices"
+  year: 2024
+  url: https://arxiv.org/abs/2309.00440
+  author:
+  - Huang, Junhao
+  - Zhao, Haosong
+  - Zhang, Jipeng
+  - Dai, Wangchen
+  - Zhou, Lu
+  - Cheung, Ray C. C.
+  - Koç, Çetin Kaya
+  - Chen, Donglong
+
 - id: mupq
   author:
   - Kannwischer, Matthias J.

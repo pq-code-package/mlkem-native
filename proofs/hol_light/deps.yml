@@ -282,6 +282,22 @@ aarch64/mlkem_rej_uniform_aarch64_asm:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
   - common/misc.ml
+riscv32/mlkem_ntt_rv32im_asm:
+  files:
+  - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/riscv32/mlkem/mlkem_ntt_rv32im_asm.S
+  - proofs/hol_light/riscv32/proofs/consttime_aux.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_ntt_arithmetic.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_ntt_layout.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_ntt_loops.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_ntt_rv32im_asm.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_ntt_shared.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_rv32_zetas_table.ml
+  - proofs/hol_light/riscv32/proofs/mlkem_specs_aux.ml
+  s2n_bignum:
+  - common/misc.ml
+  - riscv/proofs/base.ml
+  - riscv/proofs/consttime.ml
 x86_64/keccak_f1600_x1_avx512_asm:
   files:
   - proofs/hol_light/common/keccak_constants.ml

@@ -111,6 +111,7 @@
 #include "src/native/ppc64le/src/mlkem_reduce_ppc_asm.S"
 #endif /* MLK_SYS_PPC64LE */
 #if defined(MLK_SYS_RISCV32)
+#include "src/native/rv32im/src/mlkem_ntt_rv32im_asm.S"
 #endif
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 
@@ -747,8 +748,11 @@
 #undef MLK_ARITH_BACKEND_RV32IM
 #undef MLK_NATIVE_RV32IM_FASTMUL_H
 #undef MLK_RV32IM_NEED_FASTMUL
+#undef MLK_USE_NATIVE_NTT
 /* mlkem/src/native/rv32im/src/arith_native_rv32im.h */
 #undef MLK_NATIVE_RV32IM_SRC_ARITH_NATIVE_RV32IM_H
+#undef mlk_ntt_rv32im_fastmul_asm
+#undef mlk_rv32im_ntt_zetas
 #endif /* MLK_SYS_RISCV32 */
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 /* mlkem/src/sys.h */

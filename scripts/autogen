@@ -1046,6 +1046,110 @@ def gen_aarch64_hol_light_zeta_file():
     update_file("proofs/hol_light/aarch64/proofs/mlkem_zetas.ml", "\n".join(gen()))
 
 
+def rv32im_plantard_constant(m):
+    """Plantard constant for multiplication by m modulo q, as consumed by the
+    RV32-IM assembly.
+
+    Plantard multiplication computes a*b*(-2^-32) mod q. To multiply by m,
+    take b = m*(-2^32) mod q in signed canonical form (|b| <= q/2, which
+    maximizes the admissible input range) and return b*q^-1 mod^+- 2^32. For
+    an input a, the assembly then computes
+
+        r = ((((a * c) mod^+- 2^32) >> 16) + 2^3) * q) >> 16
+          == a * m (mod q),     -(q+1)/2 <= r < q/2,
+
+    using a low multiply, an arithmetic shift, an add and a high multiply by
+    q*2^16. See the RV32-IM assembly for the admissible input range."""
+    b = signed_reduce(m * -(2**32))
+    c = (b * pow(modulus, -1, 2**32)) % 2**32
+    if c >= 2**31:
+        c -= 2**32
+    return c
+
+
+def rv32im_zeta(k):
+    """Plain twiddle zeta_k = 17^bitrev_7(k) mod q, as in the C reference."""
+    return pow(root_of_unity, bitreverse(k, 7), modulus)
+
+
+def gen_rv32im_fwd_ntt_zetas():
+    """Yield Plantard twiddle constants in the order consumed by the 3+4
+    forward NTT. Layers are 1-indexed as in the C reference, which uses
+    zeta_k with k = 2^(L-1) + i for block i of layer L.
+
+    Pass 1 (layers 1-3) loads all 7 twiddles once:
+        layer 1 block 0; layer 2 blocks 0, 1; layer 3 blocks 0..3.
+
+    Pass 2 (layers 4-7) processes 8 blocks of 32 coefficients and loads 15
+    twiddles per block b:
+        layer 4 block b; layer 5 blocks 2b, 2b+1; layer 6 blocks 4b..4b+3;
+        layer 7 blocks 8b..8b+7.
+
+    Total: 7 + 8 * 15 = 127 constants."""
+    for layer, blocks in [(1, [0]), (2, [0, 1]), (3, [0, 1, 2, 3])]:
+        for i in blocks:
+            yield rv32im_plantard_constant(rv32im_zeta(2 ** (layer - 1) + i))
+    for b in range(8):
+        for layer, n in [(4, 1), (5, 2), (6, 4), (7, 8)]:
+            for i in range(n * b, n * b + n):
+                yield rv32im_plantard_constant(rv32im_zeta(2 ** (layer - 1) + i))
+
+
+def gen_rv32im_zeta_file():
+    def gen():
+        yield from gen_header()
+        yield '#include "../../../common.h"'
+        yield ""
+        yield "#if defined(MLK_ARITH_BACKEND_RV32IM) && \\"
+        yield "    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)"
+        yield ""
+        yield '#include "arith_native_rv32im.h"'
+        yield ""
+        yield "/*"
+        yield " * Tables of Plantard twiddle constants used in the RV32-IM"
+        yield " * forward NTT, in the order the assembly consumes them."
+        yield " * See autogen for details."
+        yield " */"
+        yield from emit_c_array(
+            "const int32_t",
+            "mlk_rv32im_ntt_zetas",
+            gen_rv32im_fwd_ntt_zetas(),
+        )
+        yield ""
+        yield "#else"
+        yield ""
+        yield "MLK_EMPTY_CU(rv32im_zetas)"
+        yield ""
+        yield "#endif"
+        yield ""
+
+    update_file("dev/riscv32/src/rv32im_zetas.c", "\n".join(gen()))
+
+
+def gen_rv32im_hol_light_zeta_file():
+    def gen():
+        yield from gen_hol_light_header()
+        yield "(*"
+        yield " * Plantard twiddle constants used by the RV32-IM kernels."
+        yield " *"
+        yield " * This is generated from the same values as rv32im_zetas.c."
+        yield " * See autogen for details."
+        yield " *)"
+        yield ""
+        for name, g in [
+            ("rv32_mlkem_ntt_zetas", gen_rv32im_fwd_ntt_zetas()),
+        ]:
+            yield f"let {name} = define `{name}:int list = ["
+            yield from print_hol_light_array(g, entries_per_line=4)
+            yield "]`;;"
+            yield ""
+
+    update_file(
+        "proofs/hol_light/riscv32/proofs/mlkem_rv32_zetas_table.ml",
+        "\n".join(gen()),
+    )
+
+
 def gen_aarch64_zeta_file():
     def gen():
         yield from gen_header()
@@ -3868,9 +3972,13 @@ def gen_hol_light_asm_file(job):
 # the ABI checker covers the others via joblist_abicheck_extra.
 RV32IM_KERNELS = [
     (name, "")
-    for name in ()
+    for name in (
+        "ntt",
+    )
 ]
-RV32IM_HOL_LIGHT_PROVED = []
+RV32IM_HOL_LIGHT_PROVED = [
+    ("ntt", ""),
+]
 
 
 def rv32im_hol_light_job(name, prof):
@@ -6415,6 +6523,8 @@ def _main():
         gen_aarch64_hol_light_decompress_d11_table()
         gen_aarch64_hol_light_compress_d5_table()
         gen_aarch64_zeta_file()
+        gen_rv32im_zeta_file()
+        gen_rv32im_hol_light_zeta_file()
         gen_aarch64_rej_uniform_table()
         gen_aarch64_decompress_d4_table()
         gen_aarch64_decompress_d5_table()

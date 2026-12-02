@@ -30,3 +30,10 @@ let print_literal_from_elf file =
     instructions;
   Buffer.add_string output "];;\n";
   print_string (Buffer.contents output);;
+
+print_string
+  ("=== bytecode start: " ^
+   "riscv32/mlkem/mlkem_ntt_rv32im_asm.o ===\n");;
+print_literal_from_elf
+  "riscv32/mlkem/mlkem_ntt_rv32im_asm.o";;
+print_string "==== bytecode end =====================================\n\n";;

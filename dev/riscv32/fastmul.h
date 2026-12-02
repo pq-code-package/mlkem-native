@@ -16,6 +16,9 @@
  * ILP32D family of ABIs. This is the default arithmetic backend selected by
  * mlkem/src/native/meta.h on RV32IM targets.
  *
+ * This profile multiplies by q with an RV32M `mulh` by q*2^16 in the
+ * Plantard multiplications.
+ *
  * The assembly has fixed control flow and secret-independent memory
  * addresses. Constant-time use also relies on the target's 32-bit multiplier
  * executing RV32M mul and mulh with data-independent latency. RV32IM does not
@@ -24,6 +27,9 @@
  * and secret-independent execution subject to that multiplier assumption.
  * CBMC proves that these C wrappers satisfy the native arithmetic contracts.
  */
+
+/* Set of primitives that this backend replaces. */
+#define MLK_USE_NATIVE_NTT
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -34,6 +40,14 @@
 #if !defined(__ASSEMBLER__)
 #include "../api.h"
 #include "src/arith_native_rv32im.h"
-#endif
+
+MLK_MUST_CHECK_RETURN_VALUE
+static MLK_INLINE int mlk_ntt_native(int16_t data[MLKEM_N])
+{
+  mlk_ntt_rv32im_fastmul_asm(data, mlk_rv32im_ntt_zetas);
+  return MLK_NATIVE_FUNC_SUCCESS;
+}
+
+#endif /* !__ASSEMBLER__ */
 
 #endif /* !MLK_DEV_RISCV32_FASTMUL_H */

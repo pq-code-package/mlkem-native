@@ -29,7 +29,7 @@ endif
 
 SPLIT = tr ';' '\n'
 
-OBJ =
+OBJ = mlkem/mlkem_ntt_rv32im_asm.o \
 
 $(OBJ): %.o : %.S
 	@echo "Preparing $@ ..."

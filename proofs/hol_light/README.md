@@ -191,6 +191,12 @@ The NTT and invNTT functions are super-optimized using SLOTHY[^SLOTHY].
   * Keccak-F1600 using AVX-512: [keccak_f1600_x1_avx512_asm.S](x86_64/mlkem/keccak_f1600_x1_avx512_asm.S)
   * 4-fold Keccak-F1600 using AVX-512: [keccak_f1600_x4_avx512_asm.S](x86_64/mlkem/keccak_f1600_x4_avx512_asm.S)
 
+### RV32IM
+
+
+- ML-KEM Arithmetic:
+  * RV32IM forward NTT: [mlkem_ntt_rv32im_asm.S](riscv32/mlkem/mlkem_ntt_rv32im_asm.S)
+
 <!--- bibliography --->
 [^HYBRID]: Becker, Kannwischer: Hybrid scalar/vector implementations of Keccak and SPHINCS+ on AArch64, [https://eprint.iacr.org/2022/1243](https://eprint.iacr.org/2022/1243)
 [^SLOTHY]: Abdulrahman, Becker, Kannwischer, Klein: SLOTHY superoptimizer, [https://github.com/slothy-optimizer/slothy/](https://github.com/slothy-optimizer/slothy/)

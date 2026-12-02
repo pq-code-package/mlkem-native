@@ -83,6 +83,11 @@ ntt_avx2_asm:
   sha256:
     mlkem_ntt_mc: cb79db7eb86c36610ad749c6b5b8946acf32a476def240846c52662b2ff063d9
     mlkem_ntt_tmc: 9227f435a186d37840362b8ea9c09ccaf085e3139e88faab8a2e81dbf97122f4
+ntt_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_ntt_rv32im_asm
+  sha256:
+    mlkem_ntt_mc: 3e0dfae575e26755111b5a3d82e13e907ab404bfc1a1c568cd2fce78dbce82c4
 nttfrombytes_avx2_asm:
   arch: x86_64
   function: mlkem_nttfrombytes_avx2_asm
