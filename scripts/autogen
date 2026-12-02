@@ -4014,9 +4014,10 @@ def gen_hol_light_asm_file(job):
     )
 
 
-# RV32IM kernels, as (routine, profile) with profile "" (fastmul).
-# RV32IM_HOL_LIGHT_PROVED lists those with a HOL-Light proof;
-# the ABI checker covers the others via joblist_abicheck_extra.
+# RV32IM kernels, as (routine, profile) with profile "" (fastmul);
+# rej_uniform does not multiply.
+# RV32IM_HOL_LIGHT_PROVED lists those with a HOL-Light proof; the ABI
+# checker covers the others via joblist_abicheck_extra.
 RV32IM_KERNELS = [
     (name, "")
     for name in (
@@ -4029,8 +4030,9 @@ RV32IM_KERNELS = [
         "polyvec_basemul_acc_montgomery_cached_k3",
         "polyvec_basemul_acc_montgomery_cached_k4",
     )
-]
+] + [("rej_uniform", "")]
 RV32IM_HOL_LIGHT_PROVED = [
+    ("rej_uniform", ""),
     ("ntt", ""),
     ("intt", ""),
     ("poly_reduce", ""),

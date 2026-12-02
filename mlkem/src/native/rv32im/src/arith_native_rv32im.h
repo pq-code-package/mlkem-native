@@ -148,4 +148,19 @@ __contract__(
   assigns(memory_slice(r, sizeof(int16_t) * MLKEM_N))
 );
 
+#define mlk_rej_uniform_rv32im_asm MLK_NAMESPACE(rej_uniform_rv32im_asm)
+MLK_MUST_CHECK_RETURN_VALUE
+unsigned mlk_rej_uniform_rv32im_asm(int16_t r[MLKEM_N], const uint8_t *buf,
+                                    unsigned buflen)
+/* This must be kept in sync with the HOL-Light specification in
+ * proofs/hol_light/riscv32/proofs/mlkem_rej_uniform_rv32im_asm.ml. */
+__contract__(
+  requires(buflen > 0 && buflen % 12 == 0)
+  requires(memory_no_alias(buf, buflen))
+  requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
+  assigns(memory_slice(r, sizeof(int16_t) * MLKEM_N))
+  ensures(return_value <= MLKEM_N)
+  ensures(array_bound(r, 0, return_value, 0, MLKEM_Q))
+);
+
 #endif /* !MLK_NATIVE_RV32IM_SRC_ARITH_NATIVE_RV32IM_H */

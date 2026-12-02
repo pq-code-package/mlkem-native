@@ -310,6 +310,11 @@ rej_uniform_avx2_asm:
   sha256:
     mlkem_rej_uniform_mc: 47edd11bdb5f5fd28753d2dc41da4d911115d40a606673496ffdd5ce31c18006
     mlkem_rej_uniform_tmc: beca24b1c8c3d329ff7e4ca95b750daca732130dbb55b648670362ebdd0b4ec9
+rej_uniform_rv32im_asm:
+  arch: riscv32
+  function: mlkem_rej_uniform_rv32im_asm
+  sha256:
+    mlkem_rej_uniform_mc: d283d9ab29f492f759f9a1115f97352a90689e1b570b1f95ac2aa11deaa83c9b
 tomont_avx2_asm:
   arch: x86_64
   function: mlkem_tomont_avx2_asm

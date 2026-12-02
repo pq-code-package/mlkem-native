@@ -36,6 +36,7 @@
 #define MLK_USE_NATIVE_POLY_TOMONT
 #define MLK_USE_NATIVE_POLY_MULCACHE_COMPUTE
 #define MLK_USE_NATIVE_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED
+#define MLK_USE_NATIVE_REJ_UNIFORM
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -122,6 +123,21 @@ static MLK_INLINE int mlk_polyvec_basemul_acc_montgomery_cached_k4_native(
   return MLK_NATIVE_FUNC_SUCCESS;
 }
 #endif /* MLK_CONFIG_MULTILEVEL_WITH_SHARED || MLKEM_K == 4 */
+
+MLK_MUST_CHECK_RETURN_VALUE
+static MLK_INLINE int mlk_rej_uniform_native(int16_t *r, unsigned len,
+                                             const uint8_t *buf,
+                                             unsigned buflen)
+{
+  if (len != MLKEM_N || buflen == 0 || buflen % 12 != 0 ||
+      (uintptr_t)buf % 4 != 0)
+  {
+    return MLK_NATIVE_FUNC_FALLBACK;
+  }
+
+  /* Safety: outlen is at most MLKEM_N, hence, this cast is safe. */
+  return (int)mlk_rej_uniform_rv32im_asm(r, buf, buflen);
+}
 
 #endif /* !__ASSEMBLER__ */
 
