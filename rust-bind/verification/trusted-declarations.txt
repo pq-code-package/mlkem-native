@@ -1,0 +1,98 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# What the proof takes on trust, with a digest of each item as Verus sees
+# it after macro expansion. `scripts/verify-verus` fails when an item is
+# added, removed or changed:
+#
+# - A changed digest: the specification or definition of that item
+#   changed. Review its source as the comment above its group says.
+# - A new item: it needs a reason to be trusted.
+# - A removed item: it is gone, or Verus now verifies it.
+#
+# After the review, run `scripts/verify-verus --update`.
+
+################# Trusted functions (`external_body`) ##################
+#
+# Verus assumes their specifications and does not check their bodies.
+
+# mlkem-native/src/ffi.rs
+# The FFI wrappers. Each `verus_spec` must match the `__contract__` of
+# the same function in mlkem/src/kem.h: buffer sizes, disjointness and
+# return values.
+ebbfb1123cbf22df78442f56bf57e0342cf1e9de728796f62c3cb916aba3c9fb  mlkem_native::ffi::mlkem1024::check_pk
+acdb3d4704adfa614ce299ba079c849c31ca07495aa8e079666512b01cbab421  mlkem_native::ffi::mlkem1024::check_sk
+8d6df582801407fc70720698322866f22f04a7c11f011a74a56a0d5bd79082e2  mlkem_native::ffi::mlkem1024::dec
+51ed1a6e696718977088d1b2613225d07830234c315ef4259144b9bca6c353db  mlkem_native::ffi::mlkem1024::enc_derand
+d77b580d76daabb72952feaa93bd1bcb42396a54e31bfff8870b348e809c0b4e  mlkem_native::ffi::mlkem1024::keypair_derand
+9271ac3aec18a55fa6554866dd274f5882f9ed125ec0a7fbd309115b076f951b  mlkem_native::ffi::mlkem512::check_pk
+4e33ba87a2045ac0c85fd2fa79d4a02bcd6109ab021a8e7bf7d564918a350c47  mlkem_native::ffi::mlkem512::check_sk
+248a5e966448f0edc3bb35bdf0851f653d49379695e76cc292776607b92573b8  mlkem_native::ffi::mlkem512::dec
+6ed6b0e88c8b602b534450a89772dac7ee4233f87f6749435249778bf48c4a9d  mlkem_native::ffi::mlkem512::enc_derand
+8d5ca17a26e43e6957264bda497927307a20bee59cf33df389c4e9cb8494ddb8  mlkem_native::ffi::mlkem512::keypair_derand
+b97a9b37b2f3055eab70b4477ee86070d5b4a452ba2bed9611c1fc9e1f059394  mlkem_native::ffi::mlkem768::check_pk
+b129f2889392c79de9bb45b51a328535f0f52c6489577d0ddac207f9e5b0b8c7  mlkem_native::ffi::mlkem768::check_sk
+f0222a36b04bec7556ac5c67e7c40c6762eeb4b6b67832769178ce36223738a7  mlkem_native::ffi::mlkem768::dec
+3e6ad73e8d36bb07f5a3d026dbc879791b39ee9e07241ad4006187b39286b5f1  mlkem_native::ffi::mlkem768::enc_derand
+e93e093216b2a2e31f4fffb264d68bb7c341bc5577e2765a29426d3756a7e5f7  mlkem_native::ffi::mlkem768::keypair_derand
+
+# mlkem-native/src/proof.rs
+# The layout fact. It may only state that `[u8; N]` occupies `N` bytes.
+4a8e3f7d643c1380c1b7cf2f50f4bc8a2e51b5283841ade10bd7d4395f5d42bc  mlkem_native::proof::size_of_byte_array
+
+# mlkem-native/src/ptr.rs
+# The pointer helpers. The permission each returns must describe
+# exactly the borrowed array.
+3df2f3bd446267ec0cd6b23eacd776402a152d0df4ec78e971cf558941388aee  mlkem_native::ptr::mut_ptr
+6419530e5e3fbe80943e1c742bb6cf9b413b6482f2a6938d633747c8c410fdd2  mlkem_native::ptr::shared_ptr
+
+# verification/ffi_adapter.rs
+# The stand-in for the `zeroize` crate. Its specification must stay
+# empty.
+7d5d1b32efe618f0c6f1cbfa2c4279c1a19eba951d5d6f7321897d1e20a59280  ffi_adapter::Zeroize::zeroize (impl)
+
+############### Definitions used by those specifications ###############
+#
+# Spec functions and constants. Changing one changes what the trusted
+# specifications mean.
+
+# mlkem-native-sys/src/lib.rs
+# The sizes and error codes, which autogen generates from
+# mlkem/mlkem_native.h. A change must follow a change in that header.
+d8ca96e41c06ce80e9d9fdc41247ef35f678f6d3c7bb5e425aba7efe0d961679  mlkem_native_sys::MLK_ERR_FAIL
+4732b204da38b01f0179e3c1f1e5cc43c2909d60dfc4806ad42b6578dcbca4c5  mlkem_native_sys::MLK_ERR_INVALID_PK
+40b00b6bb9c771726b790c94ef0b31fce2cdf3cbcf721a9f74d700a92fb69b10  mlkem_native_sys::MLK_ERR_INVALID_SK
+04feac9cbf35ac428adedd33754e4624962472db4a7d8b571435808f19969796  mlkem_native_sys::MLK_ERR_OUT_OF_MEMORY
+791f80053806249b9857396cdd0b530e727dc6356ab61539991df0e7f967886d  mlkem_native_sys::MLK_ERR_PCT_FAIL
+c49dc3b7308bde3a0cc9ac480ae8336a44cdd9dc99d3358760b873da4a80afa9  mlkem_native_sys::MLK_ERR_RNG_FAIL
+c8b9c77db562e98c47fa1b9624a8313199602d93f149746621da887093ed2f4f  mlkem_native_sys::mlkem1024::CIPHERTEXT_BYTES
+22559dfbae7021a1531cd97f508e3a12f8d136defea0c258d7312d1f358e8691  mlkem_native_sys::mlkem1024::DECAPSULATION_KEY_BYTES
+c7971fcc5f7363666409ba1256c35523357d6830e950f69dc1c8389ba8487d3f  mlkem_native_sys::mlkem1024::ENCAPSULATION_COINS_BYTES
+a33975c8d3a2ac6ba3a64e4a9771f0d667c096b282c2cafc165468e5062261ea  mlkem_native_sys::mlkem1024::ENCAPSULATION_KEY_BYTES
+4717de12b5d15dad98fad78ad37cc3e1fe0af0d763111a622a41721b3f62eea4  mlkem_native_sys::mlkem1024::KEY_GENERATION_COINS_BYTES
+756ca8d22a727e017f3032d092a2b394202c16f3018c8ed0bc9ce12b58b61c08  mlkem_native_sys::mlkem1024::SHARED_SECRET_BYTES
+155aef62c6d2f1c440be9fc03300f2ece97344b25b6749775c653615744ae115  mlkem_native_sys::mlkem512::CIPHERTEXT_BYTES
+5ad873f4cd0f08c1ba1e9871bd377259274465b659e5ce55de126f0bf38bdfbd  mlkem_native_sys::mlkem512::DECAPSULATION_KEY_BYTES
+e46f83b41eba2acb2e1216a597196cfaf81adf1aa4ac2f0e4408ed9c564867b2  mlkem_native_sys::mlkem512::ENCAPSULATION_COINS_BYTES
+da8e1ed1cabf207f91e83699511ac15762d1273d9cbf5525b4ccbf3b680192e6  mlkem_native_sys::mlkem512::ENCAPSULATION_KEY_BYTES
+e27a51fe985c688f783ff2011c85db6dcf29f19a4281178696edc2cd5ec48f78  mlkem_native_sys::mlkem512::KEY_GENERATION_COINS_BYTES
+7117eff08cf51cfbcf147f115850abf74d5e094660cfe0ad550330e906d22ae0  mlkem_native_sys::mlkem512::SHARED_SECRET_BYTES
+c56411ee67fbe868b75d006c31024a7b92360085909c45f4e5530eb0e0fa687b  mlkem_native_sys::mlkem768::CIPHERTEXT_BYTES
+0a39f06c5c410164a1b20393b992a11103c2412374cc48f7e1870a689d3ed178  mlkem_native_sys::mlkem768::DECAPSULATION_KEY_BYTES
+8058cb6ff229fb13bbd9af4d600ec92a213cd8c16f157e6f25cac1726d001c81  mlkem_native_sys::mlkem768::ENCAPSULATION_COINS_BYTES
+fb28e74c9216db6d1653775b227b13ae1105f039149797e9c3cfd5f6dfa37c22  mlkem_native_sys::mlkem768::ENCAPSULATION_KEY_BYTES
+e6a63d791d3013702c890980ac00a4b40b575c3f5937cdef5c6da20a3d91eb2f  mlkem_native_sys::mlkem768::KEY_GENERATION_COINS_BYTES
+f2aaae6759f2ebbf9d4c53e70f2970fe9ca5ea489a32875bebc33cf6ebb36888  mlkem_native_sys::mlkem768::SHARED_SECRET_BYTES
+
+# mlkem-native/src/proof.rs
+# The spec functions that the specifications above use. Each must mean
+# what its name says: they define disjointness, zeroization and
+# pointer identity.
+e1512aed81d6edd85e754e75a475b61e8c5b2fdee0d8edaea64b848382ee91e9  mlkem_native::proof::BytesMut::addr
+be0383f72f6678a1c47a05a98c07bfb2880ae9a668cdfaefefc20a7e36c6d466  mlkem_native::proof::BytesMut::contents
+5ee32032ca1193417e1e4e872aed28739b45ed26c76de169596bf603fa188201  mlkem_native::proof::BytesMut::provenance
+ce40a03bd7223226f68b8a5cc517225d93874279a8ae8ae44b6fb5ea6a4b1322  mlkem_native::proof::BytesMut::ptr_is
+ec756dffd0cb41e62a851c862b919a3f4e604aa1707ccd27a2e8c65ed93e139f  mlkem_native::proof::ptr_is_ref
+2ebb90c2b19af0faa8ad3ed22da8b4005f2e29a40e86b3ac5cef68e22a28379e  mlkem_native::proof::ranges_disjoint
+008c671487ef85ec58556304be1721a159ef2308afeb1fe5d7c19f03af2f6751  mlkem_native::proof::unchanged_or_zeroized
+f3e1c459daddccb2c3838f0de7efcbb5f9542980457ad7f2a738b6e22e35e48a  mlkem_native::proof::zeroized

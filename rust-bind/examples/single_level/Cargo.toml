@@ -1,0 +1,10 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "example-single-level"
+edition.workspace = true
+
+[dependencies]
+# ML-KEM-768 instead of the default ML-KEM-1024, with all operations.
+mlkem-native = { path = "../../mlkem-native", default-features = false, features = ["mlkem768", "keygen", "encapsulate", "decapsulate"] }

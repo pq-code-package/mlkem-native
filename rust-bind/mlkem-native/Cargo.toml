@@ -1,0 +1,40 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "mlkem-native"
+description = "Safe, allocation-free Rust bindings for mlkem-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["cryptography", "kem", "ml-kem", "post-quantum"]
+categories = ["cryptography", "no-std"]
+
+
+[package.metadata.docs.rs]
+features = ["mlkem512", "mlkem768", "mlkem1024", "keygen", "encapsulate", "decapsulate"]
+
+[features]
+default = ["mlkem1024", "keygen", "encapsulate", "decapsulate"]
+
+mlkem512 = ["mlkem-native-sys/mlkem512"]
+mlkem768 = ["mlkem-native-sys/mlkem768"]
+mlkem1024 = ["mlkem-native-sys/mlkem1024"]
+
+keygen = ["mlkem-native-sys/keygen", "dep:zeroize"]
+encapsulate = ["mlkem-native-sys/encapsulate", "dep:zeroize"]
+decapsulate = ["mlkem-native-sys/decapsulate", "dep:zeroize"]
+
+native = ["mlkem-native-sys/native"]
+no-asm = ["mlkem-native-sys/no-asm"]
+serial-fips202 = ["mlkem-native-sys/serial-fips202"]
+
+[dependencies]
+mlkem-native-sys = { path = "../mlkem-native-sys", version = "0.1.0", default-features = false }
+zeroize = { workspace = true, optional = true }
+
+[lints.rust]
+# Verus sets `verus_keep_ghost`; Cargo builds do not know it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
