@@ -1,0 +1,12 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "example-encapsulate-only"
+edition.workspace = true
+
+[dependencies]
+# ML-KEM-1024 encapsulation only.
+mlkem-native = { path = "../../mlkem-native", default-features = false, features = ["mlkem1024", "encapsulate"] }
+# The coins come from the operating system.
+getrandom = "0.3"

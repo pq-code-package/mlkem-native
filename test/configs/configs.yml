@@ -567,3 +567,100 @@ configs:
           #endif /* !__ASSEMBLER__ */
       MLK_CONFIG_FILE:
         comment: "/* No need to set this -- we _are_ already in a custom config */"
+
+  - path: rust-bind/mlkem-native-sys/c/mlkem_native_rs_config.h
+    description: "Cargo-managed build of the Rust binding (mlkem-native-sys)"
+    defines:
+      MLK_CONFIG_FILE:
+        comment: |
+          /* No need to set this -- we _are_ already in a custom config.
+           *
+           * rust-bind/mlkem-native-sys/build.rs points MLK_CONFIG_FILE at this
+           * header and expresses the Cargo features and --cfg options of the
+           * sys crate as RUST_BIND_CONFIG_* macros, which the options below
+           * translate. mlkem_native_rs.c and mlkem_native_rs.S select the
+           * parameter set for each inclusion of the monolithic sources, and
+           * fail unless RUST_BIND_CONFIG_H shows that this header was used,
+           * for example if CFLAGS set another MLK_CONFIG_FILE. */
+        content: |
+          #define RUST_BIND_CONFIG_H
+      MLK_CONFIG_PARAMETER_SET:
+        comment: "/* mlkem_native_rs.c and mlkem_native_rs.S set this before each inclusion */"
+        content: |
+          #if !defined(MLK_CONFIG_PARAMETER_SET)
+          #error MLK_CONFIG_PARAMETER_SET must be set by mlkem_native_rs.c or mlkem_native_rs.S
+          #endif
+      MLK_CONFIG_CONTEXT_PARAMETER:
+        comment: "/* The Rust declarations have no context parameter */"
+        content: |
+          #if defined(MLK_CONFIG_CONTEXT_PARAMETER) || \
+              defined(MLK_CONFIG_CONTEXT_PARAMETER_TYPE)
+          #error The Rust bindings do not support MLK_CONFIG_CONTEXT_PARAMETER
+          #endif
+      MLK_CONFIG_NAMESPACE_PREFIX:
+        comment: "/* build.rs sets the prefix, which carries the crate version */"
+        content: |
+          #if !defined(RUST_BIND_NAMESPACE_PREFIX)
+          #error RUST_BIND_NAMESPACE_PREFIX must be set by build.rs
+          #endif
+          #define MLK_CONFIG_NAMESPACE_PREFIX RUST_BIND_NAMESPACE_PREFIX
+      MLK_CONFIG_MULTILEVEL_BUILD:
+        comment: "/* Every build is a multilevel build, even with one parameter set */"
+        value: true
+      MLK_CONFIG_NO_KEYPAIR_API:
+        content: |
+          #if !defined(RUST_BIND_CONFIG_KEYGEN)
+          #define MLK_CONFIG_NO_KEYPAIR_API
+          #endif
+      MLK_CONFIG_NO_ENCAPS_API:
+        content: |
+          #if !defined(RUST_BIND_CONFIG_ENCAPSULATE)
+          #define MLK_CONFIG_NO_ENCAPS_API
+          #endif
+      MLK_CONFIG_NO_DECAPS_API:
+        content: |
+          #if !defined(RUST_BIND_CONFIG_DECAPSULATE)
+          #define MLK_CONFIG_NO_DECAPS_API
+          #endif
+      MLK_CONFIG_NO_RANDOMIZED_API: true
+      MLK_CONFIG_USE_NATIVE_BACKEND_ARITH:
+        comment: "/* build.rs defines RUST_BIND_CONFIG_NATIVE only when it also compiles mlkem_native_rs.S */"
+        content: |
+          #if defined(RUST_BIND_CONFIG_NATIVE)
+          #define MLK_CONFIG_USE_NATIVE_BACKEND_ARITH
+          #endif
+      MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202:
+        content: |
+          #if defined(RUST_BIND_CONFIG_NATIVE)
+          #define MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202
+          #endif
+      MLK_CONFIG_CUSTOM_ZEROIZE:
+        comment: "/* Without assembly, the default zeroization is not available */"
+        content: |
+          #if defined(RUST_BIND_CONFIG_NO_ASM)
+          #define MLK_CONFIG_CUSTOM_ZEROIZE
+          #if !defined(__ASSEMBLER__)
+          #include <stddef.h>
+          #include <stdint.h>
+          static void mlk_zeroize(void *ptr, size_t len)
+          {
+            volatile uint8_t *bytes = (volatile uint8_t *)ptr;
+            size_t i;
+            for (i = 0; i < len; i++)
+            {
+              bytes[i] = 0;
+            }
+          }
+          #endif /* !__ASSEMBLER__ */
+          #endif /* RUST_BIND_CONFIG_NO_ASM */
+      MLK_CONFIG_INTERNAL_API_QUALIFIER: static
+      MLK_CONFIG_NO_ASM:
+        content: |
+          #if defined(RUST_BIND_CONFIG_NO_ASM)
+          #define MLK_CONFIG_NO_ASM
+          #endif
+      MLK_CONFIG_SERIAL_FIPS202_ONLY:
+        content: |
+          #if defined(RUST_BIND_CONFIG_SERIAL_FIPS202)
+          #define MLK_CONFIG_SERIAL_FIPS202_ONLY
+          #endif

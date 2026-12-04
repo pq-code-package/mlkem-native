@@ -1,0 +1,68 @@
+#!/bin/sh
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Build the native backends for the host with all levels and operations,
+# check that the expected backend was linked, and run the tests in debug and
+# release builds. Target features come from RUSTFLAGS, as in any Cargo build.
+# The builds pass the host as --target, so that RUSTFLAGS reach only the
+# crates and not build.rs, which must run even if the host CPU lacks the
+# target features.
+#
+# usage: check-native SYMBOL-PATTERN [CPU-FLAG...]
+#
+# SYMBOL-PATTERN is an extended regular expression that some symbol of the
+# expected backend matches. If the host CPU lacks one of the CPU-FLAGs (as
+# named in /proc/cpuinfo), the build and the symbol check still run, but the
+# tests are skipped, with a warning in GitHub Actions.
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+rust_bind_dir=$(dirname -- "$script_dir")
+manifest="$rust_bind_dir/Cargo.toml"
+target_dir="$rust_bind_dir/target/native-check"
+features=mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,native
+
+pattern=${1:?usage: check-native SYMBOL-PATTERN [CPU-FLAG...]}
+shift
+host=$(rustc -vV | sed -n 's/^host: //p')
+
+rm -rf "$target_dir"
+CARGO_TARGET_DIR="$target_dir" cargo build --locked \
+  --manifest-path "$manifest" \
+  -p mlkem-native-sys \
+  --target "$host" \
+  --no-default-features \
+  --features "$features"
+
+archive=$(find "$target_dir/$host/debug/build" -name 'libmlkem_native_rs_*.a' -print |
+  head -n 1)
+test -n "$archive"
+count=$(nm "$archive" | grep -cE -- "$pattern" || true)
+if test "$count" -eq 0; then
+  echo "no symbol matching '$pattern': the native backend was not built" >&2
+  exit 1
+fi
+echo "found $count symbols matching '$pattern'"
+
+for flag in "$@"; do
+  if ! grep -qw -- "$flag" /proc/cpuinfo 2>/dev/null; then
+    message="skipping the tests: the host CPU does not report $flag"
+    if test -n "${GITHUB_ACTIONS:-}"; then
+      echo "::warning::$message"
+    else
+      echo "$message"
+    fi
+    exit 0
+  fi
+done
+
+for profile in dev release; do
+  CARGO_TARGET_DIR="$target_dir" cargo test --locked \
+    --manifest-path "$manifest" \
+    -p mlkem-native \
+    --profile "$profile" \
+    --target "$host" \
+    --no-default-features \
+    --features "$features"
+done

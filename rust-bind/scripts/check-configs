@@ -1,0 +1,82 @@
+#!/bin/sh
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Exercise the level, operation and backend configurations, run the examples,
+# and check the symbols of the multilevel archive.
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+rust_bind_dir=$(dirname -- "$script_dir")
+manifest="$rust_bind_dir/Cargo.toml"
+full_api=keygen,encapsulate,decapsulate
+
+test_features()
+{
+  cargo test --offline --locked \
+    --manifest-path "$manifest" \
+    -p mlkem-native \
+    --no-default-features \
+    --features "$1"
+}
+
+cargo check --offline --locked --manifest-path "$manifest" \
+  --no-default-features
+cargo test --offline --locked --manifest-path "$manifest" \
+  --no-default-features --features mlkem1024
+
+# Each level alone; the default features enable all three.
+for level in mlkem512 mlkem768 mlkem1024; do
+  test_features "$level,$full_api"
+done
+
+all_levels=mlkem512,mlkem768,mlkem1024
+for operation in keygen encapsulate decapsulate; do
+  test_features "$all_levels,$operation"
+done
+
+# The backend options, tested against the test vectors. The `--cfg`
+# options build into their own target directory, so that switching
+# RUSTFLAGS does not rebuild the other configurations.
+test_features "$all_levels,$full_api,native"
+for options in mlkem_native_no_asm mlkem_native_serial_fips202; do
+  for native in '' ',native'; do
+    (
+      export CARGO_TARGET_DIR="$rust_bind_dir/target/cfg-$options"
+      export RUSTFLAGS="--cfg $options"
+      test_features "$all_levels,$full_api$native"
+    )
+  done
+done
+
+# The examples, each with its own features.
+for example in "$rust_bind_dir"/examples/*/; do
+  cargo run --offline --locked --manifest-path "${example}Cargo.toml"
+done
+
+# The multilevel archive exports the namespaced entry points for every
+# level and nothing unnamespaced, and does not need `randombytes`.
+target_dir="$rust_bind_dir/target/symbol-check"
+rm -rf "$target_dir"
+CARGO_TARGET_DIR="$target_dir" cargo build --offline --locked \
+  --manifest-path "$manifest" \
+  -p mlkem-native-sys \
+  --no-default-features \
+  --features "mlkem512,mlkem768,mlkem1024,$full_api"
+archive=$(find "$target_dir/debug/build" -name 'libmlkem_native_rs_*.a' -print |
+  head -n 1)
+test -n "$archive"
+nm -g "$archive" >"$target_dir/symbols.txt"
+for level in 512 768 1024; do
+  for operation in keypair_derand enc_derand dec check_pk check_sk; do
+    grep -qE "mlkem_native_rs_[0-9]+(_[0-9]+)?_mlkem${level}_${operation}" "$target_dir/symbols.txt"
+  done
+done
+if grep -E '(^|[^[:alnum:]_])randombytes([^[:alnum:]_]|$)' "$target_dir/symbols.txt"; then
+  echo "the archive references randombytes" >&2
+  exit 1
+fi
+if grep -E '[[:space:]]mlk_kem_' "$target_dir/symbols.txt"; then
+  echo "the archive exports an unnamespaced ML-KEM symbol" >&2
+  exit 1
+fi

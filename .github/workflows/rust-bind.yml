@@ -1,0 +1,155 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+name: Rust binding
+permissions:
+  contents: read
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  cargo:
+    name: Cargo (Rust 1.85)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install MSRV toolchain
+        run: rustup toolchain install 1.85.0 --profile minimal --component rustfmt
+      - name: Check formatting
+        working-directory: rust-bind
+        run: cargo fmt --all -- --check
+      - name: Test default features
+        working-directory: rust-bind
+        run: cargo test --locked --all-targets
+      - name: Test all features
+        working-directory: rust-bind
+        run: cargo test --locked --all-features --all-targets
+      - name: Run the README example
+        working-directory: rust-bind
+        run: cargo test --locked --doc
+      - name: Check feature configurations, examples and symbols
+        working-directory: rust-bind
+        run: scripts/check-configs
+
+  windows:
+    name: Windows (MSVC, Rust 1.85)
+    runs-on: windows-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.0
+    steps:
+      # mlkem-native-sys/mlkem is a symlink to mlkem/.
+      - name: Check out symlinks as symlinks
+        run: git config --global core.symlinks true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install MSRV toolchain
+        run: rustup toolchain install 1.85.0 --profile minimal
+      - name: Test all features
+        working-directory: rust-bind
+        run: cargo test --locked --all-features --all-targets
+
+  no-std:
+    name: no_std (aarch64-unknown-none-softfloat, Rust 1.85)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install MSRV toolchain
+        run: rustup toolchain install 1.85.0 --profile minimal --target aarch64-unknown-none-softfloat
+      # The bare-metal C compiler comes from the nix shell, Rust from rustup.
+      - uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: cross-aarch64-embedded
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust-bind
+            CC_aarch64_unknown_none_softfloat=aarch64-none-elf-gcc \
+            AR_aarch64_unknown_none_softfloat=aarch64-none-elf-ar \
+              cargo build --locked -p mlkem-native --target aarch64-unknown-none-softfloat
+
+  docs:
+    name: Documentation (nightly, as on docs.rs)
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: nightly
+      RUSTDOCFLAGS: --cfg docsrs -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install nightly toolchain
+        run: rustup toolchain install nightly --profile minimal
+      - name: Build the documentation
+        working-directory: rust-bind
+        run: cargo doc --locked --no-deps -p mlkem-native-sys -p mlkem-native
+
+  clippy:
+    name: Clippy and packaging (nix)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust-bind
+            cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+            # Build both crates from the files that crates.io would get.
+            cargo package --locked -p mlkem-native-sys -p mlkem-native
+
+  native:
+    name: Native backends (${{ matrix.target.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - name: x86_64 AVX2
+            runner: ubuntu-latest
+            rustflags: -C target-feature=+avx2,+bmi2,+popcnt
+            symbols: _avx2
+            cpu_flags: avx2 bmi2 popcnt
+          - name: x86_64 AVX-512
+            runner: ubuntu-latest
+            rustflags: -C target-feature=+avx2,+bmi2,+popcnt,+avx512f,+avx512vl,+avx512dq
+            symbols: _avx512
+            cpu_flags: avx2 bmi2 popcnt avx512f avx512vl avx512dq
+          - name: AArch64
+            runner: ubuntu-26.04-arm
+            rustflags: ''
+            symbols: _aarch64_asm
+            cpu_flags: ''
+          - name: AArch64 SHA3
+            runner: ubuntu-26.04-arm
+            rustflags: -C target-feature=+sha3
+            symbols: v84a
+            cpu_flags: sha3
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        env:
+          RUSTFLAGS: ${{ matrix.target.rustflags }}
+          SYMBOLS: ${{ matrix.target.symbols }}
+          CPU_FLAGS: ${{ matrix.target.cpu_flags }}
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust-bind
+            # shellcheck disable=SC2086 # one argument per CPU flag
+            scripts/check-native "$SYMBOLS" $CPU_FLAGS
+
