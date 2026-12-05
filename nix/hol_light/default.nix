@@ -6,20 +6,26 @@
 
 { pkgs }:
 
-pkgs.hol_light.overrideAttrs (old: {
+# pkgs.hol_light
+
+pkgs.hol_light.overrideAttrs (old: rec {
+  version = "unstable-2026-12-02";
+  src = pkgs.fetchFromGitHub {
+    owner = "jrh13";
+    repo = "hol-light";
+    rev = "7356947b91db562a0f1623645e6d488d97869e16";
+    hash = "sha256-vZ8ViM3PY4KUrpYYHCMie1L5+E6fPnpl08C1jL5eAXE=";
+  };
+  patches = [ ];
   postPatch = (old.postPatch or "") + ''
-    substituteInPlace update_database/chooser.sh \
-      --replace-fail '[ ''${OCAML_BINARY_VERSION} = "5.4" ]' \
-      '[ ''${OCAML_BINARY_VERSION} = "5.4" -o ''${OCAML_BINARY_VERSION} = "5.5" ]'
+    substituteInPlace Makefile \
+      --replace-fail "ocamlfind ocamlmktop -package zarith -o ocaml-hol" \
+      "ocamlfind ocamlmktop -package zarith,findlib -o ocaml-hol"
+  '';
+  postInstall = (old.postInstall or "") + ''
+    holVersion=$(sed -n 's/^version: *"\(.*\)"/\1/p' opam)
+    substituteInPlace "$out/lib/hol_light/hol.sh" \
+      --replace-fail "__VERSION__" "$holVersion" \
+      --replace-fail "__COMMIT__" "commit ${src.rev}"
   '';
 })
-
-# pkgs.hol_light.overrideAttrs (old: rec {
-#   version = "unstable-2026-04-17";
-#   src = pkgs.fetchFromGitHub {
-#     owner = "jrh13";
-#     repo = "hol-light";
-#     rev = "af5d20e033025a9f30a490d9c39edace632405a3";
-#     hash = "sha256-R5hSHguVu7YPP7bnFJQ1Prc8Yy3L41LAB20LfEr/RUw=";
-#   };
-# })

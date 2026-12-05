@@ -405,8 +405,10 @@ class Theory:
 #   specification "c" f:ty. body
 #                      (@f. !g. body[f g / f]) (99, ...), the form in
 #                      which new_specification defines c: the tuple holds
-#                      the character codes of "c", g is a genvar, and f
-#                      occurs only applied to g; see Renderer.specification
+#                      the character codes of "c", g is named tag (primed
+#                      past the variables of f and body of g's type), and
+#                      f occurs only applied to g; see
+#                      Renderer.specification
 #   x                  the variable bound by the innermost binder named x
 #   {x:ty}             any other variable: a free one, or one whose
 #                      binder is hidden by an inner binder of the same
@@ -704,6 +706,24 @@ def drop_tag(tm, f, g):
             stack.append((t[2], False))
             stack.append((t[1], False))
     return out[0], uses
+
+
+def tag_var_name(tms, ty):
+    """The name new_specification gives its tag variable of type ty: tag,
+    primed until no variable of tms, free or bound, has it at type ty,
+    like variant (variables (concl th)) `tag:ty`."""
+    taken, stack = set(), list(tms)
+    while stack:
+        t = stack.pop()
+        if t[0] == "v":
+            if t[2] == ty:
+                taken.add(t[1])
+        elif t[0] in "al":
+            stack.extend((t[1], t[2]))
+    name = "tag"
+    while name in taken:
+        name += "'"
+    return name
 
 
 class Doc:
@@ -1101,11 +1121,11 @@ class Renderer:
         the form in which new_specification defines the constant c: the
         tag is the tuple of c's character codes, right-nested, and makes
         constants with equivalent specifications differ. Printed so only
-        if g is a genvar that occurs nowhere else, and f occurs only
-        applied to g, and no binder in body rebinds either name. The text
-        then determines the term: the tag and its type follow from "c",
-        and g, a genvar bound right after f, is renumbered the same in
-        every term that prints alike."""
+        if g occurs nowhere else, f occurs only applied to g, no binder
+        in body rebinds either name, and g has the name new_specification
+        gives it (see tag_var_name). The text then determines the term:
+        the tag and its type follow from "c", and g's name from f and
+        body."""
         if not (tm[0] == "a" and tm[1][0] == "a" and tm[1][2][0] == "l"):
             return None
         eps, (_, f, body), tag = tm[1][1], tm[1][2], tm[2]
@@ -1124,12 +1144,14 @@ class Renderer:
         ):
             return None
         g, inner = body[2][1], body[2][2]
-        if g[2] != tag_ty or not GENVAR.match(g[1]) or f[1] == g[1]:
+        if g[2] != tag_ty or f[1] == g[1]:
             return None
         dropped = drop_tag(inner, f, g)
         if dropped is None:
             return None
         inner, uses = dropped
+        if g[1] != tag_var_name((("v", f[1], f[2][2][1]), inner), tag_ty):
+            return None
         # g's name occurs only in its binder and in the uses dropped here,
         # so leaving it out loses nothing that the renumbering keeps.
         if self.name_counts.get(g[1], 0) != 1 + uses:
