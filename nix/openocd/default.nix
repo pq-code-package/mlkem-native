@@ -15,7 +15,6 @@ openocd.overrideAttrs (old: rec {
     owner = "openocd-org";
     repo = "openocd";
     rev = "4e9b167e1ae5ccb437eb0538440988b3f0ec53cb";
-    fetchSubmodules = true;
-    hash = "sha256-8aYl7JzulPxH6vgSeTKTMIZVH6d55JJlXTBkfgAPTbU=";
+    hash = "sha256-f5TBWGlgCP+/I5ggIW8daZVqRgnKPqRMO6KR831CoCo=";
   };
 })
