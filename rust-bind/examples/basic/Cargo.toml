@@ -1,0 +1,10 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "example-basic"
+edition.workspace = true
+
+[dependencies]
+# The default features: ML-KEM-1024 and all operations.
+mlkem-native = { path = "../../mlkem-native" }

@@ -1,0 +1,56 @@
+#!/bin/sh
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Fetch the pinned Verus release after checking its published digest.
+set -eu
+
+version=0.2026.08.23.fbbbbcf
+release_base="https://github.com/verus-lang/verus/releases/download/release/$version"
+
+case "$(uname -s):$(uname -m)" in
+  Darwin:arm64)
+    artifact="verus-$version-arm64-macos.zip"
+    bundle='verus-arm64-macos'
+    expected_sha256=7075f6e1ac137143da47265691b9c8f376867708eb21480d4e751eb814806aea
+    ;;
+  Darwin:x86_64)
+    artifact="verus-$version-x86-macos.zip"
+    bundle='verus-x86-macos'
+    expected_sha256=724efff85ccb71c958e251dda33e7663796d394ba81bfc231d407e2b4413e81c
+    ;;
+  Linux:x86_64)
+    artifact="verus-$version-x86-linux.zip"
+    bundle='verus-x86-linux'
+    expected_sha256=b65483714e6bf2ae72bfe7c7199e1c608495a941306b979260e9ed585d5899c9
+    ;;
+  *)
+    echo "no pinned Verus artifact for $(uname -s) $(uname -m)" >&2
+    exit 1
+    ;;
+esac
+
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+rust_bind_dir=$(dirname -- "$script_dir")
+destination="$rust_bind_dir/target/verus/$version"
+archive="$rust_bind_dir/target/verus/$artifact"
+verus="$destination/$bundle/verus"
+
+if test ! -x "$verus" || test ! -f "$destination/$bundle/libvstd.rlib"; then
+  mkdir -p "$(dirname -- "$archive")"
+  if test ! -f "$archive"; then
+    curl -fL --retry 3 -o "$archive" "$release_base/$artifact"
+  fi
+
+  actual_sha256=$(shasum -a 256 "$archive" | cut -d ' ' -f 1)
+  if test "$actual_sha256" != "$expected_sha256"; then
+    echo "Verus archive digest mismatch" >&2
+    exit 1
+  fi
+
+  rm -rf "$destination"
+  mkdir -p "$destination"
+  unzip -q "$archive" -d "$destination"
+fi
+
+printf '%s\n' "$verus"

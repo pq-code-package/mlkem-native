@@ -1,0 +1,10 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "example-native"
+edition.workspace = true
+
+[dependencies]
+# The default features plus the native backend.
+mlkem-native = { path = "../../mlkem-native", features = ["native"] }

@@ -1,0 +1,40 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "mlkem-native-sys"
+description = "Raw FFI bindings and native build integration for mlkem-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+links = "mlkem_native_rs"
+keywords = ["cryptography", "ffi", "ml-kem", "post-quantum"]
+categories = ["cryptography", "external-ffi-bindings", "no-std"]
+
+
+[package.metadata.docs.rs]
+features = ["mlkem512", "mlkem768", "mlkem1024", "keygen", "encapsulate", "decapsulate"]
+
+[features]
+default = ["mlkem1024", "keygen", "encapsulate", "decapsulate"]
+
+mlkem512 = []
+mlkem768 = []
+mlkem1024 = []
+
+keygen = []
+encapsulate = []
+decapsulate = []
+
+native = []
+no-asm = []
+serial-fips202 = []
+
+[lints.rust]
+# Verus sets `verus_keep_ghost`; Cargo builds do not know it.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)'] }
+
+[build-dependencies]
+cc.workspace = true

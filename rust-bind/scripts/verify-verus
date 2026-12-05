@@ -1,0 +1,474 @@
+#!/bin/sh
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Verify the safe crate with the pinned Verus toolchain and check the trust
+# argument around the proof. With `--update`, rewrite the reviewed lists in
+# `verification/` instead of comparing against them.
+#
+# 1. Source checks, for what Verus does not see:
+#    - `lib.rs`, the public API, contains no Verus code and no `unsafe`.
+#    - Each FFI wrapper in `ffi.rs` is exactly the native call of the same
+#      name, passing the wrapper's parameters in order, and nothing can
+#      shadow the sys crate it calls.
+#    - Only functions that Verus verifies or trusts may use `unsafe`.
+#    - The pointer helpers return exactly the pointer of their borrow.
+#    - Code that only one of the two builds compiles (`verus_keep_ghost`) is
+#      limited to the reviewed list in `ghost-cfgs.txt`, so the pointers
+#      passed to C come from the same code in Cargo and Verus builds.
+#    - The C contracts and the CBMC configuration that the FFI wrapper
+#      specifications restate are unchanged (`trusted-source-digests.txt`).
+# 2. Verus verifies the production sources through `ffi_adapter.rs`.
+# 3. Checks on the VIR log that Verus writes. VIR is Verus's own
+#    representation of the crate after macro expansion, so attribute
+#    spellings and macros cannot hide a trusted item:
+#    - the `external_body` functions, with digests of their specifications,
+#      and the spec functions and constants those specifications use, with
+#      digests of their definitions, match `trusted-declarations.txt`;
+#    - the verified functions match `verified-functions.txt`, so a function
+#      that silently dropped out of verification is noticed;
+#    - no function has an `assume_specification`, and none contains `assume`
+#      or `admit`.
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+rust_bind_dir=$(dirname -- "$script_dir")
+src="$rust_bind_dir/mlkem-native/src"
+api="$src/lib.rs"
+ffi="$src/ffi.rs"
+helpers="$src/ptr.rs"
+proof="$src/proof.rs"
+ghost="$src/ghost.rs"
+sys_api="$rust_bind_dir/mlkem-native-sys/src/lib.rs"
+ghost_cfgs="$rust_bind_dir/verification/ghost-cfgs.txt"
+trusted_digests="$rust_bind_dir/verification/trusted-source-digests.txt"
+trusted="$rust_bind_dir/verification/trusted-declarations.txt"
+verified="$rust_bind_dir/verification/verified-functions.txt"
+driver="$rust_bind_dir/verification/ffi_adapter.rs"
+log_dir="$rust_bind_dir/target/verus-log"
+vir="$log_dir/crate.vir"
+
+update=false
+if test "${1:-}" = --update; then
+  update=true
+fi
+
+review()
+{
+  echo "review the change, then run scripts/verify-verus --update" >&2
+  exit 1
+}
+
+############################# 1. Source checks ##############################
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+status=0
+
+fail()
+{
+  echo "$1" >&2
+  status=1
+}
+
+# Comments are removed first, so a commented-out copy cannot stand in for
+# real code.
+strip_comments()
+{
+  perl -0pe 's{/\*.*?\*/}{}gs; s{//[^\n]*}{}g' "$@"
+}
+strip_comments "$src"/*.rs >"$work/all"
+strip_comments "$ffi" >"$work/ffi"
+strip_comments "$api" >"$work/api"
+
+# The public API is plain Rust: no Verus code and no `unsafe`. Its only
+# Verus-related lines are on the reviewed list in ghost-cfgs.txt.
+if grep -nE 'verus_spec|verus_verify|verifier|proof!|proof_with!|proof_decl!|verus!|Tracked|vstd|unsafe[[:space:]]*(\{|fn|impl)' "$work/api"; then
+  fail "lib.rs contains Verus code or unsafe"
+fi
+
+# Each FFI wrapper's body is exactly the native call of the same name,
+# passing the wrapper's parameters in order, and each is defined once.
+for name in check_pk check_sk keypair_derand enc_derand dec; do
+  if ! perl -0ne '
+      $n = "'"$name"'";
+      my @defs = /\bfn\s+\Q$n\E\b/g;
+      exit(1) unless @defs == 1;
+      exit(1) unless /unsafe\s+fn\s+\Q$n\E\s*\(([^)]*)\)\s*->\s*c_int\s*\{\s*unsafe\s*\{\s*mlkem_native_sys::\$module::\Q$n\E\s*\(([^)]*)\)\s*\}\s*\}/s;
+      ($params, $args) = ($1, $2);
+      @params = $params =~ /([A-Za-z_][A-Za-z0-9_]*)\s*:/g;
+      @args = map { s/^\s+|\s+$//g; $_ } grep { /\S/ } split(/,/, $args);
+      exit("@params" eq "@args" ? 0 : 1);' "$work/ffi"; then
+    fail "FFI wrapper $name is not a single native call"
+  fi
+done
+
+# The safe crate denies `unsafe_code`. Each `allow(unsafe_code)` must be on a
+# function that Verus verifies (`verus_spec`) or trusts (`external_body`), so
+# no unverified function can call the FFI wrappers or the C functions.
+if ! perl -0ne '
+    my ($bad, $checked) = (0, 0);
+    exit(1) unless /^#!\[deny\(unsafe_code\)\]$/m;
+    my $total = () = /unsafe_code/g;
+    while (/((?:^[ \t]*#\[[^\n]*\]\n)+)/mg) {
+      my $attrs = $1;
+      my $here = () = $attrs =~ /^[ \t]*#\[allow\(unsafe_code\)\]$/mg;
+      next unless $here;
+      $checked += $here;
+      $bad = 1 unless $attrs =~ /cfg_attr\(verus_keep_ghost, (verus_spec|verifier::external_body)\b/;
+    }
+    # Every mention is the crate-level `deny` or a checked `allow`.
+    exit($bad || $checked + 1 != $total);' "$work/all"; then
+  fail "allow(unsafe_code) on a function that Verus does not check"
+fi
+
+# The wrappers reach the sys crate by its crate name. Nothing in the safe
+# crate may define or rename something of that name.
+if grep -nE '(mod|as)[[:space:]]+mlkem_native_sys\b|extern[[:space:]]+crate' "$work/all"; then
+  fail "the safe crate shadows or renames mlkem_native_sys"
+fi
+
+# The pointer helpers return exactly the pointer of their borrow, and the
+# layout fact has no body.
+if ! cat "$helpers" "$proof" | perl -0ne '
+    exit(1) unless /fn mut_ptr<\x27a, const N: usize>\(bytes: &\x27a mut \[u8; N\]\) -> \*mut u8 \{\s*proof_with! \{\|= Tracked::assume_new\(\)\}\s*bytes\.as_mut_ptr\(\)\s*\}/;
+    exit(1) unless /fn shared_ptr<\x27a, const N: usize>\(bytes: &\x27a \[u8; N\]\) -> \*const u8 \{\s*proof_with! \{\|= Tracked::assume_new\(\)\}\s*bytes\.as_ptr\(\)\s*\}/;
+    exit(1) unless /proof fn size_of_byte_array<const N: usize>\(\)\s*requires\s*N <= isize::MAX,\s*ensures\s*size_of::<\[u8; N\]>\(\) == N,\s*\{\s*\}/;
+    exit(0);'; then
+  fail "a pointer helper or the layout fact changed"
+fi
+
+# In Cargo builds, the ghost-code macros expand to nothing.
+for macro in proof proof_with proof_decl; do
+  if ! perl -0ne '
+      $m = "'"$macro"'";
+      exit(/#\[cfg\(not\(verus_keep_ghost\)\)\]\s*#\[allow\(unused_macros\)\]\s*macro_rules! \Q$m\E \{\s*\(\$\(\$tokens:tt\)\*\) => \{\};\s*\}/ ? 0 : 1);' "$ghost"; then
+    fail "the Cargo version of $macro! must expand to nothing"
+  fi
+done
+
+# Lines that only one build compiles, with the line each one gates. The
+# attribute forms that add Verus specifications are excluded: Cargo builds
+# drop them without changing the code.
+for file in "$src"/*.rs "$sys_api"; do
+  perl -ne '
+    BEGIN { $file = shift @ARGV; }
+    chomp;
+    if (defined $pending) {
+      (my $next = $_) =~ s/^\s+//;
+      # Further attributes belong to the same item; record up to the item.
+      if ($next =~ /^#\[.*\]$/ && $next !~ /verus_keep_ghost/) {
+        $pending .= " $next";
+        next;
+      }
+      print "$file: $pending || $next\n";
+      undef $pending;
+      next unless $next =~ /verus_keep_ghost/;
+    }
+    next unless /verus_keep_ghost/;
+    next if /cfg_attr\(verus_keep_ghost, (verus_spec|verus_verify|verifier::external_body)\b/;
+    (my $line = $_) =~ s/^\s+//;
+    if ($line =~ /^#\[.*\]$/) { $pending = $line; } else { print "$file: $line\n"; }
+  ' "${file#"$rust_bind_dir"/}" <"$file"
+done | sort >"$work/ghost-cfgs"
+
+if test "$update" = true; then
+  {
+    printf '%s\n' \
+      '# Copyright (c) The mlkem-native project authors' \
+      '# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT' \
+      '#' \
+      '# Code that only one of the two builds compiles, with the line each' \
+      '# attribute gates.' \
+      '#' \
+      '# Verus checks the sources with the cfg `verus_keep_ghost` set; Cargo' \
+      '# builds them without it. Code under `cfg(verus_keep_ghost)`,' \
+      '# `cfg(not(verus_keep_ghost))` or `cfg_attr(verus_keep_ghost, ...)` is' \
+      '# therefore in one build only, and the proof says nothing about code that' \
+      '# only Cargo builds compile. `scripts/verify-verus` regenerates this list' \
+      '# from the sources and fails if it differs, so each such line is reviewed.' \
+      '# The list omits the attributes that only add specifications' \
+      '# (`verus_spec`, `verus_verify`, `verifier::external_body`): Cargo builds' \
+      '# drop them without changing the code.' \
+      '#' \
+      '# Generated by `scripts/verify-verus --update`. Review every change.' \
+      ''
+    cat "$work/ghost-cfgs"
+  } >"$ghost_cfgs"
+elif ! sed -e '/^#/d' -e '/^$/d' "$ghost_cfgs" | diff -u - "$work/ghost-cfgs"; then
+  fail "code that only one build compiles changed"
+fi
+
+# The C contracts and the CBMC configuration.
+while read -r expected_digest relative_path; do
+  case "$expected_digest" in
+    "" | \#*) continue ;;
+  esac
+  actual_digest=$(shasum -a 256 "$rust_bind_dir/$relative_path" | cut -d ' ' -f 1)
+  if test "$actual_digest" != "$expected_digest"; then
+    if test "$update" = true; then
+      echo "$actual_digest  $relative_path" >>"$work/digests"
+      continue
+    fi
+    fail "trusted C source changed: $relative_path"
+  fi
+  echo "$expected_digest  $relative_path" >>"$work/digests"
+done <"$trusted_digests"
+
+if test "$update" = true; then
+  {
+    grep '^#' "$trusted_digests"
+    echo
+    cat "$work/digests"
+  } >"$work/digests.new"
+  mv "$work/digests.new" "$trusted_digests"
+elif test "$status" -ne 0; then
+  review
+fi
+
+################################# 2. Verus ##################################
+
+verus=$("$script_dir/fetch-verus")
+rm -rf "$log_dir"
+"$verus" "$driver" \
+  --cfg 'feature="mlkem512"' \
+  --cfg 'feature="mlkem768"' \
+  --cfg 'feature="mlkem1024"' \
+  --cfg 'feature="keygen"' \
+  --cfg 'feature="encapsulate"' \
+  --cfg 'feature="decapsulate"' \
+  --log vir --log-dir "$log_dir"
+
+############################### 3. VIR checks ###############################
+
+python3 -I - "$vir" "$rust_bind_dir" "$work" <<'EOF'
+import hashlib
+import os
+import re
+import sys
+
+vir_path, rust_bind_dir, out = sys.argv[1:]
+text = open(vir_path).read()
+
+# Each function record is the balanced s-expression that starts at its
+# `(Function :name ...)` header. Parentheses inside strings do not count,
+# and the pretty-printer may break lines anywhere, even after `(`.
+HEADER = re.compile(r"\(\s*Function\s+:name\s+\(\s*Fun\s+:path\s+([^\s)]+)\s*\)")
+records = []
+for m in HEADER.finditer(text):
+    depth, in_string, i = 0, False, m.start()
+    while i < len(text):
+        c = text[i]
+        if in_string:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                in_string = False
+        elif c == '"':
+            in_string = True
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        i += 1
+    # The span that wraps the record names its source file.
+    span = text.rfind('(@ "', 0, m.start())
+    source = text[span + 4 : text.index(":", span + 4)]
+    records.append((m.group(1), text[m.start() : i + 1], source))
+
+# Every function of the crate must have produced a record; anything else
+# means this parser missed one.
+names = len(re.findall(r":name\s+\(\s*Fun\s+:path\s+ffi_adapter::", text))
+ours = [r for r in records if r[0].startswith("ffi_adapter::")]
+if len(ours) != names:
+    sys.exit(f"parsed {len(ours)} of {names} functions in {vir_path}")
+
+
+def display_name(path, record):
+    """The item's path in the crate that defines it."""
+    for prefix, crate in (
+        ("ffi_adapter::binding::", "mlkem_native::"),
+        ("ffi_adapter::sys::", "mlkem_native_sys::"),
+    ):
+        if path.startswith(prefix):
+            path = crate + path[len(prefix) :]
+            break
+    # Verus keeps a `_VERUS_VERIFIED_` copy of each function that takes ghost
+    # arguments; both copies are one item.
+    path = re.sub(r"::_VERUS_VERIFIED_(\w+)$", r"::\1", path)
+    # Methods are named after their impl block: use the trait or the type.
+    trait = re.search(r"TraitMethodImpl\s+:method\s+\(Fun\s+:path\s+([^\s)]+)", record)
+    self_type = re.search(r"Dt\s+Path\s+ffi_adapter::\S*?(\w+)\s*\)", record)
+    if trait:
+        path = display_name(trait.group(1), "") + " (impl)"
+    elif self_type:
+        path = re.sub(r"impl&%\d+", self_type.group(1), path)
+    return path
+
+
+def normalize(record):
+    """The record without source positions and internal numbering."""
+    record = re.sub(r'"[^"]*"', "", record)
+    record = re.sub(r"\(#\d+\)|:id \d+|RustcId \d+", "", record)
+    # The pretty-printer wraps lines at positions that depend on the
+    # lengths of the removed strings.
+    record = re.sub(r"\s+", " ", record)
+    return re.sub(r"\s*([()])\s*", r"\1", record)
+
+
+trusted, definitions, verified, cheats = {}, {}, set(), []
+for path, record, source in ours:
+    name = display_name(path, record)
+    source = os.path.relpath(os.path.normpath(source), rust_bind_dir)
+    mode = re.search(r":mode\s+(Exec|Proof|Spec)\b", record).group(1)
+    if not re.search(r":proxy\s+None", record):
+        cheats.append(f"assume_specification for {name}")
+    if re.search(r"AssertAssume\s+:is_assume\s+true", record):
+        cheats.append(f"assume or admit in {name}")
+    if re.search(r":is_external_body\s+true", record):
+        trusted.setdefault((source, name), []).append(normalize(record))
+    elif mode == "Spec":
+        # Spec functions and constants give the trusted specifications
+        # their meaning, so their definitions count as well.
+        definitions.setdefault((source, name), []).append(normalize(record))
+    else:
+        verified.add(f"{mode} {name}")
+
+if cheats:
+    print("\n".join(cheats), file=sys.stderr)
+    sys.exit("Verus saw trusted forms outside the inventory")
+
+# What to check when an item of each source file changes.
+REVIEW = {
+    ("trusted", "mlkem-native/src/ffi.rs"): [
+        "The FFI wrappers. Each `verus_spec` must match the `__contract__` of",
+        "the same function in mlkem/src/kem.h: buffer sizes, disjointness and",
+        "return values.",
+    ],
+    ("trusted", "mlkem-native/src/ptr.rs"): [
+        "The pointer helpers. The permission each returns must describe",
+        "exactly the borrowed array.",
+    ],
+    ("trusted", "mlkem-native/src/proof.rs"): [
+        "The layout fact. It may only state that `[u8; N]` occupies `N` bytes.",
+    ],
+    ("trusted", "verification/ffi_adapter.rs"): [
+        "The stand-in for the `zeroize` crate. Its specification must stay",
+        "empty.",
+    ],
+    ("definitions", "mlkem-native/src/proof.rs"): [
+        "The spec functions that the specifications above use. Each must mean",
+        "what its name says: they define disjointness, zeroization and",
+        "pointer identity.",
+    ],
+    ("definitions", "mlkem-native-sys/src/lib.rs"): [
+        "The sizes and error codes, which autogen generates from",
+        "mlkem/mlkem_native.h. A change must follow a change in that header.",
+    ],
+}
+
+
+def groups(kind, items):
+    files = sorted({source for source, _ in items})
+    for source in files:
+        yield ""
+        yield f"# {source}"
+        for line in REVIEW.get(
+            (kind, source),
+            ["No review rule covers this file: decide whether it may hold such items."],
+        ):
+            yield f"# {line}"
+        for (src, name), recs in sorted(items.items()):
+            if src == source:
+                digest = hashlib.sha256("\n".join(sorted(recs)).encode()).hexdigest()
+                yield f"{digest}  {name}"
+
+
+with open(f"{out}/trusted", "w") as f:
+    f.write("\n".join(
+        [
+            "",
+            "################# Trusted functions (`external_body`) ##################",
+            "#",
+            "# Verus assumes their specifications and does not check their bodies.",
+        ]
+        + list(groups("trusted", trusted))
+        + [
+            "",
+            "############### Definitions used by those specifications ###############",
+            "#",
+            "# Spec functions and constants. Changing one changes what the trusted",
+            "# specifications mean.",
+        ]
+        + list(groups("definitions", definitions))
+    ) + "\n")
+
+with open(f"{out}/verified", "w") as f:
+    f.write("\n".join(sorted(verified)) + "\n")
+
+with open(f"{out}/counts", "w") as f:
+    f.write(f"{len(trusted)} trusted, {len(definitions)} definitions, {len(verified)} verified\n")
+EOF
+
+{
+  printf '%s\n' \
+    '# Copyright (c) The mlkem-native project authors' \
+    '# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT' \
+    '#' \
+    '# What the proof takes on trust, with a digest of each item as Verus sees' \
+    '# it after macro expansion. `scripts/verify-verus` fails when an item is' \
+    '# added, removed or changed:' \
+    '#' \
+    '# - A changed digest: the specification or definition of that item' \
+    '#   changed. Review its source as the comment above its group says.' \
+    '# - A new item: it needs a reason to be trusted.' \
+    '# - A removed item: it is gone, or Verus now verifies it.' \
+    '#' \
+    '# After the review, run `scripts/verify-verus --update`.'
+  cat "$work/trusted"
+} >"$work/trusted.full"
+{
+  printf '%s\n' \
+    '# Copyright (c) The mlkem-native project authors' \
+    '# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT' \
+    '#' \
+    '# The functions that Verus verifies, with their modes. A removed line is' \
+    '# a function that is gone or no longer verified; check that this was' \
+    '# intended. Generated by `scripts/verify-verus --update`.' \
+    ''
+  cat "$work/verified"
+} >"$work/verified.full"
+
+if test "$update" = true; then
+  cp "$work/trusted.full" "$trusted"
+  cp "$work/verified.full" "$verified"
+  echo "updated the lists in verification/"
+  exit 0
+fi
+
+# Compare the entries only; on a difference, show the whole files, so that
+# each change appears under the review rule of its group.
+entries()
+{
+  sed -e '/^#/d' -e '/^$/d' "$1" >"$2"
+}
+entries "$trusted" "$work/trusted.old"
+entries "$work/trusted.full" "$work/trusted.new"
+if ! cmp -s "$work/trusted.old" "$work/trusted.new"; then
+  diff -u -F '^# [a-z_./-]*\.rs$' "$trusted" "$work/trusted.full" || true
+  echo "trusted Verus items, their specifications or their definitions changed" >&2
+  status=1
+fi
+entries "$verified" "$work/verified.old"
+entries "$work/verified.full" "$work/verified.new"
+if ! cmp -s "$work/verified.old" "$work/verified.new"; then
+  diff -u "$verified" "$work/verified.full" || true
+  echo "the set of verified functions changed" >&2
+  status=1
+fi
+if test "$status" -ne 0; then
+  review
+fi
+echo "Verus inventory matches: $(cat "$work/counts")"

@@ -1,0 +1,157 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+name: Rust binding
+permissions:
+  contents: read
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  check_modified_files:
+    name: Determine changed files
+    runs-on: ubuntu-latest
+    outputs:
+      run_needed: ${{ steps.check_run.outputs.run_needed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          persist-credentials: false
+          # Enough history for changed-files (rebase-merge pushes can be multi-commit)
+          fetch-depth: 100
+      - name: Get changed files
+        if: github.event_name != 'workflow_dispatch'
+        id: changed-files
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+      - name: Check if the Rust binding, its C sources, or its nix toolchain changed
+        id: check_run
+        shell: bash
+        env:
+          CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
+        run: |
+          if [[ ${{ (github.event_name == 'workflow_dispatch' && '1') || '0' }} == "1" ]]; then
+            run_needed=1
+          else
+            run_needed=0
+            dependencies="rust-bind/ mlkem/ proofs/cbmc/Makefile.common proofs/cbmc/mlkem_native_config_cbmc.h .github/workflows/rust-bind.yml flake.nix flake.lock nix/ .github/actions/setup-shell/ .github/actions/setup-nix/"
+            for changed in $CHANGED_FILES; do
+              for needs in $dependencies; do
+                 if [[ "$changed" == "$needs"* ]]; then
+                   run_needed=1
+                 fi
+              done
+            done
+          fi
+          echo "run_needed=${run_needed}" >> "$GITHUB_OUTPUT"
+
+  cargo:
+    name: Cargo (Rust 1.81)
+    needs: [ check_modified_files ]
+    if: ${{ needs.check_modified_files.outputs.run_needed == '1' }}
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: 1.81.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install MSRV toolchain
+        run: rustup toolchain install 1.81.0 --profile minimal --component rustfmt
+      - name: Check formatting
+        working-directory: rust-bind
+        run: cargo fmt --all -- --check
+      - name: Test default features
+        working-directory: rust-bind
+        run: cargo test --locked --all-targets
+      - name: Test all features
+        working-directory: rust-bind
+        run: cargo test --locked --all-features --all-targets
+      - name: Check feature configurations, examples and symbols
+        working-directory: rust-bind
+        run: scripts/check-configs
+
+  clippy:
+    name: Clippy and packaging (nix)
+    needs: [ check_modified_files ]
+    if: ${{ needs.check_modified_files.outputs.run_needed == '1' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust-bind
+            cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+            # Build both crates from the files that crates.io would get.
+            cargo package --locked -p mlkem-native-sys -p mlkem-native
+
+  native:
+    name: Native backends (${{ matrix.target.name }})
+    needs: [ check_modified_files ]
+    if: ${{ needs.check_modified_files.outputs.run_needed == '1' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - name: x86_64 AVX2
+            runner: ubuntu-latest
+            rustflags: -C target-feature=+avx2,+bmi2,+popcnt
+            symbols: _avx2
+            cpu_flags: avx2 bmi2 popcnt
+          - name: x86_64 AVX-512
+            runner: ubuntu-latest
+            rustflags: -C target-feature=+avx2,+bmi2,+popcnt,+avx512f,+avx512vl,+avx512dq
+            symbols: _avx512
+            cpu_flags: avx2 bmi2 popcnt avx512f avx512vl avx512dq
+          - name: AArch64
+            runner: ubuntu-26.04-arm
+            rustflags: ''
+            symbols: _aarch64_asm
+            cpu_flags: ''
+          - name: AArch64 SHA3
+            runner: ubuntu-26.04-arm
+            rustflags: -C target-feature=+sha3
+            symbols: v84a
+            cpu_flags: sha3
+    runs-on: ${{ matrix.target.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        env:
+          RUSTFLAGS: ${{ matrix.target.rustflags }}
+          SYMBOLS: ${{ matrix.target.symbols }}
+          CPU_FLAGS: ${{ matrix.target.cpu_flags }}
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust-bind
+            # shellcheck disable=SC2086 # one argument per CPU flag
+            scripts/check-native "$SYMBOLS" $CPU_FLAGS
+
+  verus:
+    name: Verus
+    needs: [ check_modified_files ]
+    if: ${{ needs.check_modified_files.outputs.run_needed == '1' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Rust toolchain required by Verus
+        working-directory: rust-bind
+        run: |
+          verus=$(scripts/fetch-verus)
+          toolchain=$(jq -r .verus.toolchain "$(dirname "$verus")/version.json")
+          rustup toolchain install "$toolchain" --profile minimal
+      - name: Verify the safe crate
+        working-directory: rust-bind
+        run: scripts/verify-verus

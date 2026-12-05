@@ -1,0 +1,96 @@
+#!/bin/sh
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Exercise the level, operation and backend configurations, run the examples,
+# and check the symbols of the multilevel archive.
+set -eu
+
+script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+rust_bind_dir=$(dirname -- "$script_dir")
+manifest="$rust_bind_dir/Cargo.toml"
+full_api=keygen,encapsulate,decapsulate
+
+check_features()
+{
+  cargo check --offline --locked \
+    --manifest-path "$manifest" \
+    -p mlkem-native \
+    --no-default-features \
+    --features "$1"
+}
+
+test_features()
+{
+  cargo test --offline --locked \
+    --manifest-path "$manifest" \
+    -p mlkem-native \
+    --no-default-features \
+    --features "$1"
+}
+
+cargo check --offline --locked --manifest-path "$manifest" \
+  --no-default-features
+cargo test --offline --locked --manifest-path "$manifest" \
+  --no-default-features --features mlkem1024
+
+# Each level alone and each pair of levels, built and tested: fixed-level
+# and multilevel C builds differ.
+for level in mlkem512 mlkem768 mlkem1024; do
+  test_features "$level,$full_api"
+done
+
+for levels in \
+  mlkem512,mlkem768 \
+  mlkem512,mlkem1024 \
+  mlkem768,mlkem1024; do
+  test_features "$levels,$full_api"
+done
+
+check_features "mlkem512,mlkem768,mlkem1024,$full_api"
+
+for operation in keygen encapsulate decapsulate; do
+  check_features "mlkem1024,$operation"
+  cargo test --offline --locked \
+    --manifest-path "$manifest" \
+    -p mlkem-native \
+    --test reduced_features \
+    --no-default-features \
+    --features "mlkem1024,$operation"
+done
+
+check_features "mlkem1024,$full_api,native"
+check_features "mlkem1024,$full_api,native,no-asm"
+check_features "mlkem1024,$full_api,serial-fips202"
+
+# The examples, each with its own features.
+for example in "$rust_bind_dir"/examples/*/; do
+  cargo run --offline --locked --manifest-path "${example}Cargo.toml"
+done
+
+# The multilevel archive exports the namespaced entry points for every
+# level and nothing unnamespaced, and does not need `randombytes`.
+target_dir="$rust_bind_dir/target/symbol-check"
+rm -rf "$target_dir"
+CARGO_TARGET_DIR="$target_dir" cargo build --offline --locked \
+  --manifest-path "$manifest" \
+  -p mlkem-native-sys \
+  --no-default-features \
+  --features "mlkem512,mlkem768,mlkem1024,$full_api"
+archive=$(find "$target_dir/debug/build" -name libmlkem_native_rs.a -print |
+  head -n 1)
+test -n "$archive"
+nm -g "$archive" >"$target_dir/symbols.txt"
+for level in 512 768 1024; do
+  for operation in keypair_derand enc_derand dec check_pk check_sk; do
+    grep -q "mlkem_native_rs_mlkem${level}_${operation}" "$target_dir/symbols.txt"
+  done
+done
+if grep -E '(^|[^[:alnum:]_])randombytes([^[:alnum:]_]|$)' "$target_dir/symbols.txt"; then
+  echo "the archive references randombytes" >&2
+  exit 1
+fi
+if grep -E '[[:space:]]mlk_kem_' "$target_dir/symbols.txt"; then
+  echo "the archive exports an unnamespaced ML-KEM symbol" >&2
+  exit 1
+fi
