@@ -11,9 +11,9 @@
 
 definition avx_unorder
   |- avx_unorder
-     = (\_1:num.
-         let half:num = _1 DIV 128 in
-         let offset:num = _1 MOD 128 in half * 128 + 8 * offset MOD 16 + offset DIV 16)
+     = (\i:num.
+         let half:num = i DIV 128 in
+         let offset:num = i MOD 128 in half * 128 + 8 * offset MOD 16 + offset DIV 16)
 
 # mlkem_unpack_mc: 762 bytes
 # sha256 5cf7f561b2dafcaa3b67cae5f4c87e36bcf6aef69bd89fd19dab1f256382fe55
@@ -51,4 +51,4 @@ definition mlkem_unpack_tmc
 
 definition unpermute_list
   |- (unpermute_list : '?1 list -> '?1 list)
-     = (\_1:('?1 list). list_of_seq (\i:num. EL (avx_unorder i) _1) 256)
+     = (\l:('?1 list). list_of_seq (\i:num. EL (avx_unorder i) l) 256)

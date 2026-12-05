@@ -11,9 +11,9 @@
 
 definition avx_order
   |- avx_order
-     = (\_1:num.
-         let half:num = _1 DIV 128 in
-         let offset:num = _1 MOD 128 in half * 128 + 16 * offset MOD 8 + offset DIV 8)
+     = (\i:num.
+         let half:num = i DIV 128 in
+         let offset:num = i MOD 128 in half * 128 + 16 * offset MOD 8 + offset DIV 8)
 
 # mlkem_tobytes_mc: 772 bytes
 # sha256 7a56f26c7669e5bb20997820890ef7a6bf5fded32e7a7e39e5d594cebb465314
@@ -51,4 +51,4 @@ definition mlkem_tobytes_tmc
 
 definition permute_list
   |- (permute_list : '?1 list -> '?1 list)
-     = (\_1:('?1 list). list_of_seq (\i:num. EL (avx_order i) _1) 256)
+     = (\l:('?1 list). list_of_seq (\i:num. EL (avx_order i) l) 256)
