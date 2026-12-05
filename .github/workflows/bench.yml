@@ -159,6 +159,7 @@ jobs:
           - name: AMD EPYC 5th gen (c8a)
             ec2_instance_type: c8a.medium
             ec2_ami: ubuntu (x86_64)
+            ec2_volume_size: 30
             archflags: -mavx2 -mbmi2 -mpopcnt -march=znver5
             cflags: "-flto -DMLK_FORCE_X86_64"
             ldflags: "-flto"
@@ -166,6 +167,7 @@ jobs:
           - name: Intel Xeon 6 (c8i)
             ec2_instance_type: c8i.metal-48xl
             ec2_ami: ubuntu (x86_64)
+            ec2_volume_size: 30
             archflags: -mavx2 -mbmi2 -mpopcnt -march=graniterapids
             cflags: "-flto -DMLK_FORCE_X86_64"
             ldflags: "-flto"
@@ -173,6 +175,7 @@ jobs:
           - name: AMD EPYC 4th gen (c7a)
             ec2_instance_type: c7a.medium
             ec2_ami: ubuntu (x86_64)
+            ec2_volume_size: 30
             archflags: -mavx2 -mbmi2 -mpopcnt -march=znver4
             cflags: "-flto -DMLK_FORCE_X86_64"
             ldflags: "-flto"
@@ -180,6 +183,7 @@ jobs:
           - name: Intel Xeon 4th gen (c7i)
             ec2_instance_type: c7i.metal-24xl
             ec2_ami: ubuntu (x86_64)
+            ec2_volume_size: 30
             archflags: -mavx2 -mbmi2 -mpopcnt -march=sapphirerapids
             cflags: "-flto -DMLK_FORCE_X86_64"
             ldflags: "-flto"
@@ -187,6 +191,7 @@ jobs:
           - name: AMD EPYC 3rd gen (c6a)
             ec2_instance_type: c6a.large
             ec2_ami: ubuntu (x86_64)
+            ec2_volume_size: 30
             archflags: -mavx2 -mbmi2 -mpopcnt -march=znver3
             cflags: "-flto -DMLK_FORCE_X86_64"
             ldflags: "-flto"
@@ -194,6 +199,7 @@ jobs:
           - name: Intel Xeon 3rd gen (c6i)
             ec2_instance_type: c6i.large
             ec2_ami: ubuntu (x86_64)
+            ec2_volume_size: 30
             archflags: -mavx2 -mbmi2 -mpopcnt -march=icelake-server
             cflags: "-flto -DMLK_FORCE_X86_64"
             ldflags: "-flto"
@@ -203,6 +209,7 @@ jobs:
     with:
       ec2_instance_type: ${{ matrix.target.ec2_instance_type }}
       ec2_ami: ${{ matrix.target.ec2_ami }}
+      ec2_volume_size: ${{ matrix.target.ec2_volume_size || '' }}
       archflags: ${{ matrix.target.archflags }}
       cflags: ${{ matrix.target.cflags }}
       ldflags: ${{ matrix.target.ldflags }}

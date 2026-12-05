@@ -21,6 +21,9 @@ on:
         type: string
         description: AMI ID
         default: ami-0b5db2dd959c9acb0 # Ubuntu 26.04 LTS (arm64), us-east-1, release 20260819
+      ec2_volume_size:
+        type: string
+        default: ""
       cflags:
         type: string
         description: Custom CFLAGS for compilation
@@ -125,6 +128,7 @@ jobs:
           mode: start
           github-token: ${{ secrets.AWS_GITHUB_TOKEN }}
           ec2-instance-type: ${{ inputs.ec2_instance_type }}
+          ec2-volume-size: ${{ inputs.ec2_volume_size }}
           availability-zones-config: >-
             [{"imageId":"${{ steps.det_ami_id.outputs.AMI_ID }}","subnetId":"subnet-07b2729e5e065962f","securityGroupId":"sg-0ab2e297196c8c381"},
              {"imageId":"${{ steps.det_ami_id.outputs.AMI_ID }}","subnetId":"subnet-0c7739cbd02c2c1d2","securityGroupId":"sg-0ab2e297196c8c381"},
