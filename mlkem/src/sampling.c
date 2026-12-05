@@ -115,13 +115,13 @@ __contract__(
 static unsigned mlk_rej_uniform(int16_t *r, unsigned target, unsigned offset,
                                 const uint8_t *buf, unsigned buflen)
 __contract__(
-  requires(offset <= target && target <= 4096 && buflen <= 4096 && buflen % 3 == 0)
+  requires(offset <= target && target <= MLKEM_N && buflen <= 4096 && buflen % 3 == 0)
   requires(memory_no_alias(r, sizeof(int16_t) * target))
   requires(memory_no_alias(buf, buflen))
-  requires(array_bound(r, 0, offset, 0, MLKEM_Q))
+  requires(array_bound(r, 0, offset, MLKEM_N, 0, MLKEM_Q))
   assigns(memory_slice(r, sizeof(int16_t) * target))
   ensures(offset <= return_value && return_value <= target)
-  ensures(array_bound(r, 0, return_value, 0, MLKEM_Q))
+  ensures(array_bound(r, 0, return_value, MLKEM_N, 0, MLKEM_Q))
 )
 {
 #if defined(MLK_USE_NATIVE_REJ_UNIFORM)
@@ -210,10 +210,10 @@ int mlk_poly_rej_uniform_x4(mlk_poly *vec0, mlk_poly *vec1, mlk_poly *vec2,
     invariant(ret == 0 || ret == MLK_ERR_FIPS202_FAIL)
     invariant(ctr[0] <= MLKEM_N && ctr[1] <= MLKEM_N)
     invariant(ctr[2] <= MLKEM_N && ctr[3] <= MLKEM_N)
-    invariant(array_bound(vec0->coeffs, 0, ctr[0], 0, MLKEM_Q))
-    invariant(array_bound(vec1->coeffs, 0, ctr[1], 0, MLKEM_Q))
-    invariant(array_bound(vec2->coeffs, 0, ctr[2], 0, MLKEM_Q))
-    invariant(array_bound(vec3->coeffs, 0, ctr[3], 0, MLKEM_Q)))
+    invariant(array_bound(vec0->coeffs, 0, ctr[0], MLKEM_N, 0, MLKEM_Q))
+    invariant(array_bound(vec1->coeffs, 0, ctr[1], MLKEM_N, 0, MLKEM_Q))
+    invariant(array_bound(vec2->coeffs, 0, ctr[2], MLKEM_N, 0, MLKEM_Q))
+    invariant(array_bound(vec3->coeffs, 0, ctr[3], MLKEM_N, 0, MLKEM_Q)))
   {
     ret = mlk_xof_x4_squeezeblocks(buf, 1, &statex);
     if (ret == 0)
