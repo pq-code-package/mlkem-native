@@ -55,6 +55,12 @@ ifeq ($(ARCH),x86_64)
 # Test AVX2 support using C with inline assembly
 MK_COMPILER_SUPPORTS_AVX2 ?= $(shell echo 'int main() { __asm__("vpxor %%ymm0, %%ymm1, %%ymm2" ::: "ymm0", "ymm1", "ymm2"); return 0; }' | $(CC) -mavx2 -x c - -c -o /dev/null 2>/dev/null && echo 1 || echo 0)
 
+# gcc 7 to 9 can emit VEX moves of xmm16-xmm31 under -mavx512vl, which do not
+# assemble: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=89229
+ifeq ($(shell $(CC) -dM -E -x c /dev/null 2>/dev/null | grep -c 'define __GNUC__ [789]$$'),1)
+MK_COMPILER_SUPPORTS_AVX512 ?= 0
+endif
+
 # Test AVX-512 (F, VL, DQ) support using C with inline assembly
 MK_COMPILER_SUPPORTS_AVX512 ?= $(shell echo 'int main() { __asm__("vpmullq %%ymm16, %%ymm17, %%ymm18" ::: "xmm16", "xmm17", "xmm18"); return 0; }' | $(CC) -mavx512f -mavx512vl -mavx512dq -x c - -c -o /dev/null 2>/dev/null && echo 1 || echo 0)
 
