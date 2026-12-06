@@ -1,0 +1,91 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# Select the RV32IM arithmetic backend in the Pavona build.
+
+diff --git a/sw/device/lib/crypto/impl/mlkem/mlkem-native/BUILD b/sw/device/lib/crypto/impl/mlkem/mlkem-native/BUILD
+index 954de81a3c..3aa50734b5 100644
+--- a/sw/device/lib/crypto/impl/mlkem/mlkem-native/BUILD
++++ b/sw/device/lib/crypto/impl/mlkem/mlkem-native/BUILD
+@@ -10,6 +10,7 @@ cc_library(
+     srcs = [
+         "mlkem_native_alloc.c",
+         "mlkem_native_monobuild.c",
++        "mlkem_native_monobuild_asm.S",
+     ],
+     hdrs = [
+         "fips202_glue.h",
+diff --git a/sw/device/lib/crypto/impl/mlkem/mlkem-native/mlkem_native_config.h b/sw/device/lib/crypto/impl/mlkem/mlkem-native/mlkem_native_config.h
+index faa263eaa5..239e81882e 100644
+--- a/sw/device/lib/crypto/impl/mlkem/mlkem-native/mlkem_native_config.h
++++ b/sw/device/lib/crypto/impl/mlkem/mlkem-native/mlkem_native_config.h
+@@ -73,6 +73,17 @@
+  *****************************************************************************/
+ #define MLK_CONFIG_INTERNAL_API_QUALIFIER static
+ 
++/******************************************************************************
++ * Name:        MLK_CONFIG_USE_NATIVE_BACKEND_ARITH
++ *              MLK_CONFIG_ARITH_BACKEND_FILE
++ *
++ * Description: Enable the RV32IM arithmetic backend. Ibex has a single-cycle
++ *              multiplier, so use `fastmul.h`.
++ *
++ *****************************************************************************/
++#define MLK_CONFIG_USE_NATIVE_BACKEND_ARITH
++#define MLK_CONFIG_ARITH_BACKEND_FILE "native/rv32im/fastmul.h"
++
+ /******************************************************************************
+  * Name:        MLK_CONFIG_FIPS202_CUSTOM_HEADER
+  *
+diff --git a/sw/device/lib/crypto/impl/mlkem/mlkem-native/mlkem_native_monobuild_asm.S b/sw/device/lib/crypto/impl/mlkem/mlkem-native/mlkem_native_monobuild_asm.S
+new file mode 100644
+index 0000000000..a6af1414eb
+--- /dev/null
++++ b/sw/device/lib/crypto/impl/mlkem/mlkem-native/mlkem_native_monobuild_asm.S
+@@ -0,0 +1,14 @@
++// Copyright The mlkem-native project authors
++// Copyright zeroRISC Inc.
++// Licensed under the Apache License, Version 2.0, see LICENSE for details.
++// SPDX-License-Identifier: Apache-2.0
++
++/* Assembly counterpart of mlkem_native_monobuild.c
++ *
++ * The RV32IM kernels are level-independent, so the assembly is included
++ * once, for the parameter set that carries the shared code.
++ */
++
++#define MLK_CONFIG_MULTILEVEL_WITH_SHARED
++#define MLK_CONFIG_PARAMETER_SET 512
++#include "mlkem/mlkem_native_asm.S"
+diff --git a/third_party/mlkem_native/BUILD.mlkem_native.bazel b/third_party/mlkem_native/BUILD.mlkem_native.bazel
+index bf4fcd50e7..53746f1bf4 100644
+--- a/third_party/mlkem_native/BUILD.mlkem_native.bazel
++++ b/third_party/mlkem_native/BUILD.mlkem_native.bazel
+@@ -10,6 +10,7 @@ cc_library(
+     hdrs = [
+         "mlkem/mlkem_native.c",
+         "mlkem/mlkem_native.h",
++        "mlkem/mlkem_native_asm.S",
+         "mlkem/src/capability.h",
+         "mlkem/src/cbmc.h",
+         "mlkem/src/common.h",
+@@ -21,6 +22,19 @@ cc_library(
+         "mlkem/src/compress.c",
+         "mlkem/src/indcpa.c",
+         "mlkem/src/indcpa.h",
++        "mlkem/src/native/api.h",
++        "mlkem/src/native/rv32im/fastmul.h",
++        "mlkem/src/native/rv32im/src/arith_native_rv32im.h",
++        "mlkem/src/native/rv32im/src/mlkem_intt_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_ntt_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_poly_mulcache_compute_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_poly_reduce_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_poly_tomont_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/mlkem_rej_uniform_rv32im_asm.S",
++        "mlkem/src/native/rv32im/src/rv32im_zetas.c",
+         "mlkem/src/kem.c",
+         "mlkem/src/kem.h",
+         "mlkem/src/params.h",
