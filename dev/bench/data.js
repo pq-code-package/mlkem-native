@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796654763026,
+  "lastUpdate": 1796656472247,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -8029,6 +8029,75 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/pq-code-package/mlkem-native/commit/9c2fea3bb17466452ed5296c476bdf5e0e185822"
         },
         "date": 1796484129704,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 398773,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 513198,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 713960,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 669720,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 782695,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 1053921,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 899046,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 1051409,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 1398963,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": true,
+          "id": "88b71c279eb2823dea3dcdd0e955226243a3458c",
+          "message": "auto.mk: Do not enable AVX-512 with gcc 7 to 9\n\nWith -mavx512vl, gcc 7 to 9 can emit VEX moves of xmm16-xmm31, which\nthe assembler rejects. This is fixed in gcc 10:\nhttps://gcc.gnu.org/bugzilla/show_bug.cgi?id=89229\n\nFor example, gcc 9 at -O3 emits `vmovdqu 1000(%rsp), %xmm23` in\npoly_getnoise_eta1_4x() for ML-KEM-768; the EVEX forms are\nvmovdqu32/vmovdqu64.\n\nThe x86_64 legacy-compiler jobs for gcc 8 and 9 failed whenever the\nrunner had AVX-512. gcc 7 has not failed so far, but the bug report\nlists it as affected.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-07T13:28:32Z",
+          "tree_id": "61b67734c922e3ccf138186005188ff8941801e3",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/88b71c279eb2823dea3dcdd0e955226243a3458c"
+        },
+        "date": 1796655676247,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
