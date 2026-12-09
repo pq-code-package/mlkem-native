@@ -84,7 +84,7 @@ extern void selftest_aarch64_noop(void);
  * the call stub does not seed it on Apple, but we still verify that
  * kernels leave it alone. The corrupter is registered only on
  * non-Apple builds because on Darwin user code must not touch x18. */
-#if !defined(__APPLE__)
+#if !defined(MLK_SYS_APPLE)
 extern void selftest_aarch64_corrupt_x18(void);
 #endif
 /* GPRs: callee-saved set is x19-x29. */
@@ -113,7 +113,7 @@ extern void selftest_aarch64_corrupt_d15(void);
 
 static const selftest_entry_t aarch64_gpr_entries[] = {
     {"noop", selftest_aarch64_noop, 0},
-#if !defined(__APPLE__)
+#if !defined(MLK_SYS_APPLE)
     {"corrupt_x18", selftest_aarch64_corrupt_x18, 1},
 #endif
     {"corrupt_x19", selftest_aarch64_corrupt_x19, 1},

@@ -28,7 +28,7 @@
  * body. Mirrors the .macro use in callstub_aarch64.S and the corrupter
  * macros in selftest_ppc64le.S / selftest_armv81m.S. */
 .macro define_corrupter name, body
-#ifdef __APPLE__
+#ifdef MLK_SYS_APPLE
 .global _\name
 _\name:
 #else
@@ -46,8 +46,8 @@ define_corrupter selftest_aarch64_noop
  * to leave it alone, so the compliance check verifies preservation; this
  * selftest ensures the checker actually fires when x18 is clobbered.
  * Skipped on Apple (the consumer in selftest.c also guards out the extern
- * decl and the registry slot under !__APPLE__) since we can't safely mvn it. */
-#if !defined(__APPLE__)
+ * decl and the registry slot under !MLK_SYS_APPLE) since we can't safely mvn it. */
+#if !defined(MLK_SYS_APPLE)
 define_corrupter selftest_aarch64_corrupt_x18, "mvn x18, x18"
 #endif
 

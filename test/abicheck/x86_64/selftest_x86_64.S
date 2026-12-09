@@ -25,7 +25,7 @@
  * body. Mirrors the corrupter macros in selftest_aarch64.S /
  * selftest_ppc64le.S / selftest_armv81m.S. */
 .macro define_corrupter name, body
-#ifdef __APPLE__
+#ifdef MLK_SYS_APPLE
 .global _\name
 _\name:
 #else
