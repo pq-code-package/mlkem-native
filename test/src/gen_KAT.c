@@ -21,7 +21,7 @@ int main(void)
 #else /* MLK_CONFIG_NO_KEYPAIR_API || MLK_CONFIG_NO_ENCAPS_API || \
          MLK_CONFIG_NO_DECAPS_API */
 
-#if defined(_WIN64) || defined(_WIN32)
+#if defined(MLK_SYS_WINDOWS)
 #include <fcntl.h>
 #include <io.h>
 #endif
@@ -65,7 +65,7 @@ int main(void)
       80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
   };
 
-#if defined(_WIN64) || defined(_WIN32)
+#if defined(MLK_SYS_WINDOWS)
   /* Disable automatic CRLF conversion on Windows to match testvector hashes */
   _setmode(_fileno(stdout), _O_BINARY);
 #endif
