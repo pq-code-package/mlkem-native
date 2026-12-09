@@ -5608,7 +5608,7 @@ ABI_CAPS = {
         "description": "AArch64 NEON",
     },
     "SHA3": {
-        "guard": "__ARM_FEATURE_SHA3",
+        "guard": "MLK_SYS_AARCH64_SHA3",
         "syscap": "MLK_SYS_CAP_AARCH64_SHA3",
         "description": "Armv8.4-A SHA3 (eor3, rax1, xar, bcax)",
     },
@@ -5881,7 +5881,7 @@ def gen_abicheck():
                 # Full guard set: architecture macro, then any calling-
                 # convention-specific guards (e.g. MLK_SYSV_ABI_SUPPORTED for
                 # x86_64 SysV), then any feature-derived guards (e.g.
-                # __ARM_FEATURE_SHA3 for SHA3 kernels).
+                # MLK_SYS_AARCH64_SHA3 for SHA3 kernels).
                 conds = (
                     [f"defined({arch_guard})"]
                     + [f"defined({g})" for g in extra_guards]

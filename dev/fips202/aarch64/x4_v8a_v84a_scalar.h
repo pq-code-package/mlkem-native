@@ -6,7 +6,7 @@
 #ifndef MLK_DEV_FIPS202_AARCH64_X4_V8A_V84A_SCALAR_H
 #define MLK_DEV_FIPS202_AARCH64_X4_V8A_V84A_SCALAR_H
 
-#if !defined(__ARM_FEATURE_SHA3)
+#if !defined(MLK_SYS_AARCH64_SHA3)
 #error This backend can only be used if SHA3 extensions are available.
 #endif
 

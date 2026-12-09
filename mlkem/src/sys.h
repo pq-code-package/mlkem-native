@@ -52,6 +52,10 @@
 #define MLK_SYS_AARCH64_NEON
 #endif
 
+#if defined(MLK_SYS_AARCH64) && defined(__ARM_FEATURE_SHA3)
+#define MLK_SYS_AARCH64_SHA3
+#endif
+
 /* Check if we're running on an AArch64 big endian system. */
 #if defined(__AARCH64EB__)
 #define MLK_SYS_AARCH64_EB
