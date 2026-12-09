@@ -169,7 +169,7 @@
         ldp x12, x13, [x30, #(8*12)]
         ldp x14, x15, [x30, #(8*14)]
         ldp x16, x17, [x30, #(8*16)]
-#ifdef __APPLE__
+#ifdef MLK_SYS_APPLE
         /* x18 is the platform register on Darwin and reserved by the OS;
          * user code must not clobber it. Skip seeding x18 from the random
          * input state, and instead overwrite input->gpr[18] with the live
@@ -178,9 +178,9 @@
          * unchanged either way). */
         str x18, [x30, #(8*18)]
         ldr x19, [x30, #(8*19)]
-#else /* __APPLE__ */
+#else /* MLK_SYS_APPLE */
         ldp x18, x19, [x30, #(8*18)]
-#endif /* !__APPLE__ */
+#endif /* !MLK_SYS_APPLE */
         ldp x20, x21, [x30, #(8*20)]
         ldp x22, x23, [x30, #(8*22)]
         ldp x24, x25, [x30, #(8*24)]
@@ -220,7 +220,7 @@
 
 .text
 .balign 4
-#ifdef __APPLE__
+#ifdef MLK_SYS_APPLE
 .global _asm_call_stub_aarch64
 _asm_call_stub_aarch64:
 #else
