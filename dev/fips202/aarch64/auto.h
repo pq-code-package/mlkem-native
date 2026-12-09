@@ -31,7 +31,7 @@
  * - Otherwise, if MLK_SYS_AARCH64_SLOW_BARREL_SHIFTER is set, we
  *   fall back to the standard C implementation.
  */
-#if defined(__ARM_FEATURE_SHA3) && \
+#if defined(MLK_SYS_AARCH64_SHA3) && \
     (defined(MLK_SYS_APPLE) || defined(MLK_SYS_AARCH64_FAST_SHA3))
 #include "x1_v84a.h"
 #elif !defined(MLK_SYS_AARCH64_SLOW_BARREL_SHIFTER)
@@ -56,7 +56,7 @@
  * units, while Arm CPUs prior to Cortex-X4 don't, and ordinary Neon
  * instructions are still needed.
  */
-#if defined(__ARM_FEATURE_SHA3)
+#if defined(MLK_SYS_AARCH64_SHA3)
 /*
  * For Apple-M cores (and CPUs flagged with MLK_SYS_AARCH64_FAST_SHA3), we
  * use a plain implementation leveraging SHA3 instructions only.
@@ -67,11 +67,11 @@
 #include "x4_v8a_v84a_scalar.h"
 #endif
 
-#else /* __ARM_FEATURE_SHA3 */
+#else /* MLK_SYS_AARCH64_SHA3 */
 
 #include "x4_v8a_scalar.h"
 
-#endif /* !__ARM_FEATURE_SHA3 */
+#endif /* !MLK_SYS_AARCH64_SHA3 */
 
 #endif /* MLK_SYS_AARCH64_NEON */
 
