@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796895038926,
+  "lastUpdate": 1796895042628,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -22225,6 +22225,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-KEM-1024 decaps",
             "value": 43215,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": true,
+          "id": "c72d03d7a6b2b9b497f9c0601696f97a65f44b72",
+          "message": "FIPS202: Add MLK_SYS_AARCH64_SHA3\n\nNative Keccak selection, assembly, and ABI checks need to know\nwhether the compiler can emit SHA3 instructions for little-endian\nAArch64. Big-endian AArch64 compilers can advertise SHA3 even though\nthese kernels are unavailable there.\n\nDefine MLK_SYS_AARCH64_SHA3 in sys.h when both MLK_SYS_AARCH64 and\n__ARM_FEATURE_SHA3 are set. Use it in profile and assembly guards and\nin ABI generation. Preserve the existing NEON guards and runtime\ncapability checks.\n\nThe three CBMC harnesses select specific SHA3 profiles to check their\nC contracts. Define the macro with an empty replacement in each\nharness to match sys.h on a SHA3-enabled host.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-10T07:37:52Z",
+          "tree_id": "da35d729c949dcfce541d24425e8cad9f8e1fd2f",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/c72d03d7a6b2b9b497f9c0601696f97a65f44b72"
+        },
+        "date": 1796894886229,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 13463,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 15192,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 19906,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 22026,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 24153,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 30350,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 31710,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 34385,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 43207,
             "unit": "cycles"
           }
         ]
