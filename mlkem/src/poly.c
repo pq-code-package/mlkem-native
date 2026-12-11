@@ -75,6 +75,7 @@ __contract__(
 static MLK_INLINE int16_t mlk_barrett_reduce(int16_t a)
 __contract__(
   ensures(return_value > -MLKEM_Q_HALF && return_value < MLKEM_Q_HALF)
+  ensures(((int32_t)return_value - (int32_t)a) % MLKEM_Q == 0)
 )
 {
   /* Barrett reduction approximates
