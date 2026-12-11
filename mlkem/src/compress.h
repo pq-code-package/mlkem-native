@@ -128,6 +128,8 @@ static MLK_INLINE int16_t mlk_scalar_decompress_d4(uint8_t u)
 __contract__(
   requires(0 <= u && u < 16)
   ensures(0 <= return_value && return_value <= (MLKEM_Q - 1))
+  ensures(return_value == (int32_t)(((uint32_t)u * 2 * MLKEM_Q + (1u << 4)) /
+                              (1u << 5)))
 )
 {
   /* The return value is in 0..MLKEM_Q-1, hence not altered by the
@@ -194,6 +196,8 @@ static MLK_INLINE int16_t mlk_scalar_decompress_d5(uint8_t u)
 __contract__(
   requires(0 <= u && u < 32)
   ensures(0 <= return_value && return_value <= MLKEM_Q - 1)
+  ensures(return_value == (int32_t)(((uint32_t)u * 2 * MLKEM_Q + (1u << 5)) /
+                              (1u << 6)))
 )
 {
   /* The return value is in 0..MLKEM_Q-1, hence not altered by the
@@ -260,6 +264,8 @@ static MLK_INLINE int16_t mlk_scalar_decompress_d10(uint16_t u)
 __contract__(
   requires(0 <= u && u < 1024)
   ensures(0 <= return_value && return_value <= (MLKEM_Q - 1))
+  ensures(return_value == (int32_t)(((uint32_t)u * 2 * MLKEM_Q + (1u << 10)) /
+                              (1u << 11)))
 )
 {
   /* The return value is in 0..MLKEM_Q-1, hence not altered by the
@@ -326,6 +332,8 @@ static MLK_INLINE int16_t mlk_scalar_decompress_d11(uint16_t u)
 __contract__(
   requires(0 <= u && u < 2048)
   ensures(0 <= return_value && return_value <= (MLKEM_Q - 1))
+  ensures(return_value == (int32_t)(((uint32_t)u * 2 * MLKEM_Q + (1u << 11)) /
+                              (1u << 12)))
 )
 {
   /* The return value is in 0..MLKEM_Q-1, hence not altered by the
