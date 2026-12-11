@@ -71,12 +71,13 @@ int main(void)
 #endif
 
 
-  mlk_shake256(coins, sizeof(coins), seed, sizeof(seed));
+  CHECK_ERR(mlk_shake256(coins, sizeof(coins), seed, sizeof(seed)), 0);
 
   for (i = 0; i < NTESTS_KAT; i++)
   {
     /* mlk_shake256 does not allow its input and output to overlap. */
-    mlk_shake256(next_coins, sizeof(next_coins), coins, sizeof(coins));
+    CHECK_ERR(
+        mlk_shake256(next_coins, sizeof(next_coins), coins, sizeof(coins)), 0);
     memcpy(coins, next_coins, sizeof(coins));
 
     CHECK_ERR(mlk_kem_keypair_derand(pk, sk, coins), 0);
