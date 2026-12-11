@@ -1,0 +1,76 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_ntt_rv32im_asm
+#
+# The main theorems. Written by `hol-trace outline` or `hol-trace
+# compare --accept`. This is what the proof claims.
+
+theorem mlkem_ntt_rv32im_asm MLKEM_NTT_SUBROUTINE_CORRECT
+  |- !a:int32 z:int32 x:(num -> int16) pc:num stackpointer:int32 returnaddress:int32.
+       aligned 2 a
+       /\ aligned 4 z
+       /\ aligned 16 stackpointer
+       /\ aligned 4 returnaddress
+       /\ ALLPAIRS (nonoverlapping : int32 # num -> int32 # num -> bool)
+            [a, 512; word_sub stackpointer (word 48 : int32), 48]
+            [(word pc : int32), LENGTH mlkem_ntt_mc; z, 508]
+       /\ nonoverlapping (a, 512) (word_sub stackpointer (word 48 : int32), 48)
+       ==> ensures riscv
+             (\s:riscvstate.
+               aligned_bytes_loaded s (word pc : int32) mlkem_ntt_mc
+               /\ read PC s = (word pc : int32)
+               /\ read SP s = stackpointer
+               /\ read RA s = returnaddress
+               /\ C_ARGUMENTS [a; z] s
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add a (word (2 * i) : int32))) s = x i)
+               /\ (!i:num.
+                    i < 127
+                    ==> read (memory :> bytes32 (word_add z (word (4 * i) : int32))) s
+                        = (iword (EL i rv32_mlkem_ntt_zetas) : int32)))
+             (\s:riscvstate.
+               read PC s = returnaddress
+               /\ read SP s = stackpointer
+               /\ ((!i:num. i < 256 ==> abs (ival (x i)) <= &3328)
+                  ==> (!i:num.
+                        i < 256
+                        ==> (let zi:int16 =
+                                read (memory :> bytes16 (word_add a (word (2 * i) : int32))) s in
+                            (ival zi == forward_ntt ((ival : int16 -> int) o x) i) (mod &3329)
+                            /\ abs (ival zi) <= &14984))))
+             (MAYCHANGE_REGS_PERMITTED_BY_ABI
+             ,, MAYCHANGE [memory :> bytes (a, 512);
+                           memory :> bytes (word_sub stackpointer (word 48 : int32), 48)])
+
+theorem mlkem_ntt_rv32im_asm MLKEM_NTT_SUBROUTINE_SAFE
+  |- ?f_events:(int32 -> int32 -> num -> int32 -> int32 -> (32 address_uarch_event) list).
+       !e:((32 address_uarch_event) list) a:int32 z:int32 pc:num stackpointer:int32
+        returnaddress:int32.
+         aligned 2 a
+         /\ aligned 4 z
+         /\ aligned 16 stackpointer
+         /\ aligned 4 returnaddress
+         /\ ALLPAIRS (nonoverlapping : int32 # num -> int32 # num -> bool)
+              [a, 512; word_sub stackpointer (word 48 : int32), 48]
+              [(word pc : int32), LENGTH mlkem_ntt_mc; z, 508]
+         /\ nonoverlapping (a, 512) (word_sub stackpointer (word 48 : int32), 48)
+         ==> ensures riscv
+               (\s:riscvstate.
+                 aligned_bytes_loaded s (word pc : int32) mlkem_ntt_mc
+                 /\ read PC s = (word pc : int32)
+                 /\ read SP s = stackpointer
+                 /\ read RA s = returnaddress
+                 /\ C_ARGUMENTS [a; z] s
+                 /\ read events s = e)
+               (\s:riscvstate.
+                 read PC s = returnaddress
+                 /\ (?e2:((32 address_uarch_event) list).
+                      read events s = APPEND e2 e
+                      /\ e2
+                         = f_events z a pc (word_sub stackpointer (word 48 : int32)) returnaddress
+                      /\ memaccess_inbounds e2
+                           [a, 512; z, 508; word_sub stackpointer (word 48 : int32), 48]
+                           [a, 512; word_sub stackpointer (word 48 : int32), 48]))
+               (\s:riscvstate s':riscvstate. T)

@@ -35,7 +35,7 @@ HOL_LIGHT = os.path.dirname(SCRIPTS)  # proofs/hol_light
 ROOT = os.path.dirname(os.path.dirname(HOL_LIGHT))
 DEPS_YAML = os.path.join(HOL_LIGHT, "deps.yml")
 ALLOWLIST = os.path.join(HOL_LIGHT, "s2n_bignum_allowlist.txt")
-ARCHS = ("aarch64", "x86_64")
+ARCHS = ("aarch64", "x86_64", "riscv32")
 HL = "proofs/hol_light/"
 
 
@@ -194,7 +194,7 @@ EVERY_PROOF = (
     "nix/",
     ".github/actions/setup-nix/",
     ".github/actions/setup-shell/",
-    HL + "aarch64/proofs/build-proof.sh",  # used for both architectures
+    HL + "aarch64/proofs/build-proof.sh",  # used for all architectures
     "scripts/check-binary",  # checks the proofs' object files
     ".github/workflows/hol_trace.yml",
     ".github/actions/hol-trace/",
@@ -211,7 +211,11 @@ NO_PROOF = (
 )
 HT = HL + "hol_trace/"
 ACC = HT + "accepted/"
-S2N_LAYER = {"s2n_bignum_arm.defs": "aarch64", "s2n_bignum_x86.defs": "x86_64"}
+S2N_LAYER = {
+    "s2n_bignum_arm.defs": "aarch64",
+    "s2n_bignum_x86.defs": "x86_64",
+    "s2n_bignum_riscv.defs": "riscv32",
+}
 
 
 def affected(path, deps, proofs):

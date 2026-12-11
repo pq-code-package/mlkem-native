@@ -1,0 +1,17 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_poly_tomont_rv32im_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mlkem_poly_tomont_mc: 56 bytes
+# sha256 b6acf0b9da806582a80e9436a40e9fcd325540ae4f53eeddc60a141553099403
+definition mlkem_poly_tomont_mc
+  |- mlkem_poly_tomont_mc
+     = #x[b7 02 01 0d b7 76 b7 af 93 86 c6 80 93 03 05 00 13 0e 05 20 03 96 03 00 33 06 d6 02 13 56
+          06 41 13 06 86 00 33 16 56 02 23 90 c3 00 93 83 23 00 e3 92 c3 ff 67 80 00 00]

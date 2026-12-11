@@ -127,6 +127,9 @@
           devShells.hol_light-cross-x86_64 = mkHolLightShell (
             builtins.attrValues { inherit (config.packages) linters toolchain_x86_64 hol_light s2n_bignum hol_server; } ++ holLightToolchain
           );
+          devShells.hol_light-cross-riscv32 = mkHolLightShell (
+            builtins.attrValues { inherit (config.packages) linters toolchain_riscv32 hol_light s2n_bignum hol_server; } ++ holLightToolchain
+          );
           # hol_light-cross with HOLTrace's recording tools and HolLean.
           devShells.hol_trace-cross = mkHolLightShell (holLightCrossPackages ++ [
             config.packages.hol_trace
@@ -169,7 +172,7 @@
 
           # autogen shell with cross compiler for the "other" architecture
           devShells.cross-autogen = util.mkShell {
-            packages = builtins.attrValues { inherit (config.packages) linters toolchain_ppc64le; inherit (pkgs) gcc-arm-embedded; }
+            packages = builtins.attrValues { inherit (config.packages) linters toolchain_ppc64le toolchain_riscv32; inherit (pkgs) gcc-arm-embedded; }
               ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isx86_64 [ config.packages.toolchain_aarch64 ]
               ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isAarch64 [ config.packages.toolchain_x86_64 ];
           };

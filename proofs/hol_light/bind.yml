@@ -23,6 +23,11 @@ intt_aarch64_asm:
   function: mlkem_intt_aarch64_asm
   sha256:
     mlkem_intt_mc: 7eac00f17f0f21a85521b826334bec742dfbe97acbfbc50200f67400070b5c80
+intt_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_intt_rv32im_asm
+  sha256:
+    mlkem_intt_mc: 230951cbc29e8564b75628a40107f1fe3c1bb18b351e18d67aec966ab736a76b
 invntt_avx2_asm:
   arch: x86_64
   function: mlkem_intt_avx2_asm
@@ -83,6 +88,11 @@ ntt_avx2_asm:
   sha256:
     mlkem_ntt_mc: cb79db7eb86c36610ad749c6b5b8946acf32a476def240846c52662b2ff063d9
     mlkem_ntt_tmc: 9227f435a186d37840362b8ea9c09ccaf085e3139e88faab8a2e81dbf97122f4
+ntt_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_ntt_rv32im_asm
+  sha256:
+    mlkem_ntt_mc: 3e0dfae575e26755111b5a3d82e13e907ab404bfc1a1c568cd2fce78dbce82c4
 nttfrombytes_avx2_asm:
   arch: x86_64
   function: mlkem_nttfrombytes_avx2_asm
@@ -205,11 +215,21 @@ poly_mulcache_compute_avx2_asm:
   sha256:
     mlkem_mulcache_compute_mc: acbc0b0754b8003a6edb95bb3753ee1d9e68f16499ef419c2b1b7a9f7ec4957c
     mlkem_mulcache_compute_tmc: d9d7b656679bb175b9d9e8f2c417e3742e8feb2e3db3c0dc442bd42b6e5f8369
+poly_mulcache_compute_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_poly_mulcache_compute_rv32im_asm
+  sha256:
+    mlkem_poly_mulcache_compute_mc: 9cc8977f61ffb8008eea255f82b3751db3a9920df62f4ef5d24344c773487575
 poly_reduce_aarch64_asm:
   arch: aarch64
   function: mlkem_poly_reduce_aarch64_asm
   sha256:
     mlkem_poly_reduce_mc: 5e7c08b8d4c19ecc8425ef8c30a9263b6f11ecd94109bebc07873fb3a2cf24f7
+poly_reduce_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_poly_reduce_rv32im_asm
+  sha256:
+    mlkem_poly_reduce_mc: 713e4a9b8673118ce69db3e5c425c3ba8c095ce7bfd538f8cd2754211ab3c52f
 poly_tobytes_aarch64_asm:
   arch: aarch64
   function: mlkem_poly_tobytes_aarch64_asm
@@ -220,6 +240,11 @@ poly_tomont_aarch64_asm:
   function: mlkem_poly_tomont_aarch64_asm
   sha256:
     poly_tomont_asm_mc: 064c8bdd8b021e44dfdf41b9fef250afc1443a4091cfad31c3ab6fa8c4b1ce50
+poly_tomont_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_poly_tomont_rv32im_asm
+  sha256:
+    mlkem_poly_tomont_mc: b6acf0b9da806582a80e9436a40e9fcd325540ae4f53eeddc60a141553099403
 polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm:
   arch: aarch64
   function: mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm
@@ -231,6 +256,11 @@ polyvec_basemul_acc_montgomery_cached_k2_avx2_asm:
   sha256:
     mlkem_basemul_k2_mc: bd66d098b87a93e1259d3ef1ea9ff7c50ceecc875385e9172d928540505f2f38
     mlkem_basemul_k2_tmc: 3dfc8a464e6d9fb8fb5493925d73d341411b314bb8b48ad63ab6908efc911b15
+polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm
+  sha256:
+    mlkem_polyvec_basemul_acc_montgomery_cached_k2_mc: db2733764b697eed061d7015938286237f62b9d8138db81cd4d94d7c2aafce3a
 polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm:
   arch: aarch64
   function: mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm
@@ -242,6 +272,11 @@ polyvec_basemul_acc_montgomery_cached_k3_avx2_asm:
   sha256:
     mlkem_basemul_k3_mc: a44d356d3685a37e4920e38eabc229d10299f41f10afeeb3475f1d223add0e9a
     mlkem_basemul_k3_tmc: 7b2a44381c1a329f844a1cdc6acf6afa5ac700a7f865b571108d428e5f96a1af
+polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm
+  sha256:
+    mlkem_polyvec_basemul_acc_montgomery_cached_k3_mc: e2ab82e4bac60ca504d61b06f0314ec3a97701a3ecb096a5bc43820b8f2c19f3
 polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm:
   arch: aarch64
   function: mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm
@@ -253,6 +288,11 @@ polyvec_basemul_acc_montgomery_cached_k4_avx2_asm:
   sha256:
     mlkem_basemul_k4_mc: aa4a91b23abfb2f8a1d084650fa7a93ff773b89b1621347c2b880106e5636ce0
     mlkem_basemul_k4_tmc: e0e81f09fe15360365856a50d5dfd2c570d7513c6fd936620191d9121c1f5bf4
+polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm:
+  arch: riscv32
+  function: mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm
+  sha256:
+    mlkem_polyvec_basemul_acc_montgomery_cached_k4_mc: 402e09be68d6bd7eb3db7c82f1d22f485a0612efb82751ba0dd9ef3a4051487c
 reduce_avx2_asm:
   arch: x86_64
   function: mlkem_reduce_avx2_asm
@@ -270,6 +310,11 @@ rej_uniform_avx2_asm:
   sha256:
     mlkem_rej_uniform_mc: 47edd11bdb5f5fd28753d2dc41da4d911115d40a606673496ffdd5ce31c18006
     mlkem_rej_uniform_tmc: beca24b1c8c3d329ff7e4ca95b750daca732130dbb55b648670362ebdd0b4ec9
+rej_uniform_rv32im_asm:
+  arch: riscv32
+  function: mlkem_rej_uniform_rv32im_asm
+  sha256:
+    mlkem_rej_uniform_mc: d283d9ab29f492f759f9a1115f97352a90689e1b570b1f95ac2aa11deaa83c9b
 tomont_avx2_asm:
   arch: x86_64
   function: mlkem_tomont_avx2_asm

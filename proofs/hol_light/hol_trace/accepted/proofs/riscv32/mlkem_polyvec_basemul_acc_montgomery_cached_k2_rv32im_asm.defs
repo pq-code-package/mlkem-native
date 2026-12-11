@@ -1,0 +1,70 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+definition basemul2_even
+  |- basemul2_even
+     = (specification "basemul2_even" basemul2_even:((num -> int) -> (num -> int) -> (num -> int) ->
+           (num -> int) -> (num -> int) -> (num -> int) -> num -> int).
+         !x0:(num -> int) y0:(num -> int) y0t:(num -> int) x1:(num -> int) y1:(num -> int)
+          y1t:(num -> int).
+           basemul2_even x0 y0 y0t x1 y1 y1t
+           = (\i:num.
+               pmul_acc2 (x0 (2 * i)) (x0 (2 * i + 1)) (y0 (2 * i)) (y0t i) (x1 (2 * i))
+                 (x1 (2 * i + 1))
+                 (y1 (2 * i))
+                 (y1t i)))
+
+definition basemul2_odd
+  |- basemul2_odd
+     = (specification "basemul2_odd" basemul2_odd:((num -> int) -> (num -> int) -> (num -> int) ->
+           (num -> int) -> num -> int).
+         !x0:(num -> int) y0:(num -> int) x1:(num -> int) y1:(num -> int).
+           basemul2_odd x0 y0 x1 y1
+           = (\i:num.
+               pmul_acc2 (x0 (2 * i)) (x0 (2 * i + 1)) (y0 (2 * i + 1)) (y0 (2 * i)) (x1 (2 * i))
+                 (x1 (2 * i + 1))
+                 (y1 (2 * i + 1))
+                 (y1 (2 * i))))
+
+# mlkem_polyvec_basemul_acc_montgomery_cached_k2_mc: 224 bytes
+# sha256 db2733764b697eed061d7015938286237f62b9d8138db81cd4d94d7c2aafce3a
+definition mlkem_polyvec_basemul_acc_montgomery_cached_k2_mc
+  |- mlkem_polyvec_basemul_acc_montgomery_cached_k2_mc
+     = #x[13 01 01 ff 23 20 81 00 23 22 91 00 b7 12 00 00 93 82 12 d0 13 04 90 0a b7 04 ff 0c 93 84
+          44 01 13 0e 05 20 13 07 00 00 93 07 00 00 03 98 05 00 83 98 25 00 03 13 06 00 83 13 26 00
+          83 9e 06 00 33 0f 68 02 33 07 e7 01 33 8f d8 03 33 07 e7 01 33 0f 78 02 b3 87 e7 01 33 8f
+          68 02 b3 87 e7 01 03 98 05 20 83 98 25 20 03 13 06 20 83 13 26 20 83 9e 06 10 33 0f 68 02
+          33 07 e7 01 33 8f d8 03 33 07 e7 01 33 0f 78 02 b3 87 e7 01 33 8f 68 02 b3 87 e7 01 33 1f
+          97 02 b3 0f 87 02 33 0f 5f 02 b3 8f ef 41 23 10 f5 01 33 9f 97 02 b3 8f 87 02 33 0f 5f 02
+          b3 8f ef 41 23 11 f5 01 93 85 45 00 13 06 46 00 93 86 26 00 13 05 45 00 e3 1c c5 f5 03 24
+          01 00 83 24 41 00 13 01 01 01 67 80 00 00]
+
+definition pmul_acc2
+  |- pmul_acc2
+     = (specification "pmul_acc2" pmul_acc2:(int -> int -> int -> int -> int -> int -> int -> int ->
+           int).
+         !x00:int x01:int y00:int y01:int x10:int x11:int y10:int y11:int.
+           pmul_acc2 x00 x01 y00 y01 x10 x11 y10 y11
+           = (int_of_num (inverse_mod 3329 65536) * pmull_acc2 x00 x01 y00 y01 x10 x11 y10 y11)
+             rem &3329)
+
+definition pmull
+  |- pmull
+     = (specification "pmull" pmull:(int -> int -> int -> int -> int).
+         !x0:int x1:int y0:int y1:int. pmull x0 x1 y0 y1 = x1 * y1 + x0 * y0)
+
+definition pmull_acc2
+  |- pmull_acc2
+     = (specification "pmull_acc2" pmull_acc2:(int -> int -> int -> int -> int -> int -> int ->
+           int -> int).
+         !x00:int x01:int y00:int y01:int x10:int x11:int y10:int y11:int.
+           pmull_acc2 x00 x01 y00 y01 x10 x11 y10 y11
+           = pmull x10 x11 y10 y11 + pmull x00 x01 y00 y01)
