@@ -1,0 +1,16 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# test/baremetal runs in QEMU, through the exec wrapper of the C bare-metal
+# platform, test/baremetal/platform/aarch64-virt/ of the mlkem-native
+# repository, and builds its C with the bare-metal GCC of the
+# cross-aarch64-embedded nix shell. CC_aarch64_unknown_none_softfloat and
+# AR_aarch64_unknown_none_softfloat in the environment take precedence; CC
+# and TARGET_CC do not, as `cc` prefers the variables named after the
+# target.
+[target.aarch64-unknown-none-softfloat]
+runner = "test/baremetal/platform/exec_wrapper.py"
+
+[env]
+CC_aarch64_unknown_none_softfloat = "aarch64-none-elf-gcc"
+AR_aarch64_unknown_none_softfloat = "aarch64-none-elf-ar"

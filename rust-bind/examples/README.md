@@ -26,6 +26,8 @@ manifest instead:
 cargo run --manifest-path examples/kem_trait/Cargo.toml
 ```
 
+`scripts/tests examples -l <name>` runs any of them by directory name.
+
 The examples that need coins take them from the operating system through the
 `getrandom` crate. `encapsulate_only` and `decapsulate_only` cannot generate
 keys, so they import a public key, or a secret key and a ciphertext, from the

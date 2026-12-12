@@ -6,13 +6,18 @@ members = [
     "examples/*",
     "mlkem-native",
     "mlkem-native-sys",
+    "test/acvp",
+    "test/baremetal",
+    "test/kat",
+    "test/wycheproof",
 ]
 # kem_trait is its own workspace, so that the crates it needs only for the
 # example stay out of Cargo.lock of the bindings.
 exclude = ["examples/kem_trait"]
 # Each example selects its own features. Building the examples with the
 # crates would combine those features, so plain `cargo build` and
-# `cargo test` leave them out.
+# `cargo test` leave them out, and the ACVP, Wycheproof and bare-metal
+# programs in test/ as well.
 default-members = [
     "mlkem-native",
     "mlkem-native-sys",
