@@ -22,7 +22,7 @@
       perSystem = { config, pkgs, system, ... }:
         let
           pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
-          util = pkgs.callPackage ./nix/util.nix { };
+          util = pkgs.callPackage ./nix/util.nix { inherit pkgs-unstable; };
           holLightToolchain = builtins.attrValues {
             inherit (pkgs) ocaml ledit;
             inherit (pkgs.ocamlPackages) findlib camlp5 zarith;
