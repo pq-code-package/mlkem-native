@@ -19,6 +19,9 @@ from pathlib import Path
 exec_prefix = os.environ.get("EXEC_WRAPPER", "")
 exec_prefix = exec_prefix.split(" ") if exec_prefix != "" else []
 
+# Path of the Wycheproof binary for parameter set {level}; set from --binary.
+binary = "./test/build/mlkem{level}/bin/wycheproof_mlkem{level}"
+
 # Pinned to a specific commit (2026-09-02).
 WYCHEPROOF_COMMIT = "3fa63dd0344abb611f1fb1d77e119938603ea230"
 WYCHEPROOF_BASE_URL = (
@@ -147,13 +150,12 @@ def check_known_fields(kind, tc):
 
 
 def get_binary(level):
-    basedir = f"./test/build/mlkem{level}/bin"
-    return f"{basedir}/wycheproof_mlkem{level}"
+    return binary.format(level=level)
 
 
 def detect_supported_modes():
     """Run wycheproof_mlkem512 --info to detect which modes are supported."""
-    wycheproof_bin = "./test/build/mlkem512/bin/wycheproof_mlkem512"
+    wycheproof_bin = get_binary(512)
     wycheproof_call = exec_prefix + [wycheproof_bin, "--info"]
     try:
         result = subprocess.run(wycheproof_call, encoding="utf-8", capture_output=True)
@@ -403,7 +405,14 @@ parser.add_argument(
     default="test/wycheproof/.wycheproof-data",
     help="Directory for downloaded test vectors (default: test/wycheproof/.wycheproof-data)",
 )
+parser.add_argument(
+    "--binary",
+    default=binary,
+    help="Path of the Wycheproof binary, with {level} for the parameter set "
+    "(default: %(default)s)",
+)
 args = parser.parse_args()
+binary = args.binary
 
 supported_modes = detect_supported_modes()
 info(f"Auto-detected supported modes: {sorted(supported_modes)}")

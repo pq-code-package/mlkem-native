@@ -1,0 +1,43 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[workspace]
+members = [
+    "examples/*",
+    "mlkem-native",
+    "mlkem-native-sys",
+    "test/acvp",
+    "test/baremetal",
+    "test/kat",
+    "test/wycheproof",
+]
+# kem_trait is its own workspace, so that the crates it needs only for the
+# example stay out of Cargo.lock of the bindings.
+exclude = ["examples/kem_trait"]
+# Each example selects its own features. Building the examples with the
+# crates would combine those features, so plain `cargo build` and
+# `cargo test` leave them out, and the ACVP, Wycheproof and bare-metal
+# programs in test/ as well.
+default-members = [
+    "mlkem-native",
+    "mlkem-native-sys",
+]
+# Resolve dependencies to versions that support `rust-version`.
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0 OR ISC OR MIT"
+repository = "https://github.com/pq-code-package/mlkem-native"
+
+[workspace.dependencies]
+cc = "1.2.26"
+zeroize = { version = "1.8", default-features = false }
+
+# The tests compile the C optimized, as the C tests and an application's
+# release build do; cc follows the profile, and debug builds would compile
+# it with -O0. This applies only to builds of this workspace.
+[profile.dev.package.mlkem-native-sys]
+opt-level = 3

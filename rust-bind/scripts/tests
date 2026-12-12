@@ -1,0 +1,475 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Convenience CLI script wrapping the `cargo` invocations that test the
+Rust bindings, in the style of scripts/tests of the mlkem-native
+repository, which runs the C tests.
+
+Each command tests one configuration: the Cargo features given by
+--features and the `--cfg` options given by --cfg. See the command line
+interface for more information."""
+
+import argparse
+import json
+import logging
+import os
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+RUST_BIND = Path(__file__).resolve().parent.parent
+
+# The interpreter for the test clients of the mlkem-native C tests.
+PYTHON = "python" if os.name == "nt" else "python3"
+
+LEVELS = ["mlkem512", "mlkem768", "mlkem1024"]
+OPERATIONS = ["keygen", "encapsulate", "decapsulate"]
+
+#
+# Some utility functions
+#
+
+
+def dict2str(dict):
+    s = ""
+    for k, v in dict.items():
+        s += f"{k}={shlex.quote(v)} "
+    return s
+
+
+def merge_environment(env_update):
+    env = os.environ.copy()
+    for variable, value in env_update.items():
+        current = env.get(variable, "")
+        # The target directory of the `--cfg` options is below the caller's.
+        if variable == "CARGO_TARGET_DIR":
+            continue
+        if current != "" and current != value:
+            sys.exit(f"Refusing to overwrite {variable}={current!r} with {value!r}")
+    env.update(env_update)
+    return env
+
+
+def github_log(msg):
+    if os.environ.get("GITHUB_ENV") is None:
+        return
+    print(msg)
+
+
+logging.basicConfig(
+    stream=sys.stdout, format="%(levelname)-5s > %(name)-40s %(message)s"
+)
+
+
+def config_logger(verbose):
+    logger = logging.getLogger()
+
+    if verbose:
+        logger.setLevel(logging.DEBUG)
+    else:
+        logger.setLevel(logging.INFO)
+
+
+def logger(test_desc, step):
+    """Emit line indicating the processing of the given test"""
+    return logging.getLogger("{0:<18} {1:<17}".format(test_desc, f"{step}:"))
+
+
+def comma_list(arg):
+    return [item.strip() for item in arg.split(",") if item.strip() != ""]
+
+
+def examples():
+    """The examples, as (directory name, package name, whether the example
+    is its own workspace)."""
+    result = []
+    for manifest in sorted((RUST_BIND / "examples").glob("*/Cargo.toml")):
+        text = manifest.read_text()
+        name = re.search(r'^name = "(.*)"$', text, re.MULTILINE)
+        workspace = re.search(r"^\[workspace\]$", text, re.MULTILINE)
+        result.append((manifest.parent.name, name.group(1), workspace is not None))
+    return result
+
+
+#
+# Core class providing a wrapper around invocations to `cargo`
+#
+
+
+class Tests:
+    def __init__(self, args):
+        self.args = args
+        self.failed = []
+        # None selects the default features.
+        if args.features.strip() == "default":
+            self.features = None
+        else:
+            self.features = comma_list(args.features)
+        self.cfgs = comma_list(args.cfg)
+
+    def fail(self, info):
+        self.failed.append(info)
+
+    def check_fail(self):
+        num_failed = len(self.failed)
+        if num_failed > 0:
+            print(f"{num_failed} tests FAILED")
+            for info in self.failed:
+                print(f"* {info}")
+            exit(1)
+        print("All good!")
+        exit(0)
+
+    def feature_args(self):
+        if self.features is None:
+            return []
+        args = ["--no-default-features"]
+        if self.features:
+            args += ["--features", ",".join(self.features)]
+        return args
+
+    def has_all_levels(self):
+        return self.features is None or set(LEVELS) <= set(self.features)
+
+    def operations(self):
+        if self.features is None:
+            return OPERATIONS
+        return [op for op in OPERATIONS if op in self.features]
+
+    def target_dir(self):
+        """Builds with `--cfg` options go to their own target directory, so
+        that switching between them does not rebuild the others."""
+        base = os.environ.get("CARGO_TARGET_DIR") or "target"
+        if not self.cfgs:
+            return base
+        return f"{base}/cfg-{'-'.join(self.cfgs)}"
+
+    def cargo_env(self):
+        if not self.cfgs:
+            return {}
+        return {
+            "RUSTFLAGS": " ".join(f"--cfg {cfg}" for cfg in self.cfgs),
+            "CARGO_TARGET_DIR": self.target_dir(),
+        }
+
+    def cargo(self, command, *args):
+        return ["cargo", command, "--locked", *args]
+
+    def run(
+        self, test_desc, step, args, env_update=None, cargo=True, capture_stdout=False
+    ):
+        """Run a command from rust-bind/, hiding its output unless it fails
+        or --verbose is given. A `cargo` command gets the environment for
+        the `--cfg` options. With `capture_stdout`, the standard output is
+        kept for the caller and not shown. Returns the completed process on
+        success and None on failure."""
+        env_update = {**(self.cargo_env() if cargo else {}), **(env_update or {})}
+        log = logger(test_desc, step)
+        cmd_str = dict2str(env_update) + shlex.join(args)
+
+        github_log(f"::group::{test_desc} {step}")
+        log.info(cmd_str)
+        env = merge_environment(env_update)
+        stdout = subprocess.PIPE if capture_stdout or not self.args.verbose else None
+        stderr = None if self.args.verbose else subprocess.PIPE
+        p = subprocess.run(args, cwd=RUST_BIND, env=env, stdout=stdout, stderr=stderr)
+        github_log("::endgroup::")
+
+        if p.returncode != 0:
+            log.error(f"'{cmd_str}' failed with {p.returncode}")
+            if not self.args.verbose:
+                output = b"" if capture_stdout else p.stdout
+                log.error(output.decode() + p.stderr.decode())
+            self.fail(f"{test_desc} ({step})")
+            return None
+        return p
+
+    def build(self, test_desc, package):
+        """Build the binaries of `package` and return their paths, by
+        binary name, as cargo reports them. The paths are not known in
+        advance: cargo's configuration can move the target directory
+        (CARGO_BUILD_TARGET_DIR, build.target-dir) or add a target triple to
+        it (build.target). Returns None if the build fails."""
+        args = self.cargo(
+            "build", "-p", package, "--message-format=json-render-diagnostics"
+        )
+        args += self.feature_args()
+        p = self.run(test_desc, "Compile", args, capture_stdout=True)
+        if p is None:
+            return None
+        binaries = {}
+        for line in p.stdout.decode().splitlines():
+            message = json.loads(line)
+            if (
+                message.get("reason") == "compiler-artifact"
+                and "bin" in message["target"]["kind"]
+            ):
+                binaries[message["target"]["name"]] = message["executable"]
+        return binaries
+
+    def level_path(self, test_desc, binaries, name):
+        """Return the path of the binaries {name}512, {name}768 and
+        {name}1024 from `binaries`, with {level} for the parameter set, as
+        the C test clients take it. Returns None unless all three are
+        there, in one directory."""
+        paths = {
+            level: binaries.get(f"{name}{level}")
+            for level in (level.removeprefix("mlkem") for level in LEVELS)
+        }
+        directory, file = os.path.split(paths["512"] or "")
+        # Double the braces in the directory, which format() would expand.
+        directory = directory.replace("{", "{{").replace("}", "}}")
+        path = os.path.join(directory, file.replace("512", "{level}"))
+        if any(path.format(level=level) != exe for level, exe in paths.items()):
+            logger(test_desc, "Compile").error(
+                f"cargo reported {paths}, expected a path for each parameter set"
+            )
+            self.fail(f"{test_desc} (Compile)")
+            return None
+        return path
+
+    def _func(self):
+        if self.features is None:
+            args = self.cargo("test")
+        else:
+            args = self.cargo("test", "-p", "mlkem-native-sys", "-p", "mlkem-native")
+            args += self.feature_args()
+        self.run("Functional Test", "Test", args)
+
+    def _examples(self):
+        # Each example selects its own features, so --features does not
+        # apply. -l selects the examples to run, in the order given.
+        found = {
+            directory: (package, workspace)
+            for directory, package, workspace in examples()
+        }
+        for directory in self.args.l or found:
+            package, workspace = found[directory]
+            if workspace:
+                manifest = f"examples/{directory}/Cargo.toml"
+                args = self.cargo("run", "--manifest-path", manifest)
+            else:
+                args = self.cargo("run", "-p", package)
+            self.run("Example", directory, args)
+
+    def _check_info(self, test_desc, path, info):
+        """Check that `--info` of each binary lists the functions of the
+        selected operations, as given by `info`. The C test client skips
+        the test cases of functions that `--info` leaves out, so a feature
+        lost on the way to the binary would otherwise go unnoticed."""
+        expected = {line for op in self.operations() for line in info[op]}
+        log = logger(test_desc, "Info")
+        for level in LEVELS:
+            args = [path.format(level=level.removeprefix("mlkem")), "--info"]
+            log.info(shlex.join(args))
+            p = subprocess.run(args, cwd=RUST_BIND, capture_output=True)
+            listed = set(p.stdout.decode().split())
+            if p.returncode != 0 or listed != expected:
+                log.error(
+                    f"'{shlex.join(args)}' returned {p.returncode} and listed "
+                    f"{sorted(listed)}, expected {sorted(expected)}"
+                )
+                self.fail(f"{test_desc} (Info)")
+                return False
+        return True
+
+    def _client(self, test_desc, package, client, binary, client_args, info):
+        """Build the binaries of `package` and run the C test client on
+        them. The client finds the binary of each parameter set through
+        --binary, and needs all three."""
+        if not self.has_all_levels():
+            logger(test_desc, "Skip").warning(
+                "needs the features mlkem512, mlkem768 and mlkem1024"
+            )
+            return
+        binaries = self.build(test_desc, package)
+        if binaries is None:
+            return
+        path = self.level_path(test_desc, binaries, binary)
+        if path is None or not self._check_info(test_desc, path, info):
+            return
+        args = [PYTHON, client, "--binary", path, *client_args]
+        self.run(test_desc, "Run", args, cargo=False)
+
+    def _acvp(self):
+        client_args = ["-j", str(self.args.j)]
+        if self.args.version is not None:
+            client_args += ["--version", self.args.version]
+        self._client(
+            "ACVP Test",
+            "acvp-mlkem",
+            "test/acvp/acvp_client.py",
+            "acvp_mlkem",
+            client_args,
+            {
+                "keygen": ["keyGen"],
+                "encapsulate": ["encapsulation", "encapsulationKeyCheck"],
+                "decapsulate": ["decapsulation", "decapsulationKeyCheck"],
+            },
+        )
+
+    def _wycheproof(self):
+        self._client(
+            "Wycheproof Test",
+            "wycheproof-mlkem",
+            "test/wycheproof/wycheproof_client.py",
+            "wycheproof_mlkem",
+            [],
+            {
+                "keygen": ["keygen_seed"],
+                "encapsulate": ["encaps"],
+                "decapsulate": ["decaps"],
+            },
+        )
+
+    def _kat(self):
+        """Build the KAT binaries of the selected parameter sets and check
+        the output of each with META.py of the mlkem-native repository,
+        which compares its SHA-256 with kat-sha256 in META.yml, as the C
+        tests do for gen_KAT. Both are symlinked in rust-bind/. Without all
+        three operations, the binaries print SKIPPED, as gen_KAT does, and
+        META.py reports a skip. With all three, a skip fails the test, as
+        the operations were lost on the way to the binaries."""
+        test_desc = "KAT Test"
+        levels = [
+            level for level in LEVELS if self.features is None or level in self.features
+        ]
+        binaries = self.build(test_desc, "kat-mlkem")
+        if binaries is None:
+            return
+        for level in levels:
+            log = logger(test_desc, level)
+            binary = binaries.get(f"gen_kat_{level}")
+            if binary is None:
+                log.error(f"cargo built no gen_kat_{level}")
+                self.fail(f"{test_desc} ({level})")
+                continue
+            meta = [PYTHON, "META.py", "--scheme", level.removeprefix("mlkem")]
+            cmd_str = f"{shlex.quote(str(binary))} | {shlex.join(meta)}"
+            log.info(cmd_str)
+            kat = subprocess.run([binary], capture_output=True)
+            # META.py reads META.yml from the current directory.
+            check = subprocess.run(
+                meta, cwd=RUST_BIND, input=kat.stdout, capture_output=True
+            )
+            if kat.stdout.startswith(b"SKIPPED") and self.operations() == OPERATIONS:
+                log.error(f"'{cmd_str}' skipped, but all operations are selected")
+                self.fail(f"{test_desc} ({level})")
+            elif kat.returncode != 0 or check.returncode != 0:
+                log.error(
+                    f"'{cmd_str}' failed with {kat.returncode} | {check.returncode}"
+                )
+                log.error(
+                    kat.stderr.decode() + check.stdout.decode() + check.stderr.decode()
+                )
+                self.fail(f"{test_desc} ({level})")
+            else:
+                log.info(check.stdout.decode().strip())
+
+    def func(self):
+        self._func()
+        self.check_fail()
+
+    def kat(self):
+        self._kat()
+        self.check_fail()
+
+    def examples(self):
+        self._examples()
+        self.check_fail()
+
+    def acvp(self):
+        self._acvp()
+        self.check_fail()
+
+    def wycheproof(self):
+        self._wycheproof()
+        self.check_fail()
+
+    def all(self):
+        self._func()
+        self._kat()
+        self._examples()
+        self._acvp()
+        self._wycheproof()
+        self.check_fail()
+
+
+def cli():
+    common_parser = argparse.ArgumentParser(add_help=False)
+
+    # Common arguments for all sub-commands
+    common_parser.add_argument(
+        "-v", "--verbose", help="Show verbose output or not", action="store_true"
+    )
+    common_parser.add_argument(
+        "--features",
+        help="Comma-separated Cargo features of mlkem-native, or 'default' "
+        "for its default features (default: %(default)s)",
+        default="default",
+    )
+    common_parser.add_argument(
+        "--cfg",
+        help="Comma-separated `--cfg` options, e.g. mlkem_native_no_asm "
+        "(default: none)",
+        default="",
+    )
+    common_parser.add_argument(
+        "-j",
+        help="Number of ACVP test cases to run concurrently",
+        default=os.cpu_count(),
+    )
+
+    main_parser = argparse.ArgumentParser(description=__doc__)
+    cmd_subparsers = main_parser.add_subparsers(title="Commands", dest="cmd")
+    cmd_subparsers.required = True
+
+    cmd_subparsers.add_parser(
+        "func",
+        help="Run the unit, integration and documentation tests",
+        parents=[common_parser],
+    )
+    cmd_subparsers.add_parser(
+        "kat",
+        help="Check the KAT output against kat-sha256 in META.yml",
+        parents=[common_parser],
+    )
+    examples_parser = cmd_subparsers.add_parser(
+        "examples", help="Run the examples", parents=[common_parser]
+    )
+    examples_parser.add_argument(
+        "-l",
+        help="Explicitly list the examples to run; can be called multiple times",
+        choices=[directory for directory, _, _ in examples()],
+        action="append",
+    )
+    acvp_parser = cmd_subparsers.add_parser(
+        "acvp", help="Run the ACVP client", parents=[common_parser]
+    )
+    acvp_parser.add_argument(
+        "--version",
+        default=None,
+        help="ACVP test vector version (default: the client's)",
+    )
+    cmd_subparsers.add_parser(
+        "wycheproof", help="Run the Wycheproof client", parents=[common_parser]
+    )
+    all_parser = cmd_subparsers.add_parser(
+        "all",
+        help="Run func, kat, examples, acvp and wycheproof",
+        parents=[common_parser],
+    )
+    all_parser.set_defaults(version=None, l=None)
+
+    args = main_parser.parse_args()
+    config_logger(args.verbose)
+
+    tests = Tests(args)
+    getattr(tests, args.cmd)()
+
+
+if __name__ == "__main__":
+    cli()

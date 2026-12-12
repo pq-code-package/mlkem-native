@@ -25,6 +25,9 @@ exec_prefix = exec_prefix.split(" ") if exec_prefix != "" else []
 # Number of test cases to run concurrently; set from --jobs.
 jobs = 1
 
+# Path of the ACVP binary for parameter set {level}; set from --binary.
+binary = "./test/build/mlkem{level}/bin/acvp_mlkem{level}"
+
 
 def download_file(url, dest, token):
     """Fetch url to dest via the authenticated contents API, retrying on failure.
@@ -155,7 +158,7 @@ ALL_ACVP_FUNCTIONS = {
 
 def detect_supported_functions():
     """Run acvp_mlkem512 --info to detect which ACVP functions are supported."""
-    acvp_bin = "./test/build/mlkem512/bin/acvp_mlkem512"
+    acvp_bin = binary.format(level=512)
     acvp_call = exec_prefix + [acvp_bin, "--info"]
     try:
         result = subprocess.run(acvp_call, encoding="utf-8", capture_output=True)
@@ -331,9 +334,7 @@ def get_acvp_binary(tg):
         "ML-KEM-1024": 1024,
     }
     level = parameterSetToLevel[tg["parameterSet"]]
-    basedir = f"./test/build/mlkem{level}/bin"
-    acvp_bin = f"acvp_mlkem{level}"
-    return f"{basedir}/{acvp_bin}"
+    return binary.format(level=level)
 
 
 def run_encapDecap_test(tg, tc):
@@ -609,8 +610,15 @@ parser.add_argument(
     default=1,
     help="Number of test cases to run concurrently (default: 1)",
 )
+parser.add_argument(
+    "--binary",
+    default=binary,
+    help="Path of the ACVP binary, with {level} for the parameter set "
+    "(default: %(default)s)",
+)
 args = parser.parse_args()
 jobs = args.jobs
+binary = args.binary
 
 if args.prompt is None:
     print(f"Using ACVP test vectors version {args.version}", file=sys.stderr)
