@@ -80,6 +80,8 @@ let
       find . -name '*.hashtt-bak' -delete
     '';
     setupHook = null;
+    # The version check runs bin/hol_light, which is removed below.
+    doInstallCheck = false;
     postInstall = (old.postInstall or "") + ''
       rm -rf "$out/bin"
     '';
