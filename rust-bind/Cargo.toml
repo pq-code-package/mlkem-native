@@ -2,7 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
 
 [workspace]
-members = ["mlkem-native-sys"]
+members = [
+    "mlkem-native",
+    "mlkem-native-sys",
+]
 # Resolve dependencies to versions that support `rust-version`.
 resolver = "3"
 
@@ -15,6 +18,7 @@ repository = "https://github.com/pq-code-package/mlkem-native"
 
 [workspace.dependencies]
 cc = "1.2.26"
+zeroize = { version = "1.8", default-features = false }
 
 # The tests compile the C optimized, as the C tests and an application's
 # release build do; cc follows the profile, and debug builds would compile

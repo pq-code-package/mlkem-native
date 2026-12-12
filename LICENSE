@@ -10,8 +10,9 @@ Files outside the library itself may carry different terms. Every file
 states its own SPDX-License-Identifier, which determines the terms that
 apply to it. In particular:
 
-The code in test/notrandombytes/*, and its copies in
-examples/*/test_only_rng/* and scripts/notrandombytes, is derived from
+The code in test/notrandombytes/*, its copies in
+examples/*/test_only_rng/* and scripts/notrandombytes, and its Rust port
+in rust-bind/mlkem-native/tests/support/notrandombytes.rs, is derived from
 https://cr.yp.to/papers.html#surf and licensed under
 LicenseRef-PD-hp OR CC0-1.0 OR 0BSD OR MIT-0 OR MIT.
 It is only used for testing purposes.
