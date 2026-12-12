@@ -1,0 +1,6 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+extend = "../ruff.toml"
+# The extension-less python scripts of the Rust bindings.
+extend-include = ["scripts/tests"]

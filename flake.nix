@@ -136,6 +136,11 @@
           devShells.ci = util.mkShell {
             packages = builtins.attrValues { inherit (config.packages) linters toolchains_native; };
           };
+          # Rust toolchain for rust-bind/, at the version of the pinned nixpkgs,
+          # and Python for rust-bind/scripts/tests.
+          devShells.rust = util.mkShell {
+            packages = builtins.attrValues { inherit (pkgs) cargo rustc clippy rustfmt python3; };
+          };
           devShells.bench = util.mkShell {
             packages = builtins.attrValues { inherit (config.packages) toolchains_native; };
           };

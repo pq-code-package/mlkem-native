@@ -1,0 +1,43 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# The Wycheproof binaries, one per parameter set. They speak the command-line
+# protocol of the Wycheproof driver test/wycheproof/wycheproof_mlkem.c of the mlkem-native
+# repository, so the C test client symlinked next to this file drives them.
+[package]
+name = "wycheproof-mlkem"
+edition.workspace = true
+publish = false
+
+[features]
+default = ["mlkem512", "mlkem768", "mlkem1024", "keygen", "encapsulate", "decapsulate"]
+
+mlkem512 = ["mlkem-native/mlkem512"]
+mlkem768 = ["mlkem-native/mlkem768"]
+mlkem1024 = ["mlkem-native/mlkem1024"]
+
+keygen = ["mlkem-native/keygen"]
+encapsulate = ["mlkem-native/encapsulate"]
+decapsulate = ["mlkem-native/decapsulate"]
+
+[dependencies]
+mlkem-native = { path = "../../mlkem-native", default-features = false }
+
+[lib]
+test = false
+doctest = false
+
+[[bin]]
+name = "wycheproof_mlkem512"
+required-features = ["mlkem512"]
+test = false
+
+[[bin]]
+name = "wycheproof_mlkem768"
+required-features = ["mlkem768"]
+test = false
+
+[[bin]]
+name = "wycheproof_mlkem1024"
+required-features = ["mlkem1024"]
+test = false

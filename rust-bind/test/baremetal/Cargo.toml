@@ -1,0 +1,25 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# A bare-metal program that checks the test vectors of the mlkem-native C
+# tests on the QEMU `virt` machine, built for aarch64-unknown-none-softfloat.
+# It links the startup code, semihosting and linker script of the C
+# bare-metal tests, test/baremetal/platform/aarch64-virt/ of the
+# mlkem-native repository, through the `platform` symlink next to this
+# file. ../../.cargo/config.toml runs
+# it in QEMU through the platform's exec_wrapper.py.
+[package]
+name = "baremetal-mlkem"
+edition.workspace = true
+publish = false
+
+[dependencies]
+mlkem-native = { path = "../../mlkem-native" }
+
+[build-dependencies]
+cc.workspace = true
+
+[[bin]]
+name = "baremetal_mlkem"
+path = "src/main.rs"
+test = false

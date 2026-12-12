@@ -5,6 +5,7 @@
 import subprocess
 import fnmatch
 import glob
+import hashlib
 import tempfile
 import platform
 import argparse
@@ -5357,6 +5358,18 @@ def gen_test_config(config_path, config_spec, default_config_content):
     update_file(config_path, content)
 
 
+# How the inputs of the test vectors were drawn, shared by the C and Rust
+# test-vector files.
+TEST_VECTOR_DESCRIPTION = [
+    "Generated with:",
+    "  d, z: consecutive 32-byte draws from a fresh notrandombytes",
+    "        stream (as consumed by mlkem_keypair).",
+    "  m:    first 32-byte draw from a second, fresh",
+    "        notrandombytes stream (as consumed by mlkem_enc",
+    "        after randombytes_reset()).",
+]
+
+
 def gen_test_vectors():
     """Generate expected test vectors using ACVP binaries and notrandombytes.
 
@@ -5466,12 +5479,8 @@ def gen_test_vectors():
 
     def gen_description():
         yield "/*"
-        yield " * Generated with:"
-        yield " *   d, z: consecutive 32-byte draws from a fresh notrandombytes"
-        yield " *         stream (as consumed by mlkem_keypair)."
-        yield " *   m:    first 32-byte draw from a second, fresh"
-        yield " *         notrandombytes stream (as consumed by mlkem_enc"
-        yield " *         after randombytes_reset())."
+        for line in TEST_VECTOR_DESCRIPTION:
+            yield f" * {line}".rstrip()
         yield " */"
 
     # Generate expected_test_vectors.h (single-level, with #if guards)
@@ -5558,6 +5567,283 @@ def gen_test_vectors():
         "test/test_vectors/expected_test_vectors_multilevel.h",
         "\n".join(gen_multi()),
     )
+
+
+def gen_rust_test_vectors():
+    """Generate the test vectors of the Rust bindings.
+
+    These are the vectors of the C tests, taken from
+    test/test_vectors/expected_test_vectors_multilevel.h, plus the
+    implicit-rejection shared secret for each level, computed with
+    Python's hashlib.
+    """
+    header = read_file("test/test_vectors/expected_test_vectors_multilevel.h")
+    arrays = {
+        name: bytes(int(b, 16) for b in re.findall(r"0x([0-9a-fA-F]{2})", body))
+        for name, body in re.findall(
+            r"static const uint8_t test_vector_(\w+)\[\d+\]\s*=\s*\{([^}]*)\}",
+            header,
+        )
+    }
+
+    def rust_array(comment, name, data, indent):
+        yield f"{indent}/// {comment}"
+        yield f"{indent}pub const {name}: [u8; {len(data)}] = ["
+        for i in range(0, len(data), 12):
+            chunk = data[i : i + 12]
+            yield f"{indent}    " + " ".join(f"0x{b:02x}," for b in chunk)
+        yield f"{indent}];"
+
+    def gen():
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "// The test vectors of the mlkem-native C tests, from"
+        yield "// test/test_vectors/expected_test_vectors_multilevel.h of the"
+        yield "// mlkem-native repository. notrandombytes is the deterministic"
+        yield "// randombytes() of test/notrandombytes/ there."
+        yield ""
+        for line in TEST_VECTOR_DESCRIPTION:
+            yield f"// {line}".rstrip()
+        yield ""
+        yield from rust_array(
+            "keygen d || z (first 64 bytes of a fresh notrandombytes stream)",
+            "KEYPAIR_COINS",
+            arrays["d"] + arrays["z"],
+            "",
+        )
+        yield from rust_array(
+            "encaps m (first 32 bytes of a fresh notrandombytes stream)",
+            "ENCAPSULATION_COINS",
+            arrays["m"],
+            "",
+        )
+        for lvl in [512, 768, 1024]:
+            sk = arrays[f"sk_{lvl}"]
+            ct = bytearray(arrays[f"ct_{lvl}"])
+            ct[0] ^= 1
+            # FIPS 203 implicit rejection: K = J(z || c') = SHAKE256(z || c', 32),
+            # with z the last 32 bytes of the secret key.
+            rejection = hashlib.shake_256(sk[-32:] + bytes(ct)).digest(32)
+            yield ""
+            yield f"/// ML-KEM-{lvl}"
+            yield f"pub mod mlkem{lvl} {{"
+            yield from rust_array("public key", "PK", arrays[f"pk_{lvl}"], "    ")
+            yield from rust_array("secret key", "SK", sk, "    ")
+            yield from rust_array("ciphertext", "CT", arrays[f"ct_{lvl}"], "    ")
+            yield from rust_array("shared secret", "SS", arrays[f"ss_{lvl}"], "    ")
+            yield from rust_array(
+                "shared secret for CT with its first byte flipped (implicit rejection)",
+                "REJECTION_SS",
+                rejection,
+                "    ",
+            )
+            yield "}"
+        yield ""
+
+    update_file(
+        "rust-bind/mlkem-native/tests/data/test_vectors.rs",
+        "\n".join(gen()),
+    )
+
+
+def gen_rust_sys_declarations():
+    """Generate the declarations of the Rust sys crate from mlkem_native.h.
+
+    The sizes, error codes and function signatures that the Rust bindings
+    use come from the C header, so they cannot drift from the C.
+    """
+    header = read_file("mlkem/mlkem_native.h")
+
+    defines = dict(re.findall(r"^#define (MLKEM\w*) (\d+)$", header, re.M))
+    errors = re.findall(r"^#define (MLK_ERR_\w+) \((-\d+)\)$", header, re.M)
+
+    def evaluate(expr, lvl):
+        expr = re.sub(
+            r"MLKEM_(\w+)BYTES\(MLK_CONFIG_PARAMETER_SET\)",
+            lambda m: f"MLKEM{lvl}_{m.group(1)}BYTES",
+            expr,
+        )
+        expr = re.sub(r"MLKEM\w*", lambda m: defines[m.group(0)], expr)
+        if not re.fullmatch(r"[0-9 *+]+", expr):
+            raise ValueError(f"cannot evaluate array size: {expr}")
+        return eval(expr)
+
+    # Each C function, with the parameters before the optional context.
+    # Every parameter must be a byte array: anything else would need a
+    # different Rust declaration, so fail instead of dropping it. The
+    # parameters must end with the context block, so that no parameter
+    # can hide after another `#ifdef`.
+    def prototype(name):
+        m = re.search(
+            r"^int MLK_API_NAMESPACE\(" + name + r"\)\(([^;#]*)\n"
+            r"#ifdef MLK_CONFIG_CONTEXT_PARAMETER\n"
+            r"\s*,\s*MLK_CONFIG_CONTEXT_PARAMETER_TYPE context\n"
+            r"#endif\n\);$",
+            header,
+            re.M,
+        )
+        if m is None:
+            raise ValueError(
+                f"no prototype of {name} in mlkem_native.h that ends with "
+                "the context parameter"
+            )
+        params = []
+        for text in m.group(1).split(","):
+            text = " ".join(text.split())
+            p = re.fullmatch(r"(const )?uint8_t (\w+)\[([^\]]+)\]", text)
+            if p is None:
+                raise ValueError(f"cannot translate parameter `{text}` of {name}")
+            params.append((p.group(2), bool(p.group(1)), p.group(3)))
+        return params
+
+    # Rust names of the sizes, keyed by function and parameter.
+    size_names = {
+        "pk": "PUBLIC_KEY_BYTES",
+        "sk": "SECRET_KEY_BYTES",
+        "ct": "CIPHERTEXT_BYTES",
+        "ss": "SHARED_SECRET_BYTES",
+        ("keypair_derand", "coins"): "KEYPAIR_COINS_BYTES",
+        ("enc_derand", "coins"): "ENCAPSULATION_COINS_BYTES",
+    }
+    size_docs = {
+        "PUBLIC_KEY_BYTES": "Size in bytes of an encoded public key.",
+        "SECRET_KEY_BYTES": "Size in bytes of an encoded secret key.",
+        "CIPHERTEXT_BYTES": "Size in bytes of a ciphertext.",
+        "SHARED_SECRET_BYTES": "Size in bytes of a shared secret.",
+        "KEYPAIR_COINS_BYTES": "Size in bytes of the coins of `keypair_derand`.",
+        "ENCAPSULATION_COINS_BYTES": "Size in bytes of the coins of `enc_derand`.",
+    }
+    # The Cargo feature that enables each function, from the
+    # `#if !defined(MLK_CONFIG_NO_<operation>_API)` guard around its
+    # prototype. Any other condition fails, as the Rust declarations could
+    # not follow it.
+    api_features = {
+        "KEYPAIR": "keygen",
+        "ENCAPS": "encapsulate",
+        "DECAPS": "decapsulate",
+    }
+    outer_conditions = {"#ifndef MLK_H", "#if !defined(MLK_CONFIG_CONSTANTS_ONLY)"}
+
+    def feature_of(name):
+        conditions = []
+        for line in header.splitlines():
+            line = line.strip()
+            if line.startswith("#if"):
+                conditions.append(line)
+            elif line.startswith(("#else", "#elif")):
+                conditions[-1] = line
+            elif line.startswith("#endif"):
+                conditions.pop()
+            elif line.startswith(f"int MLK_API_NAMESPACE({name})("):
+                break
+        else:
+            raise ValueError(f"no prototype of {name} in mlkem_native.h")
+        guards = [c for c in conditions if c not in outer_conditions]
+        m = len(guards) == 1 and re.fullmatch(
+            r"#if !defined\(MLK_CONFIG_NO_(\w+)_API\)", guards[0]
+        )
+        if not m or m.group(1) not in api_features:
+            raise ValueError(f"unexpected conditions around {name}: {guards}")
+        return api_features[m.group(1)]
+
+    functions = [
+        (fn, feature_of(fn))
+        for fn in ["keypair_derand", "enc_derand", "dec", "check_pk", "check_sk"]
+    ]
+    order = list(size_docs)
+
+    def gen_level(lvl):
+        sizes = {}
+        for fn, _ in functions:
+            for pname, _, size in prototype(fn):
+                key = size_names.get((fn, pname), size_names.get(pname))
+                value = evaluate(size, lvl)
+                if sizes.setdefault(key, value) != value:
+                    raise ValueError(f"{key} differs between C functions")
+        yield f"/// ML-KEM-{lvl}"
+        yield f'#[cfg(feature = "mlkem{lvl}")]'
+        yield f"pub mod mlkem{lvl} {{"
+        yield "    use core::ffi::c_int;"
+        yield ""
+        for key in order:
+            yield f"    /// {size_docs[key]}"
+            yield f"    pub const {key}: usize = {sizes[key]};"
+        yield ""
+        yield '    extern "C" {'
+        for i, (fn, feature) in enumerate(functions):
+            params = ", ".join(
+                f"{pname}: *{'const' if const else 'mut'} [u8; "
+                f"{size_names.get((fn, pname), size_names.get(pname))}]"
+                for pname, const, _ in prototype(fn)
+            )
+            if i > 0:
+                yield ""
+            yield f"        /// `{fn}` of `mlkem_native.h` for ML-KEM-{lvl}."
+            yield "        ///"
+            yield "        /// # Safety"
+            yield "        ///"
+            yield "        /// Each pointer must point to an initialized array of its type, valid"
+            yield "        /// for writes if the pointer is `*mut`, and no two arrays may overlap,"
+            yield "        /// as the contract of the C function in `mlkem/src/kem.h` requires."
+            yield f'        #[cfg(feature = "{feature}")]'
+            # build.rs sets the prefix, which carries the crate version.
+            yield (
+                '        #[link_name = concat!(env!("RUST_BIND_NAMESPACE_PREFIX"), '
+                f'"{lvl}_{fn}")]'
+            )
+            # The layout rustfmt gives: one line if it fits in 100 columns,
+            # otherwise one parameter per line.
+            line = f"        pub fn {fn}({params}) -> c_int;"
+            if len(line) <= 100:
+                yield line
+            else:
+                yield f"        pub fn {fn}("
+                for param in params.split(", "):
+                    yield f"            {param},"
+                yield "        ) -> c_int;"
+        yield "    }"
+        yield "}"
+
+    def gen():
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "//! Raw declarations of the derandomized mlkem-native API, generated by"
+        yield "//! `scripts/autogen` of the mlkem-native repository from the C header"
+        yield "//! `mlkem/mlkem_native.h`, which documents each function. `mlkem/` of"
+        yield "//! this crate is `mlkem/` of the mlkem-native repository. Most"
+        yield "//! applications should use the safe"
+        yield "//! [`mlkem-native`](https://crates.io/crates/mlkem-native) crate instead."
+        yield "//!"
+        yield "//! Every function returns 0 on success or one of the negative error codes"
+        yield "//! below. `enc_derand` and `dec` run the checks of `check_pk` and"
+        yield "//! `check_sk` first, and fail with [`MLK_ERR_INVALID_PK`] or"
+        yield "//! [`MLK_ERR_INVALID_SK`]."
+        yield ""
+        yield "#![no_std]"
+        yield "// docs.rs builds with `--cfg docsrs` and shows the features each item needs."
+        yield "#![cfg_attr(docsrs, feature(doc_cfg))]"
+        yield ""
+        yield "use core::ffi::c_int;"
+        yield ""
+        for name, value in errors:
+            yield f"/// The C error code `{name}`."
+            yield f"pub const {name}: c_int = {value};"
+        for lvl in [512, 768, 1024]:
+            yield ""
+            yield from gen_level(lvl)
+        yield ""
+
+    update_file("rust-bind/mlkem-native-sys/src/lib.rs", "\n".join(gen()))
 
 
 def gen_test_configs():
@@ -6309,6 +6595,7 @@ def _main():
         ("Generate monolithic source files", gen_monolithic),
         ("Generate undefs", gen_undefs),
         ("Generate test configs", gen_test_configs),
+        ("Generate Rust sys declarations", gen_rust_sys_declarations),
         ("Generate ABI checker tests", gen_abicheck),
         ("Check macro typos", check_macro_typos),
         ("Generate preprocessor comments", gen_preprocessor_comments),
@@ -6317,6 +6604,7 @@ def _main():
             gen_test_vectors,
             args.test_vectors,
         ),
+        ("Generate Rust test vectors", gen_rust_test_vectors),
         # Formatting should be the last step
         ("Format files", lambda: format_files(args.dry_run)),
     ]
@@ -6328,6 +6616,7 @@ def _main():
                 "Generate expected test vectors",
                 gen_test_vectors,
             ),
+            ("Generate Rust test vectors", gen_rust_test_vectors),
             ("Format files", lambda: format_files(args.dry_run)),
         ]
 

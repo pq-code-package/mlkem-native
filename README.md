@@ -194,6 +194,12 @@ Yes. The security level is a compile-time parameter configured by setting `MLK_C
 If your library/application requires multiple security levels, you can build + link three instances of mlkem-native
 while sharing common code; this is called a 'multi-level build' and is demonstrated in [examples/multilevel_build](examples/multilevel_build). See also [mlkem](mlkem).
 
+### Can I use mlkem-native from Rust?
+
+Yes. [rust-bind](rust-bind) contains the `mlkem-native` crate, a safe, allocation-free `no_std` binding of the deterministic API,
+and the `mlkem-native-sys` crate, which builds the C code. See the [crate README](rust-bind/mlkem-native/README.md) for usage and
+configuration.
+
 ### Can I bring my own backend?
 
 Yes, you can add further backends for ML-KEM native arithmetic and/or for FIPS-202. Follow the existing backends

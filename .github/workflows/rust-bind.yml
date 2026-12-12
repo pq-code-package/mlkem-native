@@ -1,0 +1,151 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+name: Rust binding
+permissions:
+  contents: read
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  cargo:
+    name: Cargo (${{ matrix.host }}, Rust ${{ matrix.rust }}, ${{ matrix.config.name }})
+    runs-on: ${{ matrix.host }}
+    strategy:
+      fail-fast: false
+      # scripts/tests tests one configuration; the matrix selects them. msrv
+      # is rust-version in rust-bind/Cargo.toml, 1.100.1 the latest stable
+      # Rust as of 2026-12-12. The bare-metal job reuses the list (*rust).
+      matrix:
+        host: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, windows-latest]
+        rust: &rust [msrv, "1.100.1"]
+        config:
+          - {name: default features, features: default}
+        # The other configurations on one host, with the MSRV only.
+        include:
+          - {host: ubuntu-latest, rust: msrv, config: {name: mlkem512, features: "mlkem512,keygen,encapsulate,decapsulate"}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: mlkem768, features: "mlkem768,keygen,encapsulate,decapsulate"}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: mlkem1024, features: "mlkem1024,keygen,encapsulate,decapsulate"}}
+          # Two parameter sets: a multilevel build without the first one.
+          - {host: ubuntu-latest, rust: msrv, config: {name: "mlkem768,mlkem1024", features: "mlkem768,mlkem1024,keygen,encapsulate,decapsulate"}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: keygen, features: "mlkem512,mlkem768,mlkem1024,keygen"}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: encapsulate, features: "mlkem512,mlkem768,mlkem1024,encapsulate"}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: decapsulate, features: "mlkem512,mlkem768,mlkem1024,decapsulate"}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: --cfg mlkem_native_no_asm, features: default, cfg: mlkem_native_no_asm}}
+          - {host: ubuntu-latest, rust: msrv, config: {name: --cfg mlkem_native_serial_fips202, features: default, cfg: mlkem_native_serial_fips202}}
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust-bind
+    env:
+      FEATURES: ${{ matrix.config.features }}
+      CFG: ${{ matrix.config.cfg }}
+      PYTHON: ${{ matrix.host == 'windows-latest' && 'python' || 'python3' }}
+      # As the C tests build the custom configs, fail on any warning of the
+      # C build; build.rs turns on -Wall -Wextra, or /W4 for MSVC. -Werror
+      # (-WX for MSVC; Git Bash would take /WX for a path) is set here, for
+      # the compilers CI controls, and not in build.rs, where a warning of a
+      # newer compiler would break the builds of users.
+      CFLAGS: ${{ matrix.host == 'windows-latest' && '-WX' || '-Werror' }}
+    steps:
+      # mlkem-native-sys/mlkem is a symlink to mlkem/.
+      - name: Check out symlinks as symlinks
+        if: matrix.host == 'windows-latest'
+        working-directory: .
+        run: git config --global core.symlinks true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          toolchain: ${{ matrix.rust }}
+      - name: Functional tests
+        run: $PYTHON scripts/tests func --features "$FEATURES" --cfg "$CFG"
+      - name: KAT tests
+        run: $PYTHON scripts/tests kat --features "$FEATURES" --cfg "$CFG"
+      - name: Examples
+        # The examples select their own features.
+        if: matrix.config.features == 'default' && matrix.host != 'windows-latest'
+        run: $PYTHON scripts/tests examples --cfg "$CFG"
+      - name: ACVP tests
+        if: matrix.host != 'windows-latest'
+        env:
+          # The client downloads the test vectors from GitHub.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: $PYTHON scripts/tests acvp --features "$FEATURES" --cfg "$CFG"
+      - name: Wycheproof tests
+        if: matrix.host != 'windows-latest'
+        env:
+          # The client downloads the test vectors from GitHub.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: $PYTHON scripts/tests wycheproof --features "$FEATURES" --cfg "$CFG"
+
+  baremetal:
+    name: Bare metal (aarch64-unknown-none-softfloat in QEMU, Rust ${{ matrix.rust }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: *rust
+    env:
+      CFLAGS: -Werror
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          toolchain: ${{ matrix.rust }}
+          targets: aarch64-unknown-none-softfloat
+      # QEMU and the bare-metal C compiler come from the nix shell, Rust
+      # from rustup. rust-bind/.cargo/config.toml runs the program in QEMU.
+      - uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: cross-aarch64-embedded
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust-bind
+            cargo run --locked --release -p baremetal-mlkem --target aarch64-unknown-none-softfloat
+
+  docs:
+    name: Documentation (nightly, as on docs.rs)
+    runs-on: ubuntu-latest
+    env:
+      RUSTDOCFLAGS: --cfg docsrs -D warnings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          toolchain: nightly
+      - name: Build the documentation
+        working-directory: rust-bind
+        run: cargo doc --locked --no-deps -p mlkem-native-sys -p mlkem-native
+
+  clippy:
+    name: Clippy, rustfmt and packaging (nix)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust-bind
+            cargo fmt --all -- --check
+            cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+            # kem_trait is its own workspace.
+            cargo fmt --manifest-path examples/kem_trait/Cargo.toml -- --check
+            cargo clippy --locked --manifest-path examples/kem_trait/Cargo.toml --all-targets -- -D warnings
+            # Build both crates from the files that crates.io would get.
+            cargo package --locked -p mlkem-native-sys -p mlkem-native
+            # The build refuses x86 targets for kernels and firmware.
+            if cargo build --locked -p mlkem-native-sys --target x86_64-unknown-none 2> x86.log; then
+              exit 1
+            fi
+            grep -q "does not support x86 targets for kernels and firmware" x86.log
