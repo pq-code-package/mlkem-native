@@ -94,7 +94,23 @@ needs Cargo and Python: the `rust` nix shell has both, or use rustup and
 Python outside nix. Avoid rustup's Rust in the `default` nix shell on macOS,
 where the test binaries abort on the first panic instead of reporting it.
 `--features` and `--cfg` select another
-configuration; [`scripts/`](scripts/README.md) describes them.
+configuration; [`scripts/`](scripts/README.md) describes them. CI runs
+these commands in
+[`.github/workflows/rust-bind.yml`](../.github/workflows/rust-bind.yml) of
+the mlkem-native repository, with the minimum supported Rust version
+(`rust-version` in `Cargo.toml`) and a recent stable Rust, pinned in the
+workflow:
+
+- `scripts/tests all` with the default features on x86-64 and AArch64
+  Linux and on macOS;
+- `scripts/tests func` and `kat` with the default features on Windows
+  (MSVC);
+- the bare-metal test below.
+
+With the minimum supported version on x86-64 Linux, it also tests each
+parameter set alone, two parameter sets, each operation alone, and each
+`--cfg` option. CI also builds the documentation as docs.rs
+does, with a nightly Rust pinned in the workflow.
 
 [`test/baremetal/`](test/baremetal) checks the test vectors of the
 mlkem-native C tests on the bare-metal QEMU `virt` machine, built for
@@ -131,4 +147,5 @@ shell provides one.
 This publishes `mlkem-native-sys` first, then `mlkem-native`. `cargo package`
 copies the files behind the `mlkem` symlink, so the published sys crate
 contains the C sources of that commit, and `.cargo_vcs_info.json` in each
-crate records the commit.
+crate records the commit. CI runs `cargo package` for both crates, which
+builds them from the files crates.io would get.
