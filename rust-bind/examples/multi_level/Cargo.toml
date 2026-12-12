@@ -1,0 +1,13 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[package]
+name = "example-multi-level"
+edition.workspace = true
+
+[dependencies]
+# All three parameter sets, with all operations.
+mlkem-native = { path = "../../mlkem-native", default-features = false, features = ["mlkem512", "mlkem768", "mlkem1024", "keygen", "encapsulate", "decapsulate"] }
+# The coins come from the operating system and are cleared after use.
+getrandom = "0.4"
+zeroize.workspace = true
