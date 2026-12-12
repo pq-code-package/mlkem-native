@@ -20,6 +20,40 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "example-decapsulate-only"
+version = "0.0.0"
+dependencies = [
+ "mlkem-native",
+]
+
+[[package]]
+name = "example-encapsulate-only"
+version = "0.0.0"
+dependencies = [
+ "getrandom",
+ "mlkem-native",
+ "zeroize",
+]
+
+[[package]]
+name = "example-multi-level"
+version = "0.0.0"
+dependencies = [
+ "getrandom",
+ "mlkem-native",
+ "zeroize",
+]
+
+[[package]]
+name = "example-single-level"
+version = "0.0.0"
+dependencies = [
+ "getrandom",
+ "mlkem-native",
+ "zeroize",
+]
+
+[[package]]
 name = "find-msvc-tools"
 version = "0.1.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"

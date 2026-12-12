@@ -1,0 +1,24 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Its own workspace, with its own Cargo.lock, so that the crates below stay
+# out of Cargo.lock of the bindings.
+[workspace]
+resolver = "3"
+
+[package]
+name = "example-kem-trait"
+edition = "2021"
+rust-version = "1.85"
+
+[dependencies]
+# ML-KEM-768 alone, with all operations.
+mlkem-native = { path = "../../mlkem-native", default-features = false, features = ["mlkem768", "keygen", "encapsulate", "decapsulate"] }
+# The KEM traits of RustCrypto. `getrandom` adds the trait methods that take
+# their randomness from the operating system.
+kem = { version = "0.3", features = ["getrandom"] }
+# The array type of the traits. `extra-sizes` adds the sizes of the ML-KEM
+# ciphertext and encapsulation key, `zeroize` lets `Zeroizing` hold a seed.
+hybrid-array = { version = "0.4", features = ["extra-sizes", "zeroize"] }
+# Clears the seeds and coins after use.
+zeroize = { version = "1.8", default-features = false }
