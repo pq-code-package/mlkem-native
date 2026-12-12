@@ -6,13 +6,7 @@
 
 { pkgs }:
 
-pkgs.hol_light.overrideAttrs (old: {
-  postPatch = (old.postPatch or "") + ''
-    substituteInPlace update_database/chooser.sh \
-      --replace-fail '[ ''${OCAML_BINARY_VERSION} = "5.4" ]' \
-      '[ ''${OCAML_BINARY_VERSION} = "5.4" -o ''${OCAML_BINARY_VERSION} = "5.5" ]'
-  '';
-})
+pkgs.hol_light
 
 # pkgs.hol_light.overrideAttrs (old: rec {
 #   version = "unstable-2026-04-17";

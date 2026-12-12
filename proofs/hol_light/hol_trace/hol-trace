@@ -615,8 +615,9 @@ PIN_SOURCES = {"hol_light": "HOL_LIGHT_SRC", "s2n_bignum": "S2N_BIGNUM_SRC"}
 
 
 def layer_pins():
-    """The upstream commit of each pinned source: GitHub's archive URL
-    .../archive/REV.tar.gz becomes .../commit/REV."""
+    """The pin of each source: GitHub's archive URL .../archive/REV.tar.gz
+    becomes .../commit/REV; any other value, such as a source hash, is
+    kept."""
     return {
         name: re.sub(r"/archive/([0-9a-f]+)\.tar\.gz$", r"/commit/\1", env(var))
         for name, var in PIN_SOURCES.items()
