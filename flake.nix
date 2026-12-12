@@ -22,7 +22,7 @@
       perSystem = { config, pkgs, system, ... }:
         let
           pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
-          util = pkgs.callPackage ./nix/util.nix { };
+          util = pkgs.callPackage ./nix/util.nix { inherit pkgs-unstable; };
           holLightToolchain = builtins.attrValues {
             inherit (pkgs) ocaml ledit;
             inherit (pkgs.ocamlPackages) findlib camlp5 zarith;
@@ -61,8 +61,9 @@
             # so it never becomes HOLLIGHT_DIR or the `hol.sh` on PATH.
             export HOLTRACE_REPLAY_HOL=${config.packages.hol_trace.hol_light_replay}/lib/hol_light
             # The upstream sources of HOL Light and s2n-bignum; `hol-trace
-            # outline` records their commits in the accepted files.
-            export HOL_LIGHT_SRC=${config.packages.hol_light.src.url}
+            # outline` records them in the accepted files: HOL Light by its
+            # source hash, s2n-bignum by its commit.
+            export HOL_LIGHT_SRC=${config.packages.hol_light.src.outputHash}
             export S2N_BIGNUM_SRC=${config.packages.s2n_bignum.src.url}
             # hol-trace, appended to PATH.
             export PATH="$PATH:$PROOF_DIR/hol_trace"
