@@ -1,0 +1,46 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# The KAT binaries, one per parameter set. Each prints the same bytes as
+# test/src/gen_KAT.c of the mlkem-native repository, whose SHA-256 is
+# kat-sha256 in META.yml there. META.py there checks it; both are
+# symlinked in rust-bind/.
+[package]
+name = "kat-mlkem"
+edition.workspace = true
+# Keeps clippy to suggestions that Rust 1.85 supports.
+rust-version.workspace = true
+publish = false
+
+[features]
+default = ["mlkem512", "mlkem768", "mlkem1024", "keygen", "encapsulate", "decapsulate"]
+
+mlkem512 = ["mlkem-native/mlkem512"]
+mlkem768 = ["mlkem-native/mlkem768"]
+mlkem1024 = ["mlkem-native/mlkem1024"]
+
+keygen = ["mlkem-native/keygen"]
+encapsulate = ["mlkem-native/encapsulate"]
+decapsulate = ["mlkem-native/decapsulate"]
+
+[dependencies]
+mlkem-native = { path = "../../mlkem-native", default-features = false }
+
+[lib]
+test = false
+doctest = false
+
+[[bin]]
+name = "gen_kat_mlkem512"
+required-features = ["mlkem512"]
+test = false
+
+[[bin]]
+name = "gen_kat_mlkem768"
+required-features = ["mlkem768"]
+test = false
+
+[[bin]]
+name = "gen_kat_mlkem1024"
+required-features = ["mlkem1024"]
+test = false
