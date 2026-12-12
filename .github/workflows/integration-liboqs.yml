@@ -42,7 +42,7 @@ jobs:
           packages: 'cmake python3-jinja2 python3-tabulate python3-git python3-pytest valgrind'
       - uses: ./.github/actions/setup-oqs
         with:
-          commit: 'e6b9e783747536f34700aab4bd10718c2fecab3f' # main (2026-09-29)
+          commit: 'b1cbbb105ca2e1822ccbf8e981cd7a966ec23244' # main (2026-12-11)
           gh_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Apply patch
         run: |

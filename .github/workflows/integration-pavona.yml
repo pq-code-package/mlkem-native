@@ -67,7 +67,7 @@ jobs:
       - uses: ./.github/actions/setup-pavona
         with:
           pavona-repository: https://github.com/pavona/pavona
-          pavona-commit: 0677cf18963782bf53e9b49af5d27977f3abf5e4 # main (2026-10-02)
+          pavona-commit: 80fd7067a45e4ad31f01ec8c7ee04c80f2e152a6 # main (2026-12-11)
 
       - name: Patch mlkem-native dependency
         run: |
