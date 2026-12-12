@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797081836524,
+  "lastUpdate": 1797081850641,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -17876,6 +17876,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-KEM-1024 decaps",
             "value": 140697,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "distinct": true,
+          "id": "e03f864b922a3162f31f32d62b49080a4ad9919c",
+          "message": "CI: Use OQS_ENABLE_TEST_CONSTANT_TIME_VALGRIND for libOQS\n\nlibOQS replaced OQS_ENABLE_TEST_CONSTANT_TIME with\nOQS_ENABLE_TEST_CONSTANT_TIME_VALGRIND. With the old option, the\nintegration config still poisons secrets, but the libOQS tests no\nlonger declassify them, so the Valgrind leak tests fail.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-12T11:47:01Z",
+          "tree_id": "92b4693ec03afe3a1b8e9aab6f0dfa0dd5b5c8dc",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/e03f864b922a3162f31f32d62b49080a4ad9919c"
+        },
+        "date": 1797081640341,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 39021,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 46601,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 56843,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 69134,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 76547,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 91377,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 110751,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 121081,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 140030,
             "unit": "cycles"
           }
         ]
