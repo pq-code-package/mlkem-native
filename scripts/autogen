@@ -5,6 +5,7 @@
 import subprocess
 import fnmatch
 import glob
+import hashlib
 import tempfile
 import platform
 import argparse
@@ -5357,6 +5358,18 @@ def gen_test_config(config_path, config_spec, default_config_content):
     update_file(config_path, content)
 
 
+# How the inputs of the test vectors were drawn, shared by the C and Rust
+# test-vector files.
+TEST_VECTOR_DESCRIPTION = [
+    "Generated with:",
+    "  d, z: consecutive 32-byte draws from a fresh notrandombytes",
+    "        stream (as consumed by mlkem_keypair).",
+    "  m:    first 32-byte draw from a second, fresh",
+    "        notrandombytes stream (as consumed by mlkem_enc",
+    "        after randombytes_reset()).",
+]
+
+
 def gen_test_vectors():
     """Generate expected test vectors using ACVP binaries and notrandombytes.
 
@@ -5466,12 +5479,8 @@ def gen_test_vectors():
 
     def gen_description():
         yield "/*"
-        yield " * Generated with:"
-        yield " *   d, z: consecutive 32-byte draws from a fresh notrandombytes"
-        yield " *         stream (as consumed by mlkem_keypair)."
-        yield " *   m:    first 32-byte draw from a second, fresh"
-        yield " *         notrandombytes stream (as consumed by mlkem_enc"
-        yield " *         after randombytes_reset())."
+        for line in TEST_VECTOR_DESCRIPTION:
+            yield f" * {line}".rstrip()
         yield " */"
 
     # Generate expected_test_vectors.h (single-level, with #if guards)
@@ -5557,6 +5566,88 @@ def gen_test_vectors():
     update_file(
         "test/test_vectors/expected_test_vectors_multilevel.h",
         "\n".join(gen_multi()),
+    )
+
+
+def gen_rust_test_vectors():
+    """Generate the test vectors of the Rust bindings.
+
+    These are the vectors of the C tests, taken from
+    test/test_vectors/expected_test_vectors_multilevel.h, plus the
+    implicit-rejection shared secret for each level, computed with
+    Python's hashlib.
+    """
+    header = read_file("test/test_vectors/expected_test_vectors_multilevel.h")
+    arrays = {
+        name: bytes(int(b, 16) for b in re.findall(r"0x([0-9a-fA-F]{2})", body))
+        for name, body in re.findall(
+            r"static const uint8_t test_vector_(\w+)\[\d+\]\s*=\s*\{([^}]*)\}",
+            header,
+        )
+    }
+
+    def rust_array(comment, name, data, indent):
+        yield f"{indent}/// {comment}"
+        yield f"{indent}pub const {name}: [u8; {len(data)}] = ["
+        for i in range(0, len(data), 12):
+            chunk = data[i : i + 12]
+            yield f"{indent}    " + " ".join(f"0x{b:02x}," for b in chunk)
+        yield f"{indent}];"
+
+    def gen():
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "// The test vectors of the mlkem-native C tests, from"
+        yield "// test/test_vectors/expected_test_vectors_multilevel.h of the"
+        yield "// mlkem-native repository. notrandombytes is the deterministic"
+        yield "// randombytes() of test/notrandombytes/ there."
+        yield ""
+        for line in TEST_VECTOR_DESCRIPTION:
+            yield f"// {line}".rstrip()
+        yield ""
+        yield from rust_array(
+            "keygen d || z (first 64 bytes of a fresh notrandombytes stream)",
+            "KEYPAIR_COINS",
+            arrays["d"] + arrays["z"],
+            "",
+        )
+        yield from rust_array(
+            "encaps m (first 32 bytes of a fresh notrandombytes stream)",
+            "ENCAPSULATION_COINS",
+            arrays["m"],
+            "",
+        )
+        for lvl in [512, 768, 1024]:
+            sk = arrays[f"sk_{lvl}"]
+            ct = bytearray(arrays[f"ct_{lvl}"])
+            ct[0] ^= 1
+            # FIPS 203 implicit rejection: K = J(z || c') = SHAKE256(z || c', 32),
+            # with z the last 32 bytes of the secret key.
+            rejection = hashlib.shake_256(sk[-32:] + bytes(ct)).digest(32)
+            yield ""
+            yield f"/// ML-KEM-{lvl}"
+            yield f"pub mod mlkem{lvl} {{"
+            yield from rust_array("public key", "PK", arrays[f"pk_{lvl}"], "    ")
+            yield from rust_array("secret key", "SK", sk, "    ")
+            yield from rust_array("ciphertext", "CT", arrays[f"ct_{lvl}"], "    ")
+            yield from rust_array("shared secret", "SS", arrays[f"ss_{lvl}"], "    ")
+            yield from rust_array(
+                "shared secret for CT with its first byte flipped (implicit rejection)",
+                "REJECTION_SS",
+                rejection,
+                "    ",
+            )
+            yield "}"
+        yield ""
+
+    update_file(
+        "rust-bind/mlkem-native/tests/data/test_vectors.rs",
+        "\n".join(gen()),
     )
 
 
@@ -6513,6 +6604,7 @@ def _main():
             gen_test_vectors,
             args.test_vectors,
         ),
+        ("Generate Rust test vectors", gen_rust_test_vectors),
         # Formatting should be the last step
         ("Format files", lambda: format_files(args.dry_run)),
     ]
@@ -6524,6 +6616,7 @@ def _main():
                 "Generate expected test vectors",
                 gen_test_vectors,
             ),
+            ("Generate Rust test vectors", gen_rust_test_vectors),
             ("Format files", lambda: format_files(args.dry_run)),
         ]
 
