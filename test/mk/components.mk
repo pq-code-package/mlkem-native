@@ -15,7 +15,8 @@ ifeq ($(OPT),1)
 	SOURCES += $(wildcard mlkem/src/native/aarch64/src/*.[csS]) \
                    $(wildcard mlkem/src/native/x86_64/src/*.[csS])  \
                    $(wildcard mlkem/src/native/riscv64/src/*.[csS]) \
-                   $(wildcard mlkem/src/native/ppc64le/src/*.[csS])
+                   $(wildcard mlkem/src/native/ppc64le/src/*.[csS]) \
+                   $(wildcard mlkem/src/native/rv32im/src/*.[csS])
 	CFLAGS += -DMLK_CONFIG_USE_NATIVE_BACKEND_ARITH \
                   -DMLK_CONFIG_USE_NATIVE_BACKEND_FIPS202
 endif
@@ -194,6 +195,8 @@ else ifeq ($(ABICHECK_ARCH),ppc64le)
 ABICHECK_ASM_SOURCES := $(wildcard mlkem/src/native/ppc64le/src/*.S)
 else ifeq ($(ABICHECK_ARCH),armv81m)
 ABICHECK_ASM_SOURCES := $(wildcard mlkem/src/fips202/native/armv81m/src/*.S)
+else ifeq ($(ABICHECK_ARCH),riscv32)
+ABICHECK_ASM_SOURCES := $(wildcard mlkem/src/native/rv32im/src/*.S)
 else
 ABICHECK_ASM_SOURCES :=
 endif
@@ -216,6 +219,8 @@ ABICHECK_ASM_CFLAGS := \
   -DMLK_ARITH_BACKEND_AARCH64 \
   -DMLK_ARITH_BACKEND_PPC64LE_DEFAULT \
   -DMLK_ARITH_BACKEND_X86_64_DEFAULT \
+  -DMLK_ARITH_BACKEND_RV32IM \
+  -DMLK_RV32IM_NEED_FASTMUL \
   -DMLK_FIPS202_AARCH64_NEED_X1_SCALAR \
   -DMLK_FIPS202_AARCH64_NEED_X1_V84A \
   -DMLK_FIPS202_AARCH64_NEED_X2_V84A \

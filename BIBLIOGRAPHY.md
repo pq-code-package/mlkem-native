@@ -246,6 +246,26 @@ source code and documentation.
   - [proofs/hol_light/aarch64/mlkem/keccak_f1600_x1_v84a_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/keccak_f1600_x1_v84a_aarch64_asm.S)
   - [proofs/hol_light/aarch64/mlkem/keccak_f1600_x2_v84a_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/keccak_f1600_x2_v84a_aarch64_asm.S)
 
+### `ImprovedPlantard`
+
+* Yet Another Improvement of Plantard Arithmetic for Faster Kyber on Low-End 32-bit IoT Devices
+* Author(s):
+  - Junhao Huang
+  - Haosong Zhao
+  - Jipeng Zhang
+  - Wangchen Dai
+  - Lu Zhou
+  - Ray C. C. Cheung
+  - Çetin Kaya Koç
+  - Donglong Chen
+* URL: https://arxiv.org/abs/2309.00440
+* Referenced from:
+  - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i](dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i](dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i](dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i)
+
 ### `KyberSlash`
 
 * KyberSlash: Exploiting secret-dependent division timings in Kyber implementations
@@ -311,6 +331,19 @@ source code and documentation.
 * Referenced from:
   - [test/abicheck/README.md](test/abicheck/README.md)
   - [test/abicheck/ppc64le/abicheck_ppc64le.c](test/abicheck/ppc64le/abicheck_ppc64le.c)
+
+### `Plantard21`
+
+* Efficient Word Size Modular Arithmetic
+* Author(s):
+  - Thomas Plantard
+* URL: https://doi.org/10.1109/TETC.2021.3073475
+* Referenced from:
+  - [dev/riscv32/src/mlkem_intt_rv32im_asm.i](dev/riscv32/src/mlkem_intt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_ntt_rv32im_asm.i](dev/riscv32/src/mlkem_ntt_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i](dev/riscv32/src/mlkem_poly_mulcache_compute_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i](dev/riscv32/src/mlkem_poly_reduce_rv32im_asm.i)
+  - [dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i](dev/riscv32/src/mlkem_poly_tomont_rv32im_asm.i)
 
 ### `REF`
 

@@ -110,6 +110,17 @@
 #include "src/native/ppc64le/src/mlkem_poly_tomont_ppc_asm.S"
 #include "src/native/ppc64le/src/mlkem_reduce_ppc_asm.S"
 #endif /* MLK_SYS_PPC64LE */
+#if defined(MLK_SYS_RISCV32)
+#include "src/native/rv32im/src/mlkem_intt_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_ntt_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_poly_mulcache_compute_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_poly_reduce_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_poly_tomont_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S"
+#include "src/native/rv32im/src/mlkem_rej_uniform_rv32im_asm.S"
+#endif /* MLK_SYS_RISCV32 */
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 
 #if defined(MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202)
@@ -737,6 +748,36 @@
 #undef MLK_PPC_ZETA_NTT_TW_OFFSET
 #undef mlk_ppc_qdata
 #endif /* MLK_SYS_PPC64LE */
+#if defined(MLK_SYS_RISCV32)
+/*
+ * Undefine macros from native code (Arith, RV32IM)
+ */
+/* mlkem/src/native/rv32im/fastmul.h */
+#undef MLK_ARITH_BACKEND_RV32IM
+#undef MLK_NATIVE_RV32IM_FASTMUL_H
+#undef MLK_RV32IM_NEED_FASTMUL
+#undef MLK_USE_NATIVE_INTT
+#undef MLK_USE_NATIVE_NTT
+#undef MLK_USE_NATIVE_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED
+#undef MLK_USE_NATIVE_POLY_MULCACHE_COMPUTE
+#undef MLK_USE_NATIVE_POLY_REDUCE
+#undef MLK_USE_NATIVE_POLY_TOMONT
+#undef MLK_USE_NATIVE_REJ_UNIFORM
+/* mlkem/src/native/rv32im/src/arith_native_rv32im.h */
+#undef MLK_NATIVE_RV32IM_SRC_ARITH_NATIVE_RV32IM_H
+#undef mlk_intt_rv32im_fastmul_asm
+#undef mlk_ntt_rv32im_fastmul_asm
+#undef mlk_poly_mulcache_compute_rv32im_fastmul_asm
+#undef mlk_poly_reduce_rv32im_fastmul_asm
+#undef mlk_poly_tomont_rv32im_fastmul_asm
+#undef mlk_polyvec_basemul_acc_montgomery_cached_k2_rv32im_fastmul_asm
+#undef mlk_polyvec_basemul_acc_montgomery_cached_k3_rv32im_fastmul_asm
+#undef mlk_polyvec_basemul_acc_montgomery_cached_k4_rv32im_fastmul_asm
+#undef mlk_rej_uniform_rv32im_asm
+#undef mlk_rv32im_intt_zetas
+#undef mlk_rv32im_mulcache_zetas
+#undef mlk_rv32im_ntt_zetas
+#endif /* MLK_SYS_RISCV32 */
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 /* mlkem/src/sys.h */
 #undef MLK_ALIGN
@@ -764,6 +805,7 @@
 #undef MLK_SYS_PPC64LE
 #undef MLK_SYS_PPC64LE_POWER8_VECTOR
 #undef MLK_SYS_RISCV32
+#undef MLK_SYS_RISCV32_M
 #undef MLK_SYS_RISCV64
 #undef MLK_SYS_RISCV64_RVV
 #undef MLK_SYS_WINDOWS

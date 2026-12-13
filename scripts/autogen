@@ -47,7 +47,7 @@ _RE_DEFINED = re.compile(r"defined\(([^)]+)\)")
 _RE_MARKDOWN_CITE = re.compile(r"\[\^(?P<id>[\w-]+)\]")
 _RE_C_CITE = re.compile(r"@\[(?P<id>[\w-]+)")
 _RE_BYTECODE_START = re.compile(
-    r"=== bytecode start: (?:aarch64|x86_64)/mlkem/([^/\s]+?)\.o"
+    r"=== bytecode start: (?:aarch64|x86_64|riscv32)/mlkem/([^/\s]+?)\.o"
 )
 _RE_FUNC_SYMBOL = re.compile(r"MLK_ASM_FN_SYMBOL\((.*)\)")
 _RE_LABEL = re.compile(r"^(\w+):")
@@ -1044,6 +1044,157 @@ def gen_aarch64_hol_light_zeta_file():
         yield ""
 
     update_file("proofs/hol_light/aarch64/proofs/mlkem_zetas.ml", "\n".join(gen()))
+
+
+def rv32im_plantard_constant(m):
+    """Plantard constant for multiplication by m modulo q, as consumed by the
+    RV32-IM assembly.
+
+    Plantard multiplication computes a*b*(-2^-32) mod q. To multiply by m,
+    take b = m*(-2^32) mod q in signed canonical form (|b| <= q/2, which
+    maximizes the admissible input range) and return b*q^-1 mod^+- 2^32. For
+    an input a, the assembly then computes
+
+        r = ((((a * c) mod^+- 2^32) >> 16) + 2^3) * q) >> 16
+          == a * m (mod q),     -(q+1)/2 <= r < q/2,
+
+    using a low multiply, an arithmetic shift, an add and a high multiply by
+    q*2^16. See the RV32-IM assembly for the admissible input range."""
+    b = signed_reduce(m * -(2**32))
+    c = (b * pow(modulus, -1, 2**32)) % 2**32
+    if c >= 2**31:
+        c -= 2**32
+    return c
+
+
+def rv32im_zeta(k):
+    """Plain twiddle zeta_k = 17^bitrev_7(k) mod q, as in the C reference."""
+    return pow(root_of_unity, bitreverse(k, 7), modulus)
+
+
+def gen_rv32im_fwd_ntt_zetas():
+    """Yield Plantard twiddle constants in the order consumed by the 3+4
+    forward NTT. Layers are 1-indexed as in the C reference, which uses
+    zeta_k with k = 2^(L-1) + i for block i of layer L.
+
+    Pass 1 (layers 1-3) loads all 7 twiddles once:
+        layer 1 block 0; layer 2 blocks 0, 1; layer 3 blocks 0..3.
+
+    Pass 2 (layers 4-7) processes 8 blocks of 32 coefficients and loads 15
+    twiddles per block b:
+        layer 4 block b; layer 5 blocks 2b, 2b+1; layer 6 blocks 4b..4b+3;
+        layer 7 blocks 8b..8b+7.
+
+    Total: 7 + 8 * 15 = 127 constants."""
+    for layer, blocks in [(1, [0]), (2, [0, 1]), (3, [0, 1, 2, 3])]:
+        for i in blocks:
+            yield rv32im_plantard_constant(rv32im_zeta(2 ** (layer - 1) + i))
+    for b in range(8):
+        for layer, n in [(4, 1), (5, 2), (6, 4), (7, 8)]:
+            for i in range(n * b, n * b + n):
+                yield rv32im_plantard_constant(rv32im_zeta(2 ** (layer - 1) + i))
+
+
+def gen_rv32im_inv_ntt_zetas():
+    """Yield Plantard twiddle constants in the order consumed by the 4+3
+    inverse NTT. The C reference uses zeta_k with k = 2^L - 1 - s for block s
+    of layer L in its Gentleman-Sande butterflies.
+
+    Pass 1 (layers 7-4) processes 8 blocks of 32 coefficients and loads 15
+    twiddles per block b:
+        layer 7 blocks 8b..8b+7; layer 6 blocks 4b..4b+3;
+        layer 5 blocks 2b, 2b+1; layer 4 block b.
+
+    Pass 2 (layers 3-1) loads all 7 twiddles once:
+        layer 3 blocks 0..3; layer 2 blocks 0, 1; layer 1 block 0.
+
+    Total: 8 * 15 + 7 = 127 constants."""
+    for b in range(8):
+        for layer, n in [(7, 8), (6, 4), (5, 2), (4, 1)]:
+            for s in range(n * b, n * b + n):
+                yield rv32im_plantard_constant(rv32im_zeta(2**layer - 1 - s))
+    for layer, blocks in [(3, [0, 1, 2, 3]), (2, [0, 1]), (1, [0])]:
+        for s in blocks:
+            yield rv32im_plantard_constant(rv32im_zeta(2**layer - 1 - s))
+
+
+def gen_rv32im_mulcache_zetas():
+    """Yield the Plantard constants for the multiplication cache: entry i
+    multiplies by zeta_{64+i}, the twiddle of block i of the last layer."""
+    for i in range(64):
+        yield rv32im_plantard_constant(rv32im_zeta(64 + i))
+
+
+def gen_rv32im_zeta_file():
+    def gen():
+        yield from gen_header()
+        yield '#include "../../../common.h"'
+        yield ""
+        yield "#if defined(MLK_ARITH_BACKEND_RV32IM) && \\"
+        yield "    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)"
+        yield ""
+        yield '#include "arith_native_rv32im.h"'
+        yield ""
+        yield "/*"
+        yield " * Tables of Plantard twiddle constants used in the RV32-IM"
+        yield " * forward NTT, inverse NTT and multiplication cache, in the order"
+        yield " * the assembly consumes them. See autogen for details."
+        yield " */"
+        yield from emit_c_array(
+            "const int32_t",
+            "mlk_rv32im_ntt_zetas",
+            gen_rv32im_fwd_ntt_zetas(),
+        )
+        yield ""
+        yield "#if !defined(MLK_CONFIG_NO_ENCAPS_API) || \\"
+        yield "    !defined(MLK_CONFIG_NO_DECAPS_API)"
+        yield from emit_c_array(
+            "const int32_t",
+            "mlk_rv32im_intt_zetas",
+            gen_rv32im_inv_ntt_zetas(),
+        )
+        yield "#endif"
+        yield ""
+        yield from emit_c_array(
+            "const int32_t",
+            "mlk_rv32im_mulcache_zetas",
+            gen_rv32im_mulcache_zetas(),
+        )
+        yield ""
+        yield "#else"
+        yield ""
+        yield "MLK_EMPTY_CU(rv32im_zetas)"
+        yield ""
+        yield "#endif"
+        yield ""
+
+    update_file("dev/riscv32/src/rv32im_zetas.c", "\n".join(gen()))
+
+
+def gen_rv32im_hol_light_zeta_file():
+    def gen():
+        yield from gen_hol_light_header()
+        yield "(*"
+        yield " * Plantard twiddle constants used by the RV32-IM kernels."
+        yield " *"
+        yield " * This is generated from the same values as rv32im_zetas.c."
+        yield " * See autogen for details."
+        yield " *)"
+        yield ""
+        for name, g in [
+            ("rv32_mlkem_ntt_zetas", gen_rv32im_fwd_ntt_zetas()),
+            ("rv32_mlkem_intt_zetas", gen_rv32im_inv_ntt_zetas()),
+            ("rv32_mlkem_mulcache_zetas", gen_rv32im_mulcache_zetas()),
+        ]:
+            yield f"let {name} = define `{name}:int list = ["
+            yield from print_hol_light_array(g, entries_per_line=4)
+            yield "]`;;"
+            yield ""
+
+    update_file(
+        "proofs/hol_light/riscv32/proofs/mlkem_rv32_zetas_table.ml",
+        "\n".join(gen()),
+    )
 
 
 def gen_aarch64_zeta_file():
@@ -2964,6 +3115,10 @@ def ppc64le(c):
     return "/ppc64le/" in c
 
 
+def rv32im(c):
+    return "/rv32im/" in c
+
+
 def armv81m(c):
     return "/armv81m/" in c
 
@@ -3013,6 +3168,10 @@ def native_arith_ppc64le(c):
     return native_arith(c) and ppc64le(c)
 
 
+def native_arith_rv32im(c):
+    return native_arith(c) and rv32im(c)
+
+
 def native_arith_core(c):
     return (
         native_arith(c)
@@ -3020,6 +3179,7 @@ def native_arith_core(c):
         and not native_arith_aarch64(c)
         and not native_arith_riscv64(c)
         and not native_arith_ppc64le(c)
+        and not native_arith_rv32im(c)
     )
 
 
@@ -3140,6 +3300,11 @@ def gen_macro_undefs(extra_notes=None):
         filt=native_arith_ppc64le, desc="native code (Arith, PPC64LE)"
     )
     yield "#endif"
+    yield "#if defined(MLK_SYS_RISCV32)"
+    yield from gen_monolithic_undef_all_core(
+        filt=native_arith_rv32im, desc="native code (Arith, RV32IM)"
+    )
+    yield "#endif"
     yield "#endif"
     # sys.h last: the native sections above are guarded by its MLK_SYS_* macros
     yield from gen_monolithic_undef_all_core(filt=is_sys_h, desc="")
@@ -3225,6 +3390,10 @@ def gen_monolithic_source_file():
         yield "#endif"
         yield "#if defined(MLK_SYS_PPC64LE)"
         for c in filter(native_arith_ppc64le, c_sources):
+            yield f'#include "{c}"'
+        yield "#endif"
+        yield "#if defined(MLK_SYS_RISCV32)"
+        for c in filter(native_arith_rv32im, c_sources):
             yield f'#include "{c}"'
         yield "#endif"
         yield "#endif"
@@ -3316,6 +3485,10 @@ def gen_monolithic_asm_file():
         yield "#endif"
         yield "#if defined(MLK_SYS_PPC64LE)"
         for c in filter(native_arith_ppc64le, asm_sources):
+            yield f'#include "{c}"'
+        yield "#endif"
+        yield "#if defined(MLK_SYS_RISCV32)"
+        for c in filter(native_arith_rv32im, asm_sources):
             yield f'#include "{c}"'
         yield "#endif"
         yield "#endif"
@@ -3541,7 +3714,8 @@ def check_asm_register_aliases_for_file(filename):
 
 
 def check_asm_register_aliases():
-    run_parallel(get_asm_source_files(), check_asm_register_aliases_for_file)
+    files = get_asm_source_files() + get_files("dev/**/*.i")
+    run_parallel(files, check_asm_register_aliases_for_file)
 
 
 def check_asm_loop_labels_for_file(filename):
@@ -3552,8 +3726,16 @@ def check_asm_loop_labels_for_file(filename):
     # Find function symbol name
     res = _RE_FUNC_SYMBOL.search(content)
     if res is None:
-        raise Exception(f"Could not find function symbol in assembly file {filename}")
-    funcname = res.group(1)
+        if filename.endswith(".i"):
+            # Shared kernel bodies have no exported symbol. Their filename is
+            # the wrapper's mlkem_-prefixed symbol name.
+            funcname = pathlib.Path(filename).stem.removeprefix("mlkem_")
+        else:
+            raise Exception(
+                f"Could not find function symbol in assembly file {filename}"
+            )
+    else:
+        funcname = res.group(1)
     # Local labels are additionally namespaced with a fixed `mlk_` project
     # prefix. Function/entry symbols are namespaced at preprocessing time via
     # MLK_ASM_NAMESPACE(), but local labels are emitted as literal text and
@@ -3586,6 +3768,7 @@ def check_asm_loop_labels():
     # Operate on assembly files in dev/ only. The ones in mlkem/ are autogenerated
     # from that and don't have the original MLK_ASM_FN_SYMBOL marker anymore.
     files = list(filter(lambda s: s.startswith("dev/"), get_asm_source_files()))
+    files += get_files("dev/**/*.i")
     run_parallel(files, check_asm_loop_labels_for_file)
 
 
@@ -3662,12 +3845,13 @@ def normalize_asm_macro_syntax():
     # Operate on assembly files in dev/ only. The ones in mlkem/ are autogenerated.
     files = list(filter(lambda s: s.startswith("dev/"), get_asm_source_files()))
     files += list(filter(lambda s: s.endswith(".inc"), get_files("dev/**/*.inc")))
+    files += get_files("dev/**/*.i")
     run_parallel(files, normalize_asm_macro_syntax_for_file)
 
 
 # Architectures autogen knows how to (cross-)compile assembly for. Used to
 # expand a bare `--force-cross` (no value) into "force all architectures".
-FORCE_CROSS_ALL_ARCHES = {"aarch64", "x86_64", "armv81m", "ppc64le"}
+FORCE_CROSS_ALL_ARCHES = {"aarch64", "x86_64", "armv81m", "ppc64le", "riscv32"}
 
 
 def resolve_force_cross(value):
@@ -3716,6 +3900,8 @@ def update_via_simpasm(
         source_arch = "armv81m"
     elif "ppc64le" in infile_full:
         source_arch = "ppc64le"
+    elif "riscv32" in infile_full or "rv32im" in infile_full:
+        source_arch = "riscv32"
     else:
         raise Exception(f"Could not detect architecture of source file {infile_full}.")
     # Check native architecture
@@ -3727,6 +3913,14 @@ def update_via_simpasm(
     # Armv8.1-M is always cross-compiled
     if source_arch == "armv81m":
         cross_prefix = "arm-none-eabi-"
+        cross_gcc = cross_prefix + "gcc"
+        if shutil.which(cross_gcc) is None:
+            if source_arch not in force_cross:
+                return
+            raise Exception(f"Could not find cross toolchain {cross_prefix}")
+    # RISC-V 32-bit is always cross-compiled.
+    elif source_arch == "riscv32":
+        cross_prefix = "riscv32-unknown-linux-gnu-"
         cross_gcc = cross_prefix + "gcc"
         if shutil.which(cross_gcc) is None:
             if source_arch not in force_cross:
@@ -3760,6 +3954,8 @@ def update_via_simpasm(
                 arch = "armv81m"
             elif "ppc64le" in infile_full:
                 arch = "ppc64le"
+            elif "riscv32" in infile_full or "rv32im" in infile_full:
+                arch = "riscv32"
             else:
                 arch = "x86_64"
 
@@ -3815,6 +4011,47 @@ def gen_hol_light_asm_file(job):
         "proofs/hol_light/" + arch + "/mlkem",
         cflags=cflags + " -Imlkem -DMLK_CONFIG_NAMESPACE_PREFIX=mlk",
         preserve_header=False,
+    )
+
+
+# RV32IM kernels, as (routine, profile) with profile "" (fastmul);
+# rej_uniform does not multiply.
+# RV32IM_HOL_LIGHT_PROVED lists those with a HOL-Light proof; the ABI
+# checker covers the others via joblist_abicheck_extra.
+RV32IM_KERNELS = [
+    (name, "")
+    for name in (
+        "ntt",
+        "intt",
+        "poly_reduce",
+        "poly_tomont",
+        "poly_mulcache_compute",
+        "polyvec_basemul_acc_montgomery_cached_k2",
+        "polyvec_basemul_acc_montgomery_cached_k3",
+        "polyvec_basemul_acc_montgomery_cached_k4",
+    )
+] + [("rej_uniform", "")]
+RV32IM_HOL_LIGHT_PROVED = [
+    ("rej_uniform", ""),
+    ("ntt", ""),
+    ("intt", ""),
+    ("poly_reduce", ""),
+    ("poly_tomont", ""),
+    ("poly_mulcache_compute", ""),
+    ("polyvec_basemul_acc_montgomery_cached_k2", ""),
+    ("polyvec_basemul_acc_montgomery_cached_k3", ""),
+    ("polyvec_basemul_acc_montgomery_cached_k4", ""),
+]
+
+
+def rv32im_hol_light_job(name, prof):
+    need = "-DMLK_RV32IM_NEED_FASTMUL"
+    return (
+        f"mlkem_{name}_rv32im{prof}_asm.S",
+        "dev/riscv32/src",
+        "-Idev/riscv32/src -Imlkem/src/native/rv32im/src "
+        "-march=rv32im -mabi=ilp32 -DMLK_ARITH_BACKEND_RV32IM " + need,
+        "riscv32",
     )
 
 
@@ -4114,7 +4351,13 @@ def hol_light_asm_joblist():
         ),
     ]
 
-    return joblist_aarch64 + joblist_x86_64
+    joblist_riscv32 = [
+        rv32im_hol_light_job(name, prof)
+        for (name, prof) in RV32IM_KERNELS
+        if (name, prof) in RV32IM_HOL_LIGHT_PROVED
+    ]
+
+    return joblist_aarch64 + joblist_x86_64 + joblist_riscv32
 
 
 def gen_hol_light_asm():
@@ -4129,7 +4372,7 @@ def check_hol_light_asm_autogenerated():
     }
     stray = sorted(
         os.path.join(d, fn)
-        for arch in ("aarch64", "x86_64")
+        for arch in ("aarch64", "x86_64", "riscv32")
         for d in [os.path.join("proofs/hol_light", arch, "mlkem")]
         if os.path.isdir(d)
         for fn in os.listdir(d)
@@ -4156,8 +4399,11 @@ def update_via_remove(filename):
     update_file(filename, None)
 
 
-# Only synchronize sources, but not README.md, Makefile and so on
-SYNCHRONIZED_EXTENSIONS = (".c", ".h", ".i", ".inc", ".S")
+# Only synchronize sources, but not README.md, Makefile and so on.
+# Note: .i files are dev-only kernel bodies #include'd by wrapper .S files;
+# they are flattened into the synchronized .S output by simpasm and are not
+# copied to the backend mirror themselves.
+SYNCHRONIZED_EXTENSIONS = (".c", ".h", ".inc", ".S")
 
 
 def synchronize_file(f, in_dir, out_dir, delete=False, no_simplify=False, **kwargs):
@@ -4255,6 +4501,15 @@ def synchronize_backends(
                 c, "mlkem/src/native/x86_64/meta.h"
             ),
         )
+
+        for header in ["fastmul.h"]:
+            update_via_copy(
+                f"dev/riscv32/{header}",
+                f"mlkem/src/native/rv32im/{header}",
+                transform=lambda c, header=header: adjust_header_guard_for_filename(
+                    c, f"mlkem/src/native/rv32im/{header}"
+                ),
+            )
 
     synchronize_backend(
         f"dev/aarch64_{ty}/src",
@@ -4354,6 +4609,14 @@ def synchronize_backends(
                 ],
             )
         ),
+    )
+    synchronize_backend(
+        "dev/riscv32/src",
+        "mlkem/src/native/rv32im/src",
+        delete=delete,
+        force_cross=force_cross,
+        no_simplify=no_simplify,
+        cflags="-Idev/riscv32/src -Imlkem/src/native/rv32im/src -march=rv32im -mabi=ilp32",
     )
 
 
@@ -4535,7 +4798,7 @@ def gen_hol_trace_defs(selection):
             capture_output=True,
             text=True,
         ).stdout.split()
-        for arch in ["aarch64", "x86_64"]
+        for arch in ["aarch64", "x86_64", "riscv32"]
     }
     everything = selection == "all"
     names = [] if everything else [n for n in selection.split(",") if n]
@@ -4573,7 +4836,7 @@ def gen_hol_trace_defs(selection):
             # run proof code, which must not change what is compared.
             scope = {"base": ("base", "*"), "specs": ("spec", "**/*")}
             sync(out, [scope[d] for d in shared])
-        for arch in ["aarch64", "x86_64"]:
+        for arch in ["aarch64", "x86_64", "riscv32"]:
             funcs = [f for f in funcs_of[arch] if everything or f in names]
             if not funcs:
                 continue
@@ -4583,7 +4846,7 @@ def gen_hol_trace_defs(selection):
                 message = (
                     f"no {arch} assembler for the HOLTrace outlines of the "
                     f"{arch} proofs. Use `nix develop .#hol_light-cross` to "
-                    "write those of both architectures."
+                    "write those of all architectures."
                 )
                 if not everything:
                     raise Exception(message)
@@ -4868,7 +5131,7 @@ def gen_c_citations_for(filename, bibliography):
 def gen_citations_for(filename, bibliography):
     if filename.endswith(".md"):
         gen_markdown_citations_for(filename, bibliography)
-    elif filename.endswith((".c", ".h", ".S")):
+    elif filename.endswith((".c", ".h", ".i", ".S")):
         gen_c_citations_for(filename, bibliography)
     else:
         raise Exception(f"Unexpected file extension in {filename}")
@@ -5012,6 +5275,7 @@ def gen_citations():
     files = (
         get_markdown_files()
         + get_asm_source_files()
+        + get_files("dev/**/*.i")
         + get_c_source_files()
         + get_header_files()
     )
@@ -5225,6 +5489,8 @@ def update_hol_light_bytecode(force_cross=()):
     """Update HOL Light proof files with bytecode from make dump_bytecode."""
     update_hol_light_bytecode_for_arch("aarch64", force_cross=force_cross)
     update_hol_light_bytecode_for_arch("x86_64", force_cross=force_cross)
+    if RV32IM_HOL_LIGHT_PROVED:
+        update_hol_light_bytecode_for_arch("riscv32", force_cross=force_cross)
 
 
 def gen_test_config(config_path, config_spec, default_config_content):
@@ -5625,6 +5891,49 @@ ABI_CAPS = {
         "syscap": "MLK_SYS_CAP_PPC64LE_POWER8_VECTOR",
         "description": "AltiVec/VSX and POWER8 vector extensions (Power ISA 2.07)",
     },
+    "RV32M": {
+        "guard": "MLK_SYS_RISCV32_M",
+        "syscap": None,
+        "description": "RISC-V RV32M integer multiplication",
+    },
+}
+
+
+# RISC-V integer-register ABI names and architectural indices.
+RISCV32_GPR_NUMBERS = {
+    "zero": 0,
+    "ra": 1,
+    "sp": 2,
+    "gp": 3,
+    "tp": 4,
+    "t0": 5,
+    "t1": 6,
+    "t2": 7,
+    "s0": 8,
+    "fp": 8,
+    "s1": 9,
+    "a0": 10,
+    "a1": 11,
+    "a2": 12,
+    "a3": 13,
+    "a4": 14,
+    "a5": 15,
+    "a6": 16,
+    "a7": 17,
+    "s2": 18,
+    "s3": 19,
+    "s4": 20,
+    "s5": 21,
+    "s6": 22,
+    "s7": 23,
+    "s8": 24,
+    "s9": 25,
+    "s10": 26,
+    "s11": 27,
+    "t3": 28,
+    "t4": 29,
+    "t5": 30,
+    "t6": 31,
 }
 
 
@@ -5692,6 +6001,18 @@ ARCH_CALLINGS = {
         "check_func": "check_armv81m_aapcs32_compliance",
         # AAPCS32 GPRs r0-r12 map directly to gpr[0..12].
         "reg_to_field": lambda reg: f"gpr[{int(reg[1:])}]",
+    },
+    ("riscv32", "ILP32"): {
+        "arch_guard": "MLK_SYS_RISCV32",
+        "extra_guards": [],
+        "asm_subdir": "riscv32",
+        "state_type": "struct riscv32_register_state",
+        "gpr_int_type": "uint32_t",
+        "fn_qualifier": "",
+        "init_func": "init_riscv32_register_state",
+        "stub_func": "call_stub_riscv32",
+        "check_func": "check_riscv32_ilp32_compliance",
+        "reg_to_field": lambda reg: f"gpr[{RISCV32_GPR_NUMBERS[reg]}]",
     },
 }
 
@@ -5789,19 +6110,28 @@ def gen_abicheck():
     """Generate ABI checker tests"""
 
     # Sources the ABI checker covers in addition to those exported for
-    # HOL-Light proofs (ppc64le, armv81m). Shape matches hol_light_asm_joblist
-    # (basename, dev_dir, _cflags, arch); the cflags slot is unused here.
-    joblist_abicheck_extra = [
-        (f"mlkem_{name}.S", "dev/ppc64le/src", "", "powerpc64le")
-        for name in (
-            "ntt_ppc_asm",
-            "intt_ppc_asm",
-            "reduce_ppc_asm",
-            "poly_tomont_ppc_asm",
-        )
-    ] + [
-        ("keccak_f1600_x4_mve.S", "dev/fips202/armv81m/src", "", "armv81m"),
-    ]
+    # HOL-Light proofs (ppc64le, armv81m, riscv32). Shape matches
+    # hol_light_asm_joblist (basename, dev_dir, _cflags, arch); the cflags
+    # slot is unused here.
+    joblist_abicheck_extra = (
+        [
+            (f"mlkem_{name}.S", "dev/ppc64le/src", "", "powerpc64le")
+            for name in (
+                "ntt_ppc_asm",
+                "intt_ppc_asm",
+                "reduce_ppc_asm",
+                "poly_tomont_ppc_asm",
+            )
+        ]
+        + [
+            ("keccak_f1600_x4_mve.S", "dev/fips202/armv81m/src", "", "armv81m"),
+        ]
+        + [
+            (f"mlkem_{name}_rv32im{prof}_asm.S", "dev/riscv32/src", "", "riscv32")
+            for (name, prof) in RV32IM_KERNELS
+            if (name, prof) not in RV32IM_HOL_LIGHT_PROVED
+        ]
+    )
     joblist = hol_light_asm_joblist() + joblist_abicheck_extra
 
     # Bucket joblist entries by their YAML-declared (arch, calling) pair so a
@@ -6256,6 +6586,8 @@ def _main():
         gen_aarch64_hol_light_decompress_d11_table()
         gen_aarch64_hol_light_compress_d5_table()
         gen_aarch64_zeta_file()
+        gen_rv32im_zeta_file()
+        gen_rv32im_hol_light_zeta_file()
         gen_aarch64_rej_uniform_table()
         gen_aarch64_decompress_d4_table()
         gen_aarch64_decompress_d5_table()

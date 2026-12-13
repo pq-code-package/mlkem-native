@@ -1859,6 +1859,111 @@ intt_native_aarch64/1024:
   - proofs/cbmc/intt_native_aarch64/Makefile
   - proofs/cbmc/intt_native_aarch64/intt_native_aarch64_harness.c
   - proofs/cbmc/mlkem_native_config_cbmc.h
+intt_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/intt_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/intt_native_rv32im_fastmul/intt_native_rv32im_fastmul_harness.c
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+intt_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/intt_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/intt_native_rv32im_fastmul/intt_native_rv32im_fastmul_harness.c
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+intt_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/intt_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/intt_native_rv32im_fastmul/intt_native_rv32im_fastmul_harness.c
+  - proofs/cbmc/mlkem_native_config_cbmc.h
 intt_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -5405,6 +5510,111 @@ ntt_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/ntt_native_aarch64/Makefile
   - proofs/cbmc/ntt_native_aarch64/ntt_native_aarch64_harness.c
+ntt_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/ntt_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/ntt_native_rv32im_fastmul/ntt_native_rv32im_fastmul_harness.c
+ntt_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/ntt_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/ntt_native_rv32im_fastmul/ntt_native_rv32im_fastmul_harness.c
+ntt_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/ntt_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/ntt_native_rv32im_fastmul/ntt_native_rv32im_fastmul_harness.c
 ntt_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -11264,6 +11474,111 @@ poly_mulcache_compute_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/poly_mulcache_compute_native_aarch64/Makefile
   - proofs/cbmc/poly_mulcache_compute_native_aarch64/poly_mulcache_compute_native_aarch64_harness.c
+poly_mulcache_compute_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_mulcache_compute_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_mulcache_compute_native_rv32im_fastmul/poly_mulcache_compute_native_rv32im_fastmul_harness.c
+poly_mulcache_compute_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_mulcache_compute_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_mulcache_compute_native_rv32im_fastmul/poly_mulcache_compute_native_rv32im_fastmul_harness.c
+poly_mulcache_compute_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/native/rv32im/src/rv32im_zetas.c
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_mulcache_compute_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_mulcache_compute_native_rv32im_fastmul/poly_mulcache_compute_native_rv32im_fastmul_harness.c
 poly_mulcache_compute_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -12047,6 +12362,108 @@ poly_reduce_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/poly_reduce_native_aarch64/Makefile
   - proofs/cbmc/poly_reduce_native_aarch64/poly_reduce_native_aarch64_harness.c
+poly_reduce_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_reduce_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_reduce_native_rv32im_fastmul/poly_reduce_native_rv32im_fastmul_harness.c
+poly_reduce_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_reduce_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_reduce_native_rv32im_fastmul/poly_reduce_native_rv32im_fastmul_harness.c
+poly_reduce_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_reduce_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_reduce_native_rv32im_fastmul/poly_reduce_native_rv32im_fastmul_harness.c
 poly_reduce_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -13271,6 +13688,108 @@ poly_tomont_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/poly_tomont_native_aarch64/Makefile
   - proofs/cbmc/poly_tomont_native_aarch64/poly_tomont_native_aarch64_harness.c
+poly_tomont_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_tomont_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_tomont_native_rv32im_fastmul/poly_tomont_native_rv32im_fastmul_harness.c
+poly_tomont_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_tomont_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_tomont_native_rv32im_fastmul/poly_tomont_native_rv32im_fastmul_harness.c
+poly_tomont_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.c
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - mlkem/src/zetas.inc
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/poly_tomont_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/poly_tomont_native_rv32im_fastmul/poly_tomont_native_rv32im_fastmul_harness.c
 poly_tomont_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -13952,6 +14471,111 @@ polyvec_basemul_acc_montgomery_cached_k2_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_aarch64/Makefile
   - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_aarch64/polyvec_basemul_acc_montgomery_cached_k2_native_aarch64_harness.c
+polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul_harness.c
+polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul_harness.c
+polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k2_native_rv32im_fastmul_harness.c
 polyvec_basemul_acc_montgomery_cached_k2_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -14168,6 +14792,111 @@ polyvec_basemul_acc_montgomery_cached_k3_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_aarch64/Makefile
   - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_aarch64/polyvec_basemul_acc_montgomery_cached_k3_native_aarch64_harness.c
+polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul_harness.c
+polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul_harness.c
+polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k3_native_rv32im_fastmul_harness.c
 polyvec_basemul_acc_montgomery_cached_k3_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -14384,6 +15113,111 @@ polyvec_basemul_acc_montgomery_cached_k4_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_aarch64/Makefile
   - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_aarch64/polyvec_basemul_acc_montgomery_cached_k4_native_aarch64_harness.c
+polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul_harness.c
+polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul_harness.c
+polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/compress.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/poly_k.c
+  - mlkem/src/poly_k.h
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul/polyvec_basemul_acc_montgomery_cached_k4_native_rv32im_fastmul_harness.c
 polyvec_basemul_acc_montgomery_cached_k4_native_x86_64/512:
   files:
   - mlkem/src/capability.h
@@ -16055,6 +16889,105 @@ rej_uniform_native_aarch64/1024:
   - proofs/cbmc/mlkem_native_config_cbmc.h
   - proofs/cbmc/rej_uniform_native_aarch64/Makefile
   - proofs/cbmc/rej_uniform_native_aarch64/rej_uniform_native_aarch64_harness.c
+rej_uniform_native_rv32im_fastmul/512:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.c
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/rej_uniform_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/rej_uniform_native_rv32im_fastmul/rej_uniform_native_rv32im_fastmul_harness.c
+rej_uniform_native_rv32im_fastmul/768:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.c
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/rej_uniform_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/rej_uniform_native_rv32im_fastmul/rej_uniform_native_rv32im_fastmul_harness.c
+rej_uniform_native_rv32im_fastmul/1024:
+  files:
+  - mlkem/src/capability.h
+  - mlkem/src/cbmc.h
+  - mlkem/src/common.h
+  - mlkem/src/context.h
+  - mlkem/src/debug.h
+  - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/fips202x4.h
+  - mlkem/src/fips202/keccakf1600.h
+  - mlkem/src/native/api.h
+  - mlkem/src/native/rv32im/fastmul.h
+  - mlkem/src/native/rv32im/src/arith_native_rv32im.h
+  - mlkem/src/params.h
+  - mlkem/src/poly.h
+  - mlkem/src/sampling.c
+  - mlkem/src/sampling.h
+  - mlkem/src/symmetric.h
+  - mlkem/src/sys.h
+  - mlkem/src/verify.h
+  - proofs/cbmc/Makefile.common
+  - proofs/cbmc/Makefile_params.common
+  - proofs/cbmc/include/ILP32/stddef.h
+  - proofs/cbmc/include/ILP32/stdint.h
+  - proofs/cbmc/include/ILP32/stdlib.h
+  - proofs/cbmc/include/ILP32/string.h
+  - proofs/cbmc/include/LP64/stddef.h
+  - proofs/cbmc/include/LP64/stdint.h
+  - proofs/cbmc/include/LP64/stdlib.h
+  - proofs/cbmc/include/LP64/string.h
+  - proofs/cbmc/mlkem_native_config_cbmc.h
+  - proofs/cbmc/rej_uniform_native_rv32im_fastmul/Makefile
+  - proofs/cbmc/rej_uniform_native_rv32im_fastmul/rej_uniform_native_rv32im_fastmul_harness.c
 rej_uniform_native_x86_64/512:
   files:
   - mlkem/src/capability.h

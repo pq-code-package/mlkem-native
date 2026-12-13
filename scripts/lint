@@ -446,7 +446,7 @@ gh_group_end
 check-theorems()
 {
   local success=true
-  for arch in aarch64 x86_64; do
+  for arch in aarch64 x86_64 riscv32; do
     local proofs_dir="$ROOT/proofs/hol_light/$arch/proofs"
     local proofs
     if ! proofs=$("$ROOT/proofs/hol_light/$arch/list_proofs.sh"); then
