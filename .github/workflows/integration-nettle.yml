@@ -1,0 +1,114 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+name: Nettle
+permissions:
+  contents: read
+on:
+  workflow_call:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: ubuntu-latest
+            arch: x86_64
+            native_define: NETTLE_MLKEM_NATIVE_X86_64
+            distcheck: true
+          - system: ubuntu-26.04-arm
+            arch: arm64
+            native_define: NETTLE_MLKEM_NATIVE_AARCH64
+            distcheck: false
+    name: Nettle (${{ matrix.arch }})
+    runs-on: ${{ matrix.system }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-apt
+        with:
+          packages: autoconf m4 libgmp-dev python3-yaml valgrind ${{ matrix.distcheck && 'texinfo texlive-base' || '' }}
+      - name: Fetch the Nettle integration branch
+        run: |
+          git init -q nettle
+          git -C nettle fetch --depth 1 https://github.com/hanno-becker/nettle.git \
+            refs/heads/mlkem-native-integration
+          git -C nettle checkout --detach FETCH_HEAD
+      - name: Import the tested revision twice
+        working-directory: nettle
+        run: |
+          ./tools/import-mlkem-native.sh "$GITHUB_SHA" "$GITHUB_WORKSPACE"
+          git add -A
+          first_import=$(git write-tree)
+          ./tools/import-mlkem-native.sh "$GITHUB_SHA" "$GITHUB_WORKSPACE"
+          git add -A
+          git diff --cached --exit-code "$first_import"
+      - name: Build and test portable and native Nettle
+        working-directory: nettle
+        run: |
+          ./.bootstrap
+          for profile in portable native; do
+            mkdir "$profile"
+            (
+              cd "$profile"
+              flags=(--disable-documentation --disable-openssl)
+              if [ "$profile" = portable ]; then
+                flags+=(--disable-assembler)
+              fi
+              ../configure "${flags[@]}"
+              make -j"$(nproc)"
+              make -j"$(nproc)" check 2>&1 | tee check.log
+              grep -Fxq 'PASS: sc-ml-kem' check.log
+            )
+          done
+      - name: Verify native selection and proved machine code
+        working-directory: nettle/native
+        env:
+          NETTLE_ARCH: ${{ matrix.arch }}
+          NETTLE_NATIVE_DEFINE: ${{ matrix.native_define }}
+        run: |
+          grep -Fx "#define $NETTLE_NATIVE_DEFINE 1" config.h
+          cat > check-mlkem-native.c <<'EOF'
+          #include "config.h"
+          #include "../mlkem-native/src/sys.h"
+
+          int _nettle_mlkem_native_check_capability(mlk_sys_cap cap);
+
+          int main(void)
+          {
+          #if defined(NETTLE_MLKEM_NATIVE_AARCH64)
+            return !_nettle_mlkem_native_check_capability(MLK_SYS_CAP_AARCH64_NEON);
+          #elif defined(NETTLE_MLKEM_NATIVE_X86_64)
+            return !_nettle_mlkem_native_check_capability(MLK_SYS_CAP_X86_64_AVX2);
+          #endif
+          }
+          EOF
+          cc -o check-mlkem-native check-mlkem-native.c ml-kem-native-capability.o
+          if ! ./check-mlkem-native; then
+            echo "Nettle's native backend is unavailable on this runner" >&2
+            exit 1
+          fi
+
+          objects=()
+          while IFS= read -r path; do
+            case "$path" in
+              "$NETTLE_ARCH/"*.asm)
+                basename=${path##*/}
+                objects+=("${basename%.asm}.o")
+                ;;
+            esac
+          done < ../mlkem-native/import-files
+          test "${#objects[@]}" -gt 0
+          /usr/bin/python3 "$GITHUB_WORKSPACE/scripts/check-binary" \
+            --force-all --require-match "${objects[@]}"
+      - name: Check the release tarball
+        if: ${{ matrix.distcheck }}
+        working-directory: nettle/native
+        run: make -j"$(nproc)" MAKEINFO=makeinfo distcheck

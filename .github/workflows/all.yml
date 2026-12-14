@@ -86,6 +86,10 @@ jobs:
     uses: ./.github/workflows/integration-awslc.yml
     with:
       commit: v5.17.0
+  nettle_integration:
+    name: Nettle
+    needs: [ base ]
+    uses: ./.github/workflows/integration-nettle.yml
   ct-test:
     name: Constant-time
     permissions:
@@ -133,7 +137,7 @@ jobs:
   ci-summary:
     name: CI Summary
     if: always()
-    needs: [ base, lint-markdown, nix, ci, cbmc, oqs_integration, awslc_integration, ct-test, slothy, baremetal, pavona_integration, zephyr, hol-light, hol-trace ]
+    needs: [ base, lint-markdown, nix, ci, cbmc, oqs_integration, awslc_integration, nettle_integration, ct-test, slothy, baremetal, pavona_integration, zephyr, hol-light, hol-trace ]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled

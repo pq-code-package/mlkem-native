@@ -21,3 +21,7 @@ in the `cross-autogen` Nix shell. Commit the outputs alongside changes
 to their sources so that the C and assembly can be imported from the
 same revision. In the Nettle build, use `scripts/check-binary` on the
 imported assembly objects to compare them with the HOL Light bindings.
+
+The Nettle integration workflow fetches `mlkem-native-integration` from
+`hanno-becker/nettle`. It runs the updater against the mlkem-native
+revision under test.
