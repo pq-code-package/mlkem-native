@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLK_NATIVE_RISCV64_META_H
-#define MLK_NATIVE_RISCV64_META_H
+#ifndef MLK_NATIVE_RISCV64_BACKEND_RISCV64_H
+#define MLK_NATIVE_RISCV64_BACKEND_RISCV64_H
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -24,7 +24,7 @@
 #if !defined(__ASSEMBLER__)
 #include <riscv_vector.h>
 
-#include "../api.h"
+#include "../backend_api.h"
 #include "src/arith_native_riscv64.h"
 
 MLK_MUST_CHECK_RETURN_VALUE
@@ -134,4 +134,4 @@ static MLK_INLINE int mlk_polyvec_basemul_acc_montgomery_cached_k4_native(
 
 #endif /* !__ASSEMBLER__ */
 
-#endif /* !MLK_NATIVE_RISCV64_META_H */
+#endif /* !MLK_NATIVE_RISCV64_BACKEND_RISCV64_H */

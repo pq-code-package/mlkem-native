@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLK_DEV_AARCH64_OPT_META_H
-#define MLK_DEV_AARCH64_OPT_META_H
+#ifndef MLK_NATIVE_AARCH64_BACKEND_AARCH64_H
+#define MLK_NATIVE_AARCH64_BACKEND_AARCH64_H
 
 /* Set of primitives that this backend replaces */
 #define MLK_USE_NATIVE_NTT
@@ -31,7 +31,7 @@
 
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_api.h"
 #include "src/arith_native_aarch64.h"
 
 MLK_MUST_CHECK_RETURN_VALUE
@@ -319,4 +319,4 @@ static MLK_INLINE int mlk_rej_uniform_native(int16_t *r, unsigned len,
 }
 #endif /* !__ASSEMBLER__ */
 
-#endif /* !MLK_DEV_AARCH64_OPT_META_H */
+#endif /* !MLK_NATIVE_AARCH64_BACKEND_AARCH64_H */

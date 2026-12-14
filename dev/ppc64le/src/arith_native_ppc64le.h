@@ -8,7 +8,7 @@
 #include <stdint.h>
 
 #include "../../../common.h"
-#include "consts.h"
+#include "consts_ppc.h"
 
 #define mlk_ntt_ppc_asm MLK_NAMESPACE(ntt_ppc_asm)
 void mlk_ntt_ppc_asm(int16_t *, const int16_t *);

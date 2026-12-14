@@ -45,7 +45,7 @@
 
 /* simpasm: header-end */
 
-#include "consts.h"
+#include "consts_avx2.h"
 #include "fq.inc"
 
 .macro tomont_128_coefficients offset

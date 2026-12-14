@@ -19,7 +19,7 @@
 #define MLK_USE_NATIVE_FIPS202_X4
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_fips202_api.h"
 #include "src/fips202_native_x86_64.h"
 MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int mlk_keccak_f1600_x4_native(uint64_t *state)

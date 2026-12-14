@@ -12,8 +12,8 @@
  *   https://csrc.nist.gov/pubs/fips/203/final
  */
 
-#ifndef MLK_NATIVE_API_H
-#define MLK_NATIVE_API_H
+#ifndef MLK_NATIVE_BACKEND_API_H
+#define MLK_NATIVE_BACKEND_API_H
 /*
  * Native arithmetic interface
  *
@@ -647,4 +647,4 @@ __contract__(
 #endif /* MLK_CONFIG_MULTILEVEL_WITH_SHARED || MLKEM_K == 4 */
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
 
-#endif /* !MLK_NATIVE_API_H */
+#endif /* !MLK_NATIVE_BACKEND_API_H */

@@ -25,6 +25,6 @@
 #define MLK_USE_NATIVE_POLY_COMPRESS_D10
 #define MLK_USE_NATIVE_POLY_COMPRESS_D11
 
-#include "../mlkem/src/native/api.h"
+#include "../mlkem/src/native/backend_api.h"
 
 #endif /* !MLK_DUMMY_ARITH_BACKEND_H */

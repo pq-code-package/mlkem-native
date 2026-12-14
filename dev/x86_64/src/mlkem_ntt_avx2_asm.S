@@ -52,7 +52,7 @@
 
 /* simpasm: header-end */
 
-#include "consts.h"
+#include "consts_avx2.h"
 #include "shuffle.inc"
 
 /*

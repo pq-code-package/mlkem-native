@@ -185,7 +185,7 @@ source code and documentation.
   - [mlkem/src/indcpa.h](mlkem/src/indcpa.h)
   - [mlkem/src/kem.c](mlkem/src/kem.c)
   - [mlkem/src/kem.h](mlkem/src/kem.h)
-  - [mlkem/src/native/api.h](mlkem/src/native/api.h)
+  - [mlkem/src/native/backend_api.h](mlkem/src/native/backend_api.h)
   - [mlkem/src/poly.h](mlkem/src/poly.h)
   - [mlkem/src/poly_k.c](mlkem/src/poly_k.c)
   - [mlkem/src/poly_k.h](mlkem/src/poly_k.h)
@@ -236,10 +236,10 @@ source code and documentation.
   - Matthias J. Kannwischer
 * URL: https://eprint.iacr.org/2022/1243
 * Referenced from:
-  - [dev/fips202/aarch64/auto.h](dev/fips202/aarch64/auto.h)
+  - [dev/fips202/aarch64/backend_fips202_aarch64.h](dev/fips202/aarch64/backend_fips202_aarch64.h)
   - [dev/fips202/aarch64/src/keccak_f1600_x1_v84a_aarch64_asm.S](dev/fips202/aarch64/src/keccak_f1600_x1_v84a_aarch64_asm.S)
   - [dev/fips202/aarch64/src/keccak_f1600_x2_v84a_aarch64_asm.S](dev/fips202/aarch64/src/keccak_f1600_x2_v84a_aarch64_asm.S)
-  - [mlkem/src/fips202/native/aarch64/auto.h](mlkem/src/fips202/native/aarch64/auto.h)
+  - [mlkem/src/fips202/native/aarch64/backend_fips202_aarch64.h](mlkem/src/fips202/native/aarch64/backend_fips202_aarch64.h)
   - [mlkem/src/fips202/native/aarch64/src/keccak_f1600_x1_v84a_aarch64_asm.S](mlkem/src/fips202/native/aarch64/src/keccak_f1600_x1_v84a_aarch64_asm.S)
   - [mlkem/src/fips202/native/aarch64/src/keccak_f1600_x2_v84a_aarch64_asm.S](mlkem/src/fips202/native/aarch64/src/keccak_f1600_x2_v84a_aarch64_asm.S)
   - [proofs/hol_light/README.md](proofs/hol_light/README.md)

@@ -10,9 +10,9 @@ HARNESS_FILE = poly_tomont_native_aarch64_harness
 # Litani dashboard. It can be human-readable and contain spaces if you wish.
 PROOF_UID = poly_tomont_native_aarch64
 
-# We need to set MLK_CHECK_APIS as otherwise mlkem/src/native/api.h won't be
+# We need to set MLK_CHECK_APIS as otherwise mlkem/src/native/backend_api.h won't be
 # included, which contains the CBMC specifications.
-DEFINES += -DMLK_CONFIG_USE_NATIVE_BACKEND_ARITH -DMLK_CONFIG_ARITH_BACKEND_FILE="\"$(SRCDIR)/mlkem/src/native/aarch64/meta.h\"" -DMLK_CHECK_APIS
+DEFINES += -DMLK_CONFIG_USE_NATIVE_BACKEND_ARITH -DMLK_CONFIG_ARITH_BACKEND_FILE="\"$(SRCDIR)/mlkem/src/native/aarch64/backend_aarch64.h\"" -DMLK_CHECK_APIS
 INCLUDES +=
 
 REMOVE_FUNCTION_BODY +=

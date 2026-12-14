@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLK_NATIVE_X86_64_META_H
-#define MLK_NATIVE_X86_64_META_H
+#ifndef MLK_DEV_X86_64_BACKEND_X86_64_H
+#define MLK_DEV_X86_64_BACKEND_X86_64_H
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -31,7 +31,7 @@
 
 #if !defined(__ASSEMBLER__)
 #include "../../common.h"
-#include "../api.h"
+#include "../backend_api.h"
 #include "src/arith_native_x86_64.h"
 #include "src/compress_consts.h"
 
@@ -321,4 +321,4 @@ static MLK_INLINE int mlk_poly_decompress_d11_native(
 
 #endif /* !__ASSEMBLER__ */
 
-#endif /* !MLK_NATIVE_X86_64_META_H */
+#endif /* !MLK_DEV_X86_64_BACKEND_X86_64_H */

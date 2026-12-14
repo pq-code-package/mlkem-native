@@ -117,7 +117,7 @@
  *              This can be set using CFLAGS.
  *
  *****************************************************************************/
-#define MLK_CONFIG_ARITH_BACKEND_FILE "native/meta.h"
+#define MLK_CONFIG_ARITH_BACKEND_FILE "native/backend.h"
 
 /******************************************************************************
  * Name:        MLK_CONFIG_FIPS202_CUSTOM_HEADER

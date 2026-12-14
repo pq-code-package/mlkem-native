@@ -88,8 +88,8 @@ with various combinations of compilers and compilation options.
 mlkem-native is split into a _frontend_ and two _backends_ for arithmetic and FIPS202 / SHA3. The frontend is
 fixed, written in C, and covers all routines that are not critical to performance. The backends are flexible, take care of
 performance-sensitive routines, and can be implemented in C or native code (assembly/intrinsics); see
-[mlkem/src/native/api.h](mlkem/src/native/api.h) for the arithmetic backend and
-[mlkem/src/fips202/native/api.h](mlkem/src/fips202/native/api.h) for the FIPS-202 backend.
+[mlkem/src/native/backend_api.h](mlkem/src/native/backend_api.h) for the arithmetic backend and
+[mlkem/src/fips202/native/backend_fips202_api.h](mlkem/src/fips202/native/backend_fips202_api.h) for the FIPS-202 backend.
 
 mlkem-native currently offers the following backends:
 

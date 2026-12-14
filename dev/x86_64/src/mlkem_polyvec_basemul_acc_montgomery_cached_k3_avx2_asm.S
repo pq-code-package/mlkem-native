@@ -44,7 +44,7 @@
 
 /* simpasm: header-end */
 
-#include "consts.h"
+#include "consts_avx2.h"
 #include "poly_basemul.inc"
 
 .global MLK_ASM_NAMESPACE(polyvec_basemul_acc_montgomery_cached_k3_avx2_asm)
