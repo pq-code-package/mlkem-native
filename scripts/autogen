@@ -2562,7 +2562,7 @@ def gen_riscv64_zeta_files():
 
 
 # The PPC64LE backend stores its twiddle factors in the `mlk_ppc_qdata`
-# table in `consts_ppc.c`. Unlike the reference `mlk_zetas` (which are in
+# table in `consts_ppc64le.c`. Unlike the reference `mlk_zetas` (which are in
 # Montgomery form), these are the reduced zetas `z = root^idx mod q`:
 # the backend multiplies by a zeta via Barrett, not Montgomery,
 # multiplication, so each zeta is stored alongside its Barrett twist
@@ -2680,11 +2680,11 @@ def gen_ppc64le_base_constants():
 
 
 def gen_ppc64le_zeta_files():
-    """Generate the PPC64LE constant table (consts_ppc.c) and its offsets (consts_ppc.h).
+    """Generate the PPC64LE constant table (consts_ppc64le.c) and its offsets (consts_ppc64le.h).
 
     Both copies are rendered from the same data: the dev copy keeps per-region
     annotations, the mlkem copy is the inlined, unannotated array (like the
-    x86_64 backend). synchronize skips consts_ppc.c (see SYNC_SKIP_FILES)."""
+    x86_64 backend). synchronize skips consts_ppc64le.c (see SYNC_SKIP_FILES)."""
 
     LANES = 8  # halfwords per broadcast vector
 
@@ -2733,11 +2733,11 @@ def gen_ppc64le_zeta_files():
         yield "#if defined(MLK_ARITH_BACKEND_PPC64LE_DEFAULT) && \\"
         yield "    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)"
         yield ""
-        yield '#include "consts_ppc.h"'
+        yield '#include "consts_ppc64le.h"'
         yield ""
         yield "/*"
         yield " * Constant table for the PPC64LE NTT/invNTT."
-        yield " * For the layout, see the offset macros in consts_ppc.h."
+        yield " * For the layout, see the offset macros in consts_ppc64le.h."
         yield " */"
 
     def gen_c_epilogue():
@@ -2779,8 +2779,8 @@ def gen_ppc64le_zeta_files():
 
     def gen_h():
         yield from gen_header()
-        yield "#ifndef MLK_DEV_PPC64LE_SRC_CONSTS_H"
-        yield "#define MLK_DEV_PPC64LE_SRC_CONSTS_H"
+        yield "#ifndef MLK_DEV_PPC64LE_SRC_CONSTS_PPC64LE_H"
+        yield "#define MLK_DEV_PPC64LE_SRC_CONSTS_PPC64LE_H"
         yield '#include "../../../common.h"'
         yield ""
         yield "/* Byte offsets into the constant table */"
@@ -2792,14 +2792,16 @@ def gen_ppc64le_zeta_files():
         yield emit_c_array_decl("const int16_t", "mlk_ppc_qdata", total)
         yield "#endif /* !__ASSEMBLER__ */"
         yield ""
-        yield "#endif /* !MLK_DEV_PPC64LE_SRC_CONSTS_H */"
+        yield "#endif /* !MLK_DEV_PPC64LE_SRC_CONSTS_PPC64LE_H */"
         yield ""
 
-    # consts_ppc.c is written to both trees here (synchronize skips it); consts_ppc.h
+    # consts_ppc64le.c is written to both trees here (synchronize skips it); consts_ppc64le.h
     # is written to dev only and mirrored by synchronize (with guard rewrite).
-    update_file("dev/ppc64le/src/consts_ppc.c", "\n".join(gen_c_dev()))
-    update_file("mlkem/src/native/ppc64le/src/consts_ppc.c", "\n".join(gen_c_mlkem()))
-    update_file("dev/ppc64le/src/consts_ppc.h", "\n".join(gen_h()))
+    update_file("dev/ppc64le/src/consts_ppc64le.c", "\n".join(gen_c_dev()))
+    update_file(
+        "mlkem/src/native/ppc64le/src/consts_ppc64le.c", "\n".join(gen_c_mlkem())
+    )
+    update_file("dev/ppc64le/src/consts_ppc64le.h", "\n".join(gen_h()))
 
 
 def get_c_source_files(main_only=False, core_only=False, strip_mlkem=False):

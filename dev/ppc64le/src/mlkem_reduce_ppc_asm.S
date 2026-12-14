@@ -32,7 +32,7 @@
 */
 /* simpasm: header-end */
 
-#include "consts_ppc.h"
+#include "consts_ppc64le.h"
 
 /*
  * For the VSX register-naming convention (FPR/VR vs. the unified VSR

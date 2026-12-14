@@ -94,7 +94,7 @@
 #include "src/native/riscv64/src/rv64v_poly.c"
 #endif
 #if defined(MLK_SYS_PPC64LE)
-#include "src/native/ppc64le/src/consts_ppc.c"
+#include "src/native/ppc64le/src/consts_ppc64le.c"
 #endif
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_ARITH */
 
@@ -685,8 +685,8 @@
 #undef mlk_ntt_ppc_asm
 #undef mlk_poly_tomont_ppc_asm
 #undef mlk_reduce_ppc_asm
-/* mlkem/src/native/ppc64le/src/consts_ppc.h */
-#undef MLK_NATIVE_PPC64LE_SRC_CONSTS_PPC_H
+/* mlkem/src/native/ppc64le/src/consts_ppc64le.h */
+#undef MLK_NATIVE_PPC64LE_SRC_CONSTS_PPC64LE_H
 #undef MLK_PPC_C20159_OFFSET
 #undef MLK_PPC_NQ_OFFSET
 #undef MLK_PPC_N_INV_OFFSET
