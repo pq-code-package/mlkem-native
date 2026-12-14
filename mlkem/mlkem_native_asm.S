@@ -447,18 +447,18 @@
 #endif /* !MLK_CONFIG_FIPS202_CUSTOM_HEADER */
 
 #if defined(MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202)
-/* mlkem/src/fips202/native/api.h */
-#undef MLK_FIPS202_NATIVE_API_H
+/* mlkem/src/fips202/native/backend_fips202.h */
+#undef MLK_FIPS202_NATIVE_BACKEND_FIPS202_H
+/* mlkem/src/fips202/native/backend_fips202_api.h */
+#undef MLK_FIPS202_NATIVE_BACKEND_FIPS202_API_H
 #undef MLK_NATIVE_FUNC_FALLBACK
 #undef MLK_NATIVE_FUNC_SUCCESS
-/* mlkem/src/fips202/native/auto.h */
-#undef MLK_FIPS202_NATIVE_AUTO_H
 #if defined(MLK_SYS_AARCH64)
 /*
  * Undefine macros from native code (FIPS202, AArch64)
  */
-/* mlkem/src/fips202/native/aarch64/auto.h */
-#undef MLK_FIPS202_NATIVE_AARCH64_AUTO_H
+/* mlkem/src/fips202/native/aarch64/backend_fips202_aarch64.h */
+#undef MLK_FIPS202_NATIVE_AARCH64_BACKEND_FIPS202_AARCH64_H
 /* mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h */
 #undef MLK_FIPS202_NATIVE_AARCH64_SRC_FIPS202_NATIVE_AARCH64_H
 #undef mlk_keccak_f1600_x1_scalar_aarch64_asm
@@ -492,8 +492,8 @@
 /*
  * Undefine macros from native code (FIPS202, x86_64)
  */
-/* mlkem/src/fips202/native/x86_64/auto.h */
-#undef MLK_FIPS202_NATIVE_X86_64_AUTO_H
+/* mlkem/src/fips202/native/x86_64/backend_fips202_x86_64.h */
+#undef MLK_FIPS202_NATIVE_X86_64_BACKEND_FIPS202_X86_64_H
 /* mlkem/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h */
 #undef MLK_FIPS202_NATIVE_X86_64_KECCAK_F1600_X1_AVX512_H
 #undef MLK_FIPS202_X86_64_NEED_X1_AVX512
@@ -536,21 +536,21 @@
 #endif /* MLK_SYS_ARMV81M_MVE */
 #endif /* MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202 */
 #if defined(MLK_CONFIG_USE_NATIVE_BACKEND_ARITH)
-/* mlkem/src/native/api.h */
+/* mlkem/src/native/backend.h */
+#undef MLK_NATIVE_BACKEND_H
+/* mlkem/src/native/backend_api.h */
 #undef MLK_INVNTT_BOUND
-#undef MLK_NATIVE_API_H
+#undef MLK_NATIVE_BACKEND_API_H
 #undef MLK_NATIVE_FUNC_FALLBACK
 #undef MLK_NATIVE_FUNC_SUCCESS
 #undef MLK_NTT_BOUND
-/* mlkem/src/native/meta.h */
-#undef MLK_NATIVE_META_H
 #if defined(MLK_SYS_AARCH64)
 /*
  * Undefine macros from native code (Arith, AArch64)
  */
-/* mlkem/src/native/aarch64/meta.h */
+/* mlkem/src/native/aarch64/backend_aarch64.h */
 #undef MLK_ARITH_BACKEND_AARCH64
-#undef MLK_NATIVE_AARCH64_META_H
+#undef MLK_NATIVE_AARCH64_BACKEND_AARCH64_H
 #undef MLK_USE_NATIVE_INTT
 #undef MLK_USE_NATIVE_NTT
 #undef MLK_USE_NATIVE_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED
@@ -606,9 +606,9 @@
 /*
  * Undefine macros from native code (Arith, X86_64)
  */
-/* mlkem/src/native/x86_64/meta.h */
+/* mlkem/src/native/x86_64/backend_x86_64.h */
 #undef MLK_ARITH_BACKEND_X86_64_DEFAULT
-#undef MLK_NATIVE_X86_64_META_H
+#undef MLK_NATIVE_X86_64_BACKEND_X86_64_H
 #undef MLK_USE_NATIVE_INTT
 #undef MLK_USE_NATIVE_NTT
 #undef MLK_USE_NATIVE_NTT_CUSTOM_ORDER
@@ -661,21 +661,21 @@
 #undef mlk_decompress_d11_data
 #undef mlk_decompress_d4_data
 #undef mlk_decompress_d5_data
-/* mlkem/src/native/x86_64/src/consts.h */
+/* mlkem/src/native/x86_64/src/consts_avx2.h */
 #undef MLK_AVX2_BACKEND_DATA_OFFSET_MULCACHE_TWIDDLES
 #undef MLK_AVX2_BACKEND_DATA_OFFSET_REVIDXB
 #undef MLK_AVX2_BACKEND_DATA_OFFSET_REVIDXD
 #undef MLK_AVX2_BACKEND_DATA_OFFSET_ZETAS_EXP
-#undef MLK_NATIVE_X86_64_SRC_CONSTS_H
+#undef MLK_NATIVE_X86_64_SRC_CONSTS_AVX2_H
 #undef mlk_qdata
 #endif /* MLK_SYS_X86_64 */
 #if defined(MLK_SYS_RISCV64)
 /*
  * Undefine macros from native code (Arith, RISC-V 64)
  */
-/* mlkem/src/native/riscv64/meta.h */
+/* mlkem/src/native/riscv64/backend_riscv64.h */
 #undef MLK_ARITH_BACKEND_RISCV64
-#undef MLK_NATIVE_RISCV64_META_H
+#undef MLK_NATIVE_RISCV64_BACKEND_RISCV64_H
 #undef MLK_USE_NATIVE_INTT
 #undef MLK_USE_NATIVE_NTT
 #undef MLK_USE_NATIVE_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED
@@ -708,10 +708,10 @@
 /*
  * Undefine macros from native code (Arith, PPC64LE)
  */
-/* mlkem/src/native/ppc64le/meta.h */
+/* mlkem/src/native/ppc64le/backend_ppc64le.h */
 #undef MLK_ARITH_BACKEND_NAME
 #undef MLK_ARITH_BACKEND_PPC64LE_DEFAULT
-#undef MLK_NATIVE_PPC64LE_META_H
+#undef MLK_NATIVE_PPC64LE_BACKEND_PPC64LE_H
 #undef MLK_USE_NATIVE_INTT
 #undef MLK_USE_NATIVE_NTT
 #undef MLK_USE_NATIVE_POLY_REDUCE
@@ -722,8 +722,8 @@
 #undef mlk_ntt_ppc_asm
 #undef mlk_poly_tomont_ppc_asm
 #undef mlk_reduce_ppc_asm
-/* mlkem/src/native/ppc64le/src/consts.h */
-#undef MLK_NATIVE_PPC64LE_SRC_CONSTS_H
+/* mlkem/src/native/ppc64le/src/consts_ppc64le.h */
+#undef MLK_NATIVE_PPC64LE_SRC_CONSTS_PPC64LE_H
 #undef MLK_PPC_C20159_OFFSET
 #undef MLK_PPC_NQ_OFFSET
 #undef MLK_PPC_N_INV_OFFSET

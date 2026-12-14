@@ -323,7 +323,7 @@
  */
 #if defined(MLK_CONFIG_USE_NATIVE_BACKEND_ARITH) && \
     !defined(MLK_CONFIG_ARITH_BACKEND_FILE)
-#define MLK_CONFIG_ARITH_BACKEND_FILE "native/meta.h"
+#define MLK_CONFIG_ARITH_BACKEND_FILE "native/backend.h"
 #endif
 
 /**

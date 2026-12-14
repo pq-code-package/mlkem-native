@@ -10,7 +10,7 @@ HARNESS_FILE = poly_decompress_d5_native_x86_64_harness
 # Litani dashboard. It can be human-readable and contain spaces if you wish.
 PROOF_UID = poly_decompress_d5_native_x86_64
 
-DEFINES += -DMLK_CONFIG_USE_NATIVE_BACKEND_ARITH -DMLK_CONFIG_ARITH_BACKEND_FILE="\"$(SRCDIR)/mlkem/src/native/x86_64/meta.h\"" -DMLK_CHECK_APIS
+DEFINES += -DMLK_CONFIG_USE_NATIVE_BACKEND_ARITH -DMLK_CONFIG_ARITH_BACKEND_FILE="\"$(SRCDIR)/mlkem/src/native/x86_64/backend_x86_64.h\"" -DMLK_CHECK_APIS
 INCLUDES +=
 
 REMOVE_FUNCTION_BODY +=

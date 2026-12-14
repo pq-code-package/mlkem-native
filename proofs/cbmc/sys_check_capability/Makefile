@@ -10,7 +10,7 @@ HARNESS_FILE = sys_check_capability_harness
 # Litani dashboard. It can be human-readable and contain spaces if you wish.
 PROOF_UID = sys_check_capability
 
-# We need to set MLK_CHECK_APIS as otherwise mlkem/src/native/api.h won't be
+# We need to set MLK_CHECK_APIS as otherwise mlkem/src/native/backend_api.h won't be
 # included, which contains the CBMC specifications.
 DEFINES +=
 INCLUDES +=

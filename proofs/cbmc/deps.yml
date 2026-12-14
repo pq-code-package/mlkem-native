@@ -1764,10 +1764,10 @@ intt_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -1799,10 +1799,10 @@ intt_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -1834,10 +1834,10 @@ intt_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -1869,12 +1869,12 @@ intt_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -1906,12 +1906,12 @@ intt_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -1943,12 +1943,12 @@ intt_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -2223,9 +2223,9 @@ keccak_f1600_x1_native_aarch64/512:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x1_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2248,9 +2248,9 @@ keccak_f1600_x1_native_aarch64/768:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x1_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2273,9 +2273,9 @@ keccak_f1600_x1_native_aarch64/1024:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x1_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2298,9 +2298,9 @@ keccak_f1600_x1_native_aarch64_v84a/512:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x1_v84a.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2323,9 +2323,9 @@ keccak_f1600_x1_native_aarch64_v84a/768:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x1_v84a.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2348,9 +2348,9 @@ keccak_f1600_x1_native_aarch64_v84a/1024:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x1_v84a.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2372,7 +2372,7 @@ keccak_f1600_x1_native_avx512/512:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2397,7 +2397,7 @@ keccak_f1600_x1_native_avx512/768:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2422,7 +2422,7 @@ keccak_f1600_x1_native_avx512/1024:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x1_avx512.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2448,9 +2448,9 @@ keccak_f1600_x4_native_aarch64_v84a/512:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x2_v84a.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2473,9 +2473,9 @@ keccak_f1600_x4_native_aarch64_v84a/768:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x2_v84a.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2498,9 +2498,9 @@ keccak_f1600_x4_native_aarch64_v84a/1024:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x2_v84a.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2523,9 +2523,9 @@ keccak_f1600_x4_native_aarch64_v8a_scalar_hybrid/512:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x4_v8a_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2548,9 +2548,9 @@ keccak_f1600_x4_native_aarch64_v8a_scalar_hybrid/768:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x4_v8a_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2573,9 +2573,9 @@ keccak_f1600_x4_native_aarch64_v8a_scalar_hybrid/1024:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x4_v8a_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2598,9 +2598,9 @@ keccak_f1600_x4_native_aarch64_v8a_v84a_scalar_hybrid/512:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x4_v8a_v84a_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2623,9 +2623,9 @@ keccak_f1600_x4_native_aarch64_v8a_v84a_scalar_hybrid/768:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x4_v8a_v84a_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2648,9 +2648,9 @@ keccak_f1600_x4_native_aarch64_v8a_v84a_scalar_hybrid/1024:
   - mlkem/src/common.h
   - mlkem/src/context.h
   - mlkem/src/fips202/native/aarch64/src/fips202_native_aarch64.h
-  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c
+  - mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
   - mlkem/src/fips202/native/aarch64/x4_v8a_v84a_scalar.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -2672,7 +2672,7 @@ keccak_f1600_x4_native_avx2/512:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x4_avx2.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2697,7 +2697,7 @@ keccak_f1600_x4_native_avx2/768:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x4_avx2.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2722,7 +2722,7 @@ keccak_f1600_x4_native_avx2/1024:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x4_avx2.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2747,7 +2747,7 @@ keccak_f1600_x4_native_avx512/512:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x4_avx512.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2772,7 +2772,7 @@ keccak_f1600_x4_native_avx512/768:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x4_avx512.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -2797,7 +2797,7 @@ keccak_f1600_x4_native_avx512/1024:
   - mlkem/src/cbmc.h
   - mlkem/src/common.h
   - mlkem/src/context.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/fips202/native/x86_64/keccak_f1600_x4_avx512.h
   - mlkem/src/fips202/native/x86_64/src/fips202_native_x86_64.h
   - mlkem/src/fips202/native/x86_64/src/keccakf1600_constants.c
@@ -3328,7 +3328,7 @@ keccakf1600_permute_native/512:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3353,7 +3353,7 @@ keccakf1600_permute_native/768:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3378,7 +3378,7 @@ keccakf1600_permute_native/1024:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3679,7 +3679,7 @@ keccakf1600x4_extract_bytes_native/512:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3704,7 +3704,7 @@ keccakf1600x4_extract_bytes_native/768:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3729,7 +3729,7 @@ keccakf1600x4_extract_bytes_native/1024:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3823,7 +3823,7 @@ keccakf1600x4_permute_native_x4/512:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3848,7 +3848,7 @@ keccakf1600x4_permute_native_x4/768:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -3873,7 +3873,7 @@ keccakf1600x4_permute_native_x4/1024:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -4036,7 +4036,7 @@ keccakf1600x4_xor_bytes_native/512:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -4061,7 +4061,7 @@ keccakf1600x4_xor_bytes_native/768:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -4086,7 +4086,7 @@ keccakf1600x4_xor_bytes_native/1024:
   - mlkem/src/context.h
   - mlkem/src/fips202/keccakf1600.c
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/fips202/native/api.h
+  - mlkem/src/fips202/native/backend_fips202_api.h
   - mlkem/src/params.h
   - mlkem/src/sys.h
   - proofs/cbmc/Makefile.common
@@ -5310,10 +5310,10 @@ ntt_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -5345,10 +5345,10 @@ ntt_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -5380,10 +5380,10 @@ ntt_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -5415,12 +5415,12 @@ ntt_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -5452,12 +5452,12 @@ ntt_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -5489,12 +5489,12 @@ ntt_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -5529,11 +5529,11 @@ nttunpack_native_x86_64/512:
   - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.h
@@ -5568,11 +5568,11 @@ nttunpack_native_x86_64/768:
   - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.h
@@ -5607,11 +5607,11 @@ nttunpack_native_x86_64/1024:
   - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.h
@@ -6089,7 +6089,7 @@ poly_compress_d10_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6117,7 +6117,7 @@ poly_compress_d10_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6145,7 +6145,7 @@ poly_compress_d10_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6173,9 +6173,9 @@ poly_compress_d10_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6202,9 +6202,9 @@ poly_compress_d10_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6231,9 +6231,9 @@ poly_compress_d10_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6260,11 +6260,11 @@ poly_compress_d10_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6291,11 +6291,11 @@ poly_compress_d10_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6322,11 +6322,11 @@ poly_compress_d10_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6509,7 +6509,7 @@ poly_compress_d11_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6537,7 +6537,7 @@ poly_compress_d11_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6565,7 +6565,7 @@ poly_compress_d11_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6593,9 +6593,9 @@ poly_compress_d11_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6622,9 +6622,9 @@ poly_compress_d11_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6651,9 +6651,9 @@ poly_compress_d11_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6680,11 +6680,11 @@ poly_compress_d11_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6711,11 +6711,11 @@ poly_compress_d11_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6742,11 +6742,11 @@ poly_compress_d11_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6929,7 +6929,7 @@ poly_compress_d4_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6957,7 +6957,7 @@ poly_compress_d4_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -6985,7 +6985,7 @@ poly_compress_d4_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7013,9 +7013,9 @@ poly_compress_d4_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7042,9 +7042,9 @@ poly_compress_d4_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7071,9 +7071,9 @@ poly_compress_d4_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7100,11 +7100,11 @@ poly_compress_d4_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7131,11 +7131,11 @@ poly_compress_d4_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7162,11 +7162,11 @@ poly_compress_d4_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7349,7 +7349,7 @@ poly_compress_d5_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7377,7 +7377,7 @@ poly_compress_d5_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7405,7 +7405,7 @@ poly_compress_d5_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7433,10 +7433,10 @@ poly_compress_d5_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/compress_d5_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7463,10 +7463,10 @@ poly_compress_d5_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/compress_d5_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7493,10 +7493,10 @@ poly_compress_d5_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/compress_d5_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7523,11 +7523,11 @@ poly_compress_d5_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7554,11 +7554,11 @@ poly_compress_d5_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7585,11 +7585,11 @@ poly_compress_d5_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7934,7 +7934,7 @@ poly_decompress_d10_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7962,7 +7962,7 @@ poly_decompress_d10_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -7990,7 +7990,7 @@ poly_decompress_d10_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8018,10 +8018,10 @@ poly_decompress_d10_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d10_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8048,10 +8048,10 @@ poly_decompress_d10_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d10_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8078,10 +8078,10 @@ poly_decompress_d10_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d10_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8108,11 +8108,11 @@ poly_decompress_d10_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8139,11 +8139,11 @@ poly_decompress_d10_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8170,11 +8170,11 @@ poly_decompress_d10_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8357,7 +8357,7 @@ poly_decompress_d11_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8385,7 +8385,7 @@ poly_decompress_d11_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8413,7 +8413,7 @@ poly_decompress_d11_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8441,10 +8441,10 @@ poly_decompress_d11_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d11_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8471,10 +8471,10 @@ poly_decompress_d11_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d11_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8501,10 +8501,10 @@ poly_decompress_d11_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d11_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8531,11 +8531,11 @@ poly_decompress_d11_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8562,11 +8562,11 @@ poly_decompress_d11_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8593,11 +8593,11 @@ poly_decompress_d11_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8780,7 +8780,7 @@ poly_decompress_d4_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8808,7 +8808,7 @@ poly_decompress_d4_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8836,7 +8836,7 @@ poly_decompress_d4_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8864,10 +8864,10 @@ poly_decompress_d4_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d4_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8894,10 +8894,10 @@ poly_decompress_d4_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d4_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8924,10 +8924,10 @@ poly_decompress_d4_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d4_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8954,11 +8954,11 @@ poly_decompress_d4_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -8985,11 +8985,11 @@ poly_decompress_d4_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9016,11 +9016,11 @@ poly_decompress_d4_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9203,7 +9203,7 @@ poly_decompress_d5_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9231,7 +9231,7 @@ poly_decompress_d5_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9259,7 +9259,7 @@ poly_decompress_d5_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9287,10 +9287,10 @@ poly_decompress_d5_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d5_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9317,10 +9317,10 @@ poly_decompress_d5_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d5_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9347,10 +9347,10 @@ poly_decompress_d5_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
   - mlkem/src/native/aarch64/src/decompress_d5_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9377,11 +9377,11 @@ poly_decompress_d5_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9408,11 +9408,11 @@ poly_decompress_d5_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9439,11 +9439,11 @@ poly_decompress_d5_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9788,7 +9788,7 @@ poly_frombytes_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9816,7 +9816,7 @@ poly_frombytes_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9844,7 +9844,7 @@ poly_frombytes_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9872,9 +9872,9 @@ poly_frombytes_native_aarch64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9901,9 +9901,9 @@ poly_frombytes_native_aarch64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9930,9 +9930,9 @@ poly_frombytes_native_aarch64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9959,11 +9959,11 @@ poly_frombytes_native_x86_64/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -9990,11 +9990,11 @@ poly_frombytes_native_x86_64/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -10021,11 +10021,11 @@ poly_frombytes_native_x86_64/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -10785,7 +10785,7 @@ poly_invntt_tomont_native/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -10818,7 +10818,7 @@ poly_invntt_tomont_native/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -10851,7 +10851,7 @@ poly_invntt_tomont_native/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11070,7 +11070,7 @@ poly_mulcache_compute_native/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11103,7 +11103,7 @@ poly_mulcache_compute_native/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11136,7 +11136,7 @@ poly_mulcache_compute_native/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11169,10 +11169,10 @@ poly_mulcache_compute_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11204,10 +11204,10 @@ poly_mulcache_compute_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11239,10 +11239,10 @@ poly_mulcache_compute_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/aarch64_zetas.c
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11274,12 +11274,12 @@ poly_mulcache_compute_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11311,12 +11311,12 @@ poly_mulcache_compute_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11348,12 +11348,12 @@ poly_mulcache_compute_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.c
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11571,7 +11571,7 @@ poly_ntt_native/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11604,7 +11604,7 @@ poly_ntt_native/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11637,7 +11637,7 @@ poly_ntt_native/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11856,7 +11856,7 @@ poly_reduce_native/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11889,7 +11889,7 @@ poly_reduce_native/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11922,7 +11922,7 @@ poly_reduce_native/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11955,9 +11955,9 @@ poly_reduce_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -11989,9 +11989,9 @@ poly_reduce_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12023,9 +12023,9 @@ poly_reduce_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12057,11 +12057,11 @@ poly_reduce_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12093,11 +12093,11 @@ poly_reduce_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12129,11 +12129,11 @@ poly_reduce_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12599,7 +12599,7 @@ poly_tobytes_native/512:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -12627,7 +12627,7 @@ poly_tobytes_native/768:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -12655,7 +12655,7 @@ poly_tobytes_native/1024:
   - mlkem/src/compress.h
   - mlkem/src/context.h
   - mlkem/src/debug.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sys.h
@@ -12684,9 +12684,9 @@ poly_tobytes_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12718,9 +12718,9 @@ poly_tobytes_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12752,9 +12752,9 @@ poly_tobytes_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12786,11 +12786,11 @@ poly_tobytes_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12822,11 +12822,11 @@ poly_tobytes_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -12858,11 +12858,11 @@ poly_tobytes_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13080,7 +13080,7 @@ poly_tomont_native/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13113,7 +13113,7 @@ poly_tomont_native/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13146,7 +13146,7 @@ poly_tomont_native/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13179,9 +13179,9 @@ poly_tomont_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13213,9 +13213,9 @@ poly_tomont_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13247,9 +13247,9 @@ poly_tomont_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13281,11 +13281,11 @@ poly_tomont_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13317,11 +13317,11 @@ poly_tomont_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13353,11 +13353,11 @@ poly_tomont_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.c
   - mlkem/src/poly.h
@@ -13858,9 +13858,9 @@ polyvec_basemul_acc_montgomery_cached_k2_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -13893,9 +13893,9 @@ polyvec_basemul_acc_montgomery_cached_k2_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -13928,9 +13928,9 @@ polyvec_basemul_acc_montgomery_cached_k2_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -13963,11 +13963,11 @@ polyvec_basemul_acc_montgomery_cached_k2_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14000,11 +14000,11 @@ polyvec_basemul_acc_montgomery_cached_k2_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14037,11 +14037,11 @@ polyvec_basemul_acc_montgomery_cached_k2_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14074,9 +14074,9 @@ polyvec_basemul_acc_montgomery_cached_k3_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14109,9 +14109,9 @@ polyvec_basemul_acc_montgomery_cached_k3_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14144,9 +14144,9 @@ polyvec_basemul_acc_montgomery_cached_k3_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14179,11 +14179,11 @@ polyvec_basemul_acc_montgomery_cached_k3_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14216,11 +14216,11 @@ polyvec_basemul_acc_montgomery_cached_k3_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14253,11 +14253,11 @@ polyvec_basemul_acc_montgomery_cached_k3_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14290,9 +14290,9 @@ polyvec_basemul_acc_montgomery_cached_k4_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14325,9 +14325,9 @@ polyvec_basemul_acc_montgomery_cached_k4_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14360,9 +14360,9 @@ polyvec_basemul_acc_montgomery_cached_k4_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14395,11 +14395,11 @@ polyvec_basemul_acc_montgomery_cached_k4_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14432,11 +14432,11 @@ polyvec_basemul_acc_montgomery_cached_k4_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14469,11 +14469,11 @@ polyvec_basemul_acc_montgomery_cached_k4_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
+  - mlkem/src/native/x86_64/src/consts_avx2.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14506,7 +14506,7 @@ polyvec_basemul_acc_montgomery_cached_native/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14540,7 +14540,7 @@ polyvec_basemul_acc_montgomery_cached_native/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -14574,7 +14574,7 @@ polyvec_basemul_acc_montgomery_cached_native/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -15294,7 +15294,7 @@ polyvec_permute_bitrev_to_custom_native/512:
   - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.h
@@ -15330,7 +15330,7 @@ polyvec_permute_bitrev_to_custom_native/768:
   - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.h
@@ -15366,7 +15366,7 @@ polyvec_permute_bitrev_to_custom_native/1024:
   - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.h
@@ -15867,7 +15867,7 @@ rej_uniform_native/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -15899,7 +15899,7 @@ rej_uniform_native/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -15931,7 +15931,7 @@ rej_uniform_native/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -15963,10 +15963,10 @@ rej_uniform_native_aarch64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/aarch64/src/rej_uniform_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/aarch64/src/rej_uniform_table_aarch64.c
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -15997,10 +15997,10 @@ rej_uniform_native_aarch64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/aarch64/src/rej_uniform_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/aarch64/src/rej_uniform_table_aarch64.c
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -16031,10 +16031,10 @@ rej_uniform_native_aarch64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/aarch64/meta.h
+  - mlkem/src/native/aarch64/backend_aarch64.h
   - mlkem/src/native/aarch64/src/arith_native_aarch64.h
-  - mlkem/src/native/aarch64/src/rej_uniform_table.c
-  - mlkem/src/native/api.h
+  - mlkem/src/native/aarch64/src/rej_uniform_table_aarch64.c
+  - mlkem/src/native/backend_api.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -16065,12 +16065,12 @@ rej_uniform_native_x86_64/512:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
-  - mlkem/src/native/x86_64/src/rej_uniform_table.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
+  - mlkem/src/native/x86_64/src/rej_uniform_table_avx2.c
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -16101,12 +16101,12 @@ rej_uniform_native_x86_64/768:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
-  - mlkem/src/native/x86_64/src/rej_uniform_table.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
+  - mlkem/src/native/x86_64/src/rej_uniform_table_avx2.c
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
@@ -16137,12 +16137,12 @@ rej_uniform_native_x86_64/1024:
   - mlkem/src/fips202/fips202.h
   - mlkem/src/fips202/fips202x4.h
   - mlkem/src/fips202/keccakf1600.h
-  - mlkem/src/native/api.h
-  - mlkem/src/native/x86_64/meta.h
+  - mlkem/src/native/backend_api.h
+  - mlkem/src/native/x86_64/backend_x86_64.h
   - mlkem/src/native/x86_64/src/arith_native_x86_64.h
   - mlkem/src/native/x86_64/src/compress_consts.h
-  - mlkem/src/native/x86_64/src/consts.h
-  - mlkem/src/native/x86_64/src/rej_uniform_table.c
+  - mlkem/src/native/x86_64/src/consts_avx2.h
+  - mlkem/src/native/x86_64/src/rej_uniform_table_avx2.c
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/sampling.c
