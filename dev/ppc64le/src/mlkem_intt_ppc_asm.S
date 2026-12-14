@@ -35,7 +35,7 @@
 */
 /* simpasm: header-end */
 
-#include "consts_ppc.h"
+#include "consts_ppc64le.h"
 
 /*
  * VSX register naming

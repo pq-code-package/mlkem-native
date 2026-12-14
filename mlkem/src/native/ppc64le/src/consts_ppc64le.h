@@ -9,8 +9,8 @@
  *          Do not modify it directly.
  */
 
-#ifndef MLK_DEV_PPC64LE_SRC_CONSTS_PPC_H
-#define MLK_DEV_PPC64LE_SRC_CONSTS_PPC_H
+#ifndef MLK_NATIVE_PPC64LE_SRC_CONSTS_PPC64LE_H
+#define MLK_NATIVE_PPC64LE_SRC_CONSTS_PPC64LE_H
 #include "../../../common.h"
 
 /* Byte offsets into the constant table */
@@ -31,4 +31,4 @@
 MLK_INTERNAL_DATA_DECLARATION const int16_t mlk_ppc_qdata[2072];
 #endif
 
-#endif /* !MLK_DEV_PPC64LE_SRC_CONSTS_PPC_H */
+#endif /* !MLK_NATIVE_PPC64LE_SRC_CONSTS_PPC64LE_H */

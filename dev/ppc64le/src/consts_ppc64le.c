@@ -14,11 +14,11 @@
 #if defined(MLK_ARITH_BACKEND_PPC64LE_DEFAULT) && \
     !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
 
-#include "consts_ppc.h"
+#include "consts_ppc64le.h"
 
 /*
  * Constant table for the PPC64LE NTT/invNTT.
- * For the layout, see the offset macros in consts_ppc.h.
+ * For the layout, see the offset macros in consts_ppc64le.h.
  */
 /* clang-format off */
 MLK_ALIGN MLK_INTERNAL_DATA_DEFINITION const int16_t mlk_ppc_qdata[2072] = {
