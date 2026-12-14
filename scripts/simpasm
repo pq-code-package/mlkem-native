@@ -310,6 +310,57 @@ def simplify(logger, args, asm_input, asm_output=None):
             as_bytes=x86_64_as_bytes if args.arch == "x86_64" else None,
         )
 
+        if args.cfify:
+            logger.debug("Applying CFI directives...")
+            cfify_script = os.path.join(os.path.dirname(__file__), "cfify")
+            cfify_cmd = [cfify_script, "--emit-cfi-proc-start", "--arch", args.arch]
+            cfify_result = run_cmd(cfify_cmd, input="\n".join(simplified))
+            simplified = cfify_result.stdout.split("\n")
+
+        if args.output_format == "m4":
+            # Nettle's PROLOGUE adds the target's symbol prefix. Strip
+            # Mach-O's leading underscore without changing ELF names,
+            # including ELF objects cross-compiled on Darwin.
+            mach_o_magic = (
+                b"\xce\xfa\xed\xfe",
+                b"\xcf\xfa\xed\xfe",
+                b"\xfe\xed\xfa\xce",
+                b"\xfe\xed\xfa\xcf",
+            )
+            if orig_obj.startswith(mach_o_magic):
+                sym = sym.removeprefix("_")
+            license_lines = [
+                f"C {line.strip(' /*')}"
+                for line in header
+                if line.lstrip(" /*").startswith(
+                    ("Copyright ", "SPDX-License-Identifier:")
+                )
+            ]
+            m4_asm = [
+                f"C {asm_input}",
+                "C",
+                *license_lines,
+                "C",
+                "C WARNING: This file is auto-derived from the mlkem-native source file",
+                f"C   {asm_input} using scripts/simpasm. Do not modify it directly.",
+                "C",
+                "",
+                "        .text",
+                "        ALIGN(4)",
+                f"PROLOGUE({sym})",
+                *simplified,
+                f"EPILOGUE({sym})",
+                "",
+            ]
+            with open(asm_output, "w") as f:
+                f.write("\n".join(m4_asm))
+            os.unlink(tmp_objfile0)
+            os.unlink(tmp_objfile1)
+            logger.info(
+                f"Exported {asm_input} -> {asm_output} (m4, byte code unchecked)"
+            )
+            return
+
         # Mark stack as non-executable for ELF targets.
         # This must be outside any preprocessor guards to ensure the
         # .note.GNU-stack section is always emitted.
@@ -391,14 +442,6 @@ def simplify(logger, args, asm_input, asm_output=None):
                 f"{sym.replace('MLK_ASM_NAMESPACE', 'MLK_ASM_FN_SIZE')}",
                 "",
             ] + footer
-
-        # Apply CFI directives if requested
-        if args.cfify:
-            logger.debug("Applying CFI directives...")
-            cfify_script = os.path.join(os.path.dirname(__file__), "cfify")
-            cfify_cmd = [cfify_script, "--emit-cfi-proc-start", "--arch", args.arch]
-            cfify_result = run_cmd(cfify_cmd, input="\n".join(simplified))
-            simplified = cfify_result.stdout.split("\n")
 
         # Write simplified assembly file
         full_simplified = (
@@ -528,7 +571,17 @@ def _main():
         help="Assembly syntax for disassembly output (att or intel)",
     )
 
+    parser.add_argument(
+        "--output-format",
+        choices=["asm", "m4"],
+        default="asm",
+        help="Emit C-preprocessed .S or Nettle-style m4 .asm",
+    )
+
     args = parser.parse_args()
+
+    if args.output_format == "m4" and args.preserve_preprocessor_directives:
+        parser.error("--output-format=m4 cannot preserve preprocessor directives")
 
     os.chdir(os.path.join(os.path.dirname(__file__), ".."))
 
