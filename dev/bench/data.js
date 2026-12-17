@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797515095966,
+  "lastUpdate": 1797515111832,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -104304,6 +104304,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-KEM-1024 decaps",
             "value": 34928,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": true,
+          "id": "55394eb6171d3e94b9b258b60aefa90bae3636cb",
+          "message": "CI: Test the Rust bindings\n\nTest the default features on x86_64 and AArch64 Linux, macOS and\nWindows, with the minimum supported Rust version and a recent stable\none. Windows runs only the functional and KAT tests. Test the other\nconfigurations on x86_64 Linux with the minimum version.\n\nAlso run the bare-metal test, Clippy and rustfmt, build the\ndocumentation as docs.rs does, and package both crates.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-17T11:51:55Z",
+          "tree_id": "9650476deef67816fad8f6c07cde761fece1b580",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/55394eb6171d3e94b9b258b60aefa90bae3636cb"
+        },
+        "date": 1797515092171,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 11127,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 12241,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 16652,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 17610,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 19001,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 25467,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 23896,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 26150,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 34855,
             "unit": "cycles"
           }
         ]
