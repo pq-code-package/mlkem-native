@@ -594,7 +594,7 @@ jobs:
           kat: true
           acvp: true
           nix-shell: ${{ matrix.compiler.shell }}
-  # ensure that kem.h and mlkem_native.h; api.h and native backends are compatible
+  # ensure that kem.h and mlkem_native.h; backend APIs and native backends are compatible
   check-apis:
     strategy:
       fail-fast: false

@@ -37,7 +37,7 @@
 
 /* simpasm: header-end */
 
-#include "consts.h"
+#include "consts_avx2.h"
 
 .macro mulcache_compute_iter i
 vmovdqa (64*\i+16)*2(%rsi), %ymm2

@@ -295,6 +295,34 @@ gh_group_start "Checking for tabs"
 checkerr "Check tabs" "$(check-tabs)"
 gh_group_end
 
+check-source-basenames()
+{
+  local title="Check unique source basenames" out
+  if out=$(git ls-files -z --deduplicate -- \
+    ":(top,glob)mlkem/**/*.[chSi]" ":(top,glob)mlkem/**/*.inc" |
+    awk -F / -v RS='\0' '
+      $NF in first_path {
+        printf "Duplicate basename %s: %s and %s\n", $NF, first_path[$NF], $0
+        duplicate = 1
+        next
+      }
+      { first_path[$NF] = $0 }
+      END { exit duplicate }
+    '); then
+    info "$title"
+    gh_summary_success "$title"
+  else
+    printf '%s\n' "$out"
+    gh_error_simple "$title" "$out"
+    error "$title"
+    SUCCESS=false
+    gh_summary_failure "$title"
+  fi
+}
+gh_group_start "Checking source basenames"
+check-source-basenames
+gh_group_end
+
 check-spdx()
 {
   local success=true

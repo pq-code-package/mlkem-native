@@ -17,7 +17,7 @@ REMOVE_FUNCTION_BODY +=
 UNWINDSET +=
 
 PROOF_SOURCES += $(PROOFDIR)/$(HARNESS_FILE).c
-PROJECT_SOURCES += $(SRCDIR)/mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants.c 
+PROJECT_SOURCES += $(SRCDIR)/mlkem/src/fips202/native/aarch64/src/keccakf1600_round_constants_aarch64.c
 
 CHECK_FUNCTION_CONTRACTS=mlk_keccak_f1600_x1_native
 USE_FUNCTION_CONTRACTS=mlk_keccak_f1600_x1_scalar_aarch64_asm

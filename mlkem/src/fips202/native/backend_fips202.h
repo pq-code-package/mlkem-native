@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLK_FIPS202_NATIVE_AUTO_H
-#define MLK_FIPS202_NATIVE_AUTO_H
+#ifndef MLK_FIPS202_NATIVE_BACKEND_FIPS202_H
+#define MLK_FIPS202_NATIVE_BACKEND_FIPS202_H
 
 /*
  * Default FIPS202 backend
@@ -12,12 +12,12 @@
 #include "../../sys.h"
 
 #if defined(MLK_SYS_AARCH64)
-#include "aarch64/auto.h"
+#include "aarch64/backend_fips202_aarch64.h"
 #endif
 
 /* The x86_64 backend requires toolchain support for the SysV ABI */
 #if defined(MLK_SYS_X86_64) && defined(MLK_SYSV_ABI_SUPPORTED)
-#include "x86_64/auto.h"
+#include "x86_64/backend_fips202_x86_64.h"
 #endif
 
 /* We do not yet include the FIPS202 backend for Armv8.1-M+MVE by default
@@ -26,4 +26,4 @@
 /* #include "armv81m/mve.h" */
 /* #endif */
 
-#endif /* !MLK_FIPS202_NATIVE_AUTO_H */
+#endif /* !MLK_FIPS202_NATIVE_BACKEND_FIPS202_H */

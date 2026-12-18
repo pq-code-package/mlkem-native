@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLK_NATIVE_PPC64LE_META_H
-#define MLK_NATIVE_PPC64LE_META_H
+#ifndef MLK_NATIVE_PPC64LE_BACKEND_PPC64LE_H
+#define MLK_NATIVE_PPC64LE_BACKEND_PPC64LE_H
 
 /* Identifier for this backend so that source and assembly files
  * in the build can be appropriately guarded. */
@@ -21,7 +21,7 @@
 #if !defined(__ASSEMBLER__)
 #include "../../common.h"
 #include "../../params.h"
-#include "../api.h"
+#include "../backend_api.h"
 #include "src/arith_native_ppc64le.h"
 
 MLK_MUST_CHECK_RETURN_VALUE
@@ -73,4 +73,4 @@ static MLK_INLINE int mlk_poly_tomont_native(int16_t data[MLKEM_N])
 #endif /* !MLK_CONFIG_NO_KEYPAIR_API */
 #endif /* !__ASSEMBLER__ */
 
-#endif /* !MLK_NATIVE_PPC64LE_META_H */
+#endif /* !MLK_NATIVE_PPC64LE_BACKEND_PPC64LE_H */

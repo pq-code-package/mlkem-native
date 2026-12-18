@@ -1179,9 +1179,9 @@ def gen_aarch64_rej_uniform_table():
         yield "#endif"
         yield ""
 
-    update_file("dev/aarch64_opt/src/rej_uniform_table.c", "\n".join(gen()))
+    update_file("dev/aarch64_opt/src/rej_uniform_table_aarch64.c", "\n".join(gen()))
 
-    update_file("dev/aarch64_clean/src/rej_uniform_table.c", "\n".join(gen()))
+    update_file("dev/aarch64_clean/src/rej_uniform_table_aarch64.c", "\n".join(gen()))
 
 
 def gen_aarch64_decompress_d4_table_rows():
@@ -1664,7 +1664,7 @@ def gen_avx2_rej_uniform_table():
         yield "#endif"
         yield ""
 
-    update_file("dev/x86_64/src/rej_uniform_table.c", "\n".join(gen()))
+    update_file("dev/x86_64/src/rej_uniform_table_avx2.c", "\n".join(gen()))
 
 
 def signed_reduce_u16(x):
@@ -2296,7 +2296,7 @@ def gen_aarch64_keccak_constants_c_file():
         yield ""
 
     update_file(
-        "dev/fips202/aarch64/src/keccakf1600_round_constants.c",
+        "dev/fips202/aarch64/src/keccakf1600_round_constants_aarch64.c",
         "\n".join(gen_c()),
         force_format=True,
     )
@@ -2396,7 +2396,7 @@ def gen_avx2_zeta_file():
         yield "#if defined(MLK_ARITH_BACKEND_X86_64_DEFAULT) && \\"
         yield "    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)"
         yield ""
-        yield '#include "consts.h"'
+        yield '#include "consts_avx2.h"'
         yield ""
         yield "/*"
         yield " * Table of zeta values used in the AVX2 NTTs"
@@ -2429,8 +2429,8 @@ def gen_avx2_zeta_file():
         yield "#endif"
         yield ""
 
-    update_file("dev/x86_64/src/consts.c", "\n".join(gen_c()))
-    update_file("dev/x86_64/src/consts.h", "\n".join(gen_h()))
+    update_file("dev/x86_64/src/consts_avx2.c", "\n".join(gen_c()))
+    update_file("dev/x86_64/src/consts_avx2.h", "\n".join(gen_h()))
 
 
 def gen_riscv64_root_of_unity_for_block(layer, block, inv=False):
@@ -2563,7 +2563,7 @@ def gen_riscv64_zeta_files():
 
 
 # The PPC64LE backend stores its twiddle factors in the `mlk_ppc_qdata`
-# table in `consts.c`. Unlike the reference `mlk_zetas` (which are in
+# table in `consts_ppc64le.c`. Unlike the reference `mlk_zetas` (which are in
 # Montgomery form), these are the reduced zetas `z = root^idx mod q`:
 # the backend multiplies by a zeta via Barrett, not Montgomery,
 # multiplication, so each zeta is stored alongside its Barrett twist
@@ -2681,11 +2681,11 @@ def gen_ppc64le_base_constants():
 
 
 def gen_ppc64le_zeta_files():
-    """Generate the PPC64LE constant table (consts.c) and its offsets (consts.h).
+    """Generate the PPC64LE constant table (consts_ppc64le.c) and its offsets (consts_ppc64le.h).
 
     Both copies are rendered from the same data: the dev copy keeps per-region
     annotations, the mlkem copy is the inlined, unannotated array (like the
-    x86_64 backend). synchronize skips consts.c (see SYNC_SKIP_FILES)."""
+    x86_64 backend). synchronize skips consts_ppc64le.c (see SYNC_SKIP_FILES)."""
 
     LANES = 8  # halfwords per broadcast vector
 
@@ -2734,11 +2734,11 @@ def gen_ppc64le_zeta_files():
         yield "#if defined(MLK_ARITH_BACKEND_PPC64LE_DEFAULT) && \\"
         yield "    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)"
         yield ""
-        yield '#include "consts.h"'
+        yield '#include "consts_ppc64le.h"'
         yield ""
         yield "/*"
         yield " * Constant table for the PPC64LE NTT/invNTT."
-        yield " * For the layout, see the offset macros in consts.h."
+        yield " * For the layout, see the offset macros in consts_ppc64le.h."
         yield " */"
 
     def gen_c_epilogue():
@@ -2780,8 +2780,8 @@ def gen_ppc64le_zeta_files():
 
     def gen_h():
         yield from gen_header()
-        yield "#ifndef MLK_DEV_PPC64LE_SRC_CONSTS_H"
-        yield "#define MLK_DEV_PPC64LE_SRC_CONSTS_H"
+        yield "#ifndef MLK_DEV_PPC64LE_SRC_CONSTS_PPC64LE_H"
+        yield "#define MLK_DEV_PPC64LE_SRC_CONSTS_PPC64LE_H"
         yield '#include "../../../common.h"'
         yield ""
         yield "/* Byte offsets into the constant table */"
@@ -2793,14 +2793,16 @@ def gen_ppc64le_zeta_files():
         yield emit_c_array_decl("const int16_t", "mlk_ppc_qdata", total)
         yield "#endif /* !__ASSEMBLER__ */"
         yield ""
-        yield "#endif /* !MLK_DEV_PPC64LE_SRC_CONSTS_H */"
+        yield "#endif /* !MLK_DEV_PPC64LE_SRC_CONSTS_PPC64LE_H */"
         yield ""
 
-    # consts.c is written to both trees here (synchronize skips it); consts.h
+    # consts_ppc64le.c is written to both trees here (synchronize skips it); consts_ppc64le.h
     # is written to dev only and mirrored by synchronize (with guard rewrite).
-    update_file("dev/ppc64le/src/consts.c", "\n".join(gen_c_dev()))
-    update_file("mlkem/src/native/ppc64le/src/consts.c", "\n".join(gen_c_mlkem()))
-    update_file("dev/ppc64le/src/consts.h", "\n".join(gen_h()))
+    update_file("dev/ppc64le/src/consts_ppc64le.c", "\n".join(gen_c_dev()))
+    update_file(
+        "mlkem/src/native/ppc64le/src/consts_ppc64le.c", "\n".join(gen_c_mlkem())
+    )
+    update_file("dev/ppc64le/src/consts_ppc64le.h", "\n".join(gen_h()))
 
 
 def get_c_source_files(main_only=False, core_only=False, strip_mlkem=False):
@@ -4242,18 +4244,18 @@ def synchronize_backends(
     if delete is False:
         # We may switch the AArch64 arithmetic backend, so adjust the metadata file
         update_via_copy(
-            f"dev/aarch64_{ty}/meta.h",
-            "mlkem/src/native/aarch64/meta.h",
+            f"dev/aarch64_{ty}/backend_aarch64.h",
+            "mlkem/src/native/aarch64/backend_aarch64.h",
             transform=lambda c: adjust_header_guard_for_filename(
-                c, "mlkem/src/native/aarch64/meta.h"
+                c, "mlkem/src/native/aarch64/backend_aarch64.h"
             ),
         )
 
         update_via_copy(
-            "dev/x86_64/meta.h",
-            "mlkem/src/native/x86_64/meta.h",
+            "dev/x86_64/backend_x86_64.h",
+            "mlkem/src/native/x86_64/backend_x86_64.h",
             transform=lambda c: adjust_header_guard_for_filename(
-                c, "mlkem/src/native/x86_64/meta.h"
+                c, "mlkem/src/native/x86_64/backend_x86_64.h"
             ),
         )
 

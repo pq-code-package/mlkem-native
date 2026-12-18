@@ -9,7 +9,7 @@
 
 #include "../../../common.h"
 #include "compress_consts.h"
-#include "consts.h"
+#include "consts_avx2.h"
 
 #define MLK_AVX2_REJ_UNIFORM_BUFLEN \
   (3 * 168) /* REJ_UNIFORM_NBLOCKS * SHAKE128_RATE */

@@ -9,8 +9,8 @@
  *          Do not modify it directly.
  */
 
-#ifndef MLK_DEV_X86_64_SRC_CONSTS_H
-#define MLK_DEV_X86_64_SRC_CONSTS_H
+#ifndef MLK_NATIVE_X86_64_SRC_CONSTS_AVX2_H
+#define MLK_NATIVE_X86_64_SRC_CONSTS_AVX2_H
 #include "../../../common.h"
 #define MLK_AVX2_BACKEND_DATA_OFFSET_REVIDXB 0
 #define MLK_AVX2_BACKEND_DATA_OFFSET_REVIDXD 16
@@ -22,4 +22,4 @@
 MLK_INTERNAL_DATA_DECLARATION const int16_t mlk_qdata[624];
 #endif
 
-#endif /* !MLK_DEV_X86_64_SRC_CONSTS_H */
+#endif /* !MLK_NATIVE_X86_64_SRC_CONSTS_AVX2_H */

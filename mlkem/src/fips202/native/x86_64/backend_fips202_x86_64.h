@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
  */
 
-#ifndef MLK_DEV_FIPS202_X86_64_AUTO_H
-#define MLK_DEV_FIPS202_X86_64_AUTO_H
+#ifndef MLK_FIPS202_NATIVE_X86_64_BACKEND_FIPS202_X86_64_H
+#define MLK_FIPS202_NATIVE_X86_64_BACKEND_FIPS202_X86_64_H
 /* Default FIPS202 assembly profile for x86_64 systems */
 
 /*
@@ -44,4 +44,4 @@
 #include "keccak_f1600_x4_avx2.h"
 #endif
 
-#endif /* !MLK_DEV_FIPS202_X86_64_AUTO_H */
+#endif /* !MLK_FIPS202_NATIVE_X86_64_BACKEND_FIPS202_X86_64_H */

@@ -12,7 +12,7 @@
 #define MLK_FIPS202_AARCH64_NEED_X1_SCALAR
 
 #if !defined(__ASSEMBLER__)
-#include "../api.h"
+#include "../backend_fips202_api.h"
 #include "src/fips202_native_aarch64.h"
 MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int mlk_keccak_f1600_x1_native(uint64_t *state)
