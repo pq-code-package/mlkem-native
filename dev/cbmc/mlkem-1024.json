@@ -5308,7 +5308,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5317,7 +5317,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5326,7 +5326,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5335,7 +5335,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5344,7 +5344,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5353,8 +5353,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 4,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 1,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5363,7 +5363,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5372,8 +5372,8 @@
       "default": true,
       "exploratory": false,
       "unit": "seconds",
-      "value": 4,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 6,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5382,7 +5382,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5391,7 +5391,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5400,7 +5400,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5409,7 +5409,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5418,8 +5418,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 3,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 4,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once",
@@ -5428,7 +5428,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_absorb_once_x4",
@@ -5566,7 +5566,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5575,7 +5575,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5584,7 +5584,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5593,7 +5593,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5602,7 +5602,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5611,8 +5611,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 11,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 12,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5621,7 +5621,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5630,8 +5630,8 @@
       "default": true,
       "exploratory": false,
       "unit": "seconds",
-      "value": 11,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 8,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5640,7 +5640,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5649,7 +5649,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5658,7 +5658,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5667,7 +5667,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5676,8 +5676,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 35,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 38,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeeze_once",
@@ -5686,7 +5686,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5695,7 +5695,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5704,7 +5704,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5713,7 +5713,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5722,7 +5722,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5731,7 +5731,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5740,8 +5740,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 39,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 51,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5750,7 +5750,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5760,7 +5760,7 @@
       "exploratory": false,
       "unit": "seconds",
       "value": 10,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5769,7 +5769,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5778,8 +5778,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 21,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 22,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5788,7 +5788,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5797,7 +5797,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5806,7 +5806,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks",
@@ -5815,7 +5815,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_keccak_squeezeblocks_x4",
@@ -14467,7 +14467,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14476,7 +14476,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14485,7 +14485,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14494,7 +14494,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14503,7 +14503,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14512,8 +14512,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 5,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 4,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14522,7 +14522,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14531,8 +14531,8 @@
       "default": true,
       "exploratory": false,
       "unit": "seconds",
-      "value": 35,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 39,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14541,7 +14541,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14550,7 +14550,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14559,7 +14559,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14568,7 +14568,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14578,7 +14578,7 @@
       "exploratory": false,
       "unit": "seconds",
       "value": 2,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform",
@@ -14587,7 +14587,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_poly_rej_uniform_x4",
@@ -19240,7 +19240,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_sha3_256",
@@ -19249,7 +19249,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_sha3_256",
@@ -19258,7 +19258,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_sha3_256",
@@ -19267,7 +19267,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_sha3_256",
@@ -19276,7 +19276,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_sha3_256",
@@ -19285,8 +19285,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 4,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 1,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_sha3_256",
@@ -19295,404 +19295,404 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_sha3_256",
       "dm": "LP64",
       "solver": "bitwuzla",
       "default": true,
+      "exploratory": false,
+      "unit": "seconds",
+      "value": 3,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_256",
+      "dm": "LP64",
+      "solver": "cadical",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_256",
+      "dm": "LP64",
+      "solver": "cvc5_arrays_exp",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_256",
+      "dm": "LP64",
+      "solver": "cvc5_enum_inst",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_256",
+      "dm": "LP64",
+      "solver": "cvc5_mbqi_enum",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_256",
+      "dm": "LP64",
+      "solver": "z3",
+      "default": false,
+      "exploratory": false,
+      "unit": "seconds",
+      "value": 2,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_256",
+      "dm": "LP64",
+      "solver": "z3_smt_only",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "ILP32",
+      "solver": "bitwuzla",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "ILP32",
+      "solver": "cadical",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "ILP32",
+      "solver": "cvc5_arrays_exp",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "ILP32",
+      "solver": "cvc5_enum_inst",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "ILP32",
+      "solver": "cvc5_mbqi_enum",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "ILP32",
+      "solver": "z3",
+      "default": false,
+      "exploratory": false,
+      "unit": "seconds",
+      "value": 3,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "ILP32",
+      "solver": "z3_smt_only",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "LP64",
+      "solver": "bitwuzla",
+      "default": true,
+      "exploratory": false,
+      "unit": "seconds",
+      "value": 1,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "LP64",
+      "solver": "cadical",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "LP64",
+      "solver": "cvc5_arrays_exp",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "LP64",
+      "solver": "cvc5_enum_inst",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "LP64",
+      "solver": "cvc5_mbqi_enum",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "LP64",
+      "solver": "z3",
+      "default": false,
+      "exploratory": false,
+      "unit": "seconds",
+      "value": 1,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_sha3_512",
+      "dm": "LP64",
+      "solver": "z3_smt_only",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "ILP32",
+      "solver": "bitwuzla",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "ILP32",
+      "solver": "cadical",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "ILP32",
+      "solver": "cvc5_arrays_exp",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "ILP32",
+      "solver": "cvc5_enum_inst",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "ILP32",
+      "solver": "cvc5_mbqi_enum",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "ILP32",
+      "solver": "z3",
+      "default": false,
+      "exploratory": false,
+      "unit": "seconds",
+      "value": 3,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "ILP32",
+      "solver": "z3_smt_only",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "LP64",
+      "solver": "bitwuzla",
+      "default": true,
+      "exploratory": false,
+      "unit": "seconds",
+      "value": 3,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "LP64",
+      "solver": "cadical",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "LP64",
+      "solver": "cvc5_arrays_exp",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "LP64",
+      "solver": "cvc5_enum_inst",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "LP64",
+      "solver": "cvc5_mbqi_enum",
+      "default": false,
+      "exploratory": false,
+      "status": "omitted",
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
+    },
+    {
+      "name": "mlk_shake128_absorb_once",
+      "dm": "LP64",
+      "solver": "z3",
+      "default": false,
       "exploratory": false,
       "unit": "seconds",
       "value": 6,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_256",
-      "dm": "LP64",
-      "solver": "cadical",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_256",
-      "dm": "LP64",
-      "solver": "cvc5_arrays_exp",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_256",
-      "dm": "LP64",
-      "solver": "cvc5_enum_inst",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_256",
-      "dm": "LP64",
-      "solver": "cvc5_mbqi_enum",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_256",
-      "dm": "LP64",
-      "solver": "z3",
-      "default": false,
-      "exploratory": false,
-      "unit": "seconds",
-      "value": 5,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_256",
+      "name": "mlk_shake128_absorb_once",
       "dm": "LP64",
       "solver": "z3_smt_only",
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "ILP32",
       "solver": "bitwuzla",
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "ILP32",
       "solver": "cadical",
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "ILP32",
       "solver": "cvc5_arrays_exp",
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "ILP32",
       "solver": "cvc5_enum_inst",
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "ILP32",
       "solver": "cvc5_mbqi_enum",
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "ILP32",
       "solver": "z3",
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 4,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 3,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "ILP32",
       "solver": "z3_smt_only",
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
-      "name": "mlk_sha3_512",
+      "name": "mlk_shake128_squeezeblocks",
       "dm": "LP64",
       "solver": "bitwuzla",
       "default": true,
-      "exploratory": false,
-      "unit": "seconds",
-      "value": 4,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_512",
-      "dm": "LP64",
-      "solver": "cadical",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_512",
-      "dm": "LP64",
-      "solver": "cvc5_arrays_exp",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_512",
-      "dm": "LP64",
-      "solver": "cvc5_enum_inst",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_512",
-      "dm": "LP64",
-      "solver": "cvc5_mbqi_enum",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_512",
-      "dm": "LP64",
-      "solver": "z3",
-      "default": false,
       "exploratory": false,
       "unit": "seconds",
       "value": 1,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_sha3_512",
-      "dm": "LP64",
-      "solver": "z3_smt_only",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "ILP32",
-      "solver": "bitwuzla",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "ILP32",
-      "solver": "cadical",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "ILP32",
-      "solver": "cvc5_arrays_exp",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "ILP32",
-      "solver": "cvc5_enum_inst",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "ILP32",
-      "solver": "cvc5_mbqi_enum",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "ILP32",
-      "solver": "z3",
-      "default": false,
-      "exploratory": false,
-      "unit": "seconds",
-      "value": 3,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "ILP32",
-      "solver": "z3_smt_only",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "LP64",
-      "solver": "bitwuzla",
-      "default": true,
-      "exploratory": false,
-      "unit": "seconds",
-      "value": 5,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "LP64",
-      "solver": "cadical",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "LP64",
-      "solver": "cvc5_arrays_exp",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "LP64",
-      "solver": "cvc5_enum_inst",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "LP64",
-      "solver": "cvc5_mbqi_enum",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "LP64",
-      "solver": "z3",
-      "default": false,
-      "exploratory": false,
-      "unit": "seconds",
-      "value": 3,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_absorb_once",
-      "dm": "LP64",
-      "solver": "z3_smt_only",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "ILP32",
-      "solver": "bitwuzla",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "ILP32",
-      "solver": "cadical",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "ILP32",
-      "solver": "cvc5_arrays_exp",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "ILP32",
-      "solver": "cvc5_enum_inst",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "ILP32",
-      "solver": "cvc5_mbqi_enum",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "ILP32",
-      "solver": "z3",
-      "default": false,
-      "exploratory": false,
-      "unit": "seconds",
-      "value": 5,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "ILP32",
-      "solver": "z3_smt_only",
-      "default": false,
-      "exploratory": false,
-      "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
-    },
-    {
-      "name": "mlk_shake128_squeezeblocks",
-      "dm": "LP64",
-      "solver": "bitwuzla",
-      "default": true,
-      "exploratory": false,
-      "unit": "seconds",
-      "value": 2,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake128_squeezeblocks",
@@ -19701,7 +19701,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake128_squeezeblocks",
@@ -19710,7 +19710,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake128_squeezeblocks",
@@ -19719,7 +19719,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake128_squeezeblocks",
@@ -19728,7 +19728,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake128_squeezeblocks",
@@ -19738,7 +19738,7 @@
       "exploratory": false,
       "unit": "seconds",
       "value": 2,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake128_squeezeblocks",
@@ -19747,7 +19747,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake128x4_absorb_once",
@@ -20014,7 +20014,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20023,7 +20023,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20032,7 +20032,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20041,7 +20041,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20050,7 +20050,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20059,8 +20059,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 3,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 2,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20069,7 +20069,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20078,8 +20078,8 @@
       "default": true,
       "exploratory": false,
       "unit": "seconds",
-      "value": 3,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 1,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20088,7 +20088,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20097,7 +20097,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20106,7 +20106,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20115,7 +20115,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20124,8 +20124,8 @@
       "default": false,
       "exploratory": false,
       "unit": "seconds",
-      "value": 3,
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "value": 1,
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256",
@@ -20134,7 +20134,7 @@
       "default": false,
       "exploratory": false,
       "status": "omitted",
-      "source_commit": "55394eb6171d3e94b9b258b60aefa90bae3636cb"
+      "source_commit": "2ec8aa76e2dbf1676ecbebaecf87474f44007e2e"
     },
     {
       "name": "mlk_shake256x4",
