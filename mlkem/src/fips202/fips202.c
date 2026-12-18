@@ -234,7 +234,7 @@ void mlk_shake256(uint8_t *output, size_t outlen, const uint8_t *input,
 MLK_INTERNAL_API
 void mlk_sha3_256(uint8_t *output, const uint8_t *input, size_t inlen)
 {
-  uint64_t ctx[25];
+  MLK_ALIGN uint64_t ctx[25];
   /* Absorb input */
   mlk_keccak_absorb_once(ctx, SHA3_256_RATE, input, inlen, 0x06);
   /* Squeeze output */
@@ -247,7 +247,7 @@ void mlk_sha3_256(uint8_t *output, const uint8_t *input, size_t inlen)
 MLK_INTERNAL_API
 void mlk_sha3_512(uint8_t *output, const uint8_t *input, size_t inlen)
 {
-  uint64_t ctx[25];
+  MLK_ALIGN uint64_t ctx[25];
   /* Absorb input */
   mlk_keccak_absorb_once(ctx, SHA3_512_RATE, input, inlen, 0x06);
   /* Squeeze output */
