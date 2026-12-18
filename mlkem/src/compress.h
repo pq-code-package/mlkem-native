@@ -47,6 +47,7 @@
  *
  * @return Compressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_scalar_compress_d1(int16_t u)
 __contract__(
   requires(0 <= u && u <= MLKEM_Q - 1)
@@ -90,6 +91,7 @@ __contract__(
  *
  * @return Compressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_scalar_compress_d4(int16_t u)
 __contract__(
   requires(0 <= u && u <= MLKEM_Q - 1)
@@ -124,6 +126,7 @@ __contract__(
  *
  * @return Decompressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int16_t mlk_scalar_decompress_d4(uint8_t u)
 __contract__(
   requires(0 <= u && u < 16)
@@ -156,6 +159,7 @@ __contract__(
  *
  * @return Compressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_scalar_compress_d5(int16_t u)
 __contract__(
   requires(0 <= u && u <= MLKEM_Q - 1)
@@ -190,6 +194,7 @@ __contract__(
  *
  * @return Decompressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int16_t mlk_scalar_decompress_d5(uint8_t u)
 __contract__(
   requires(0 <= u && u < 32)
@@ -222,6 +227,7 @@ __contract__(
  *
  * @return Compressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint16_t mlk_scalar_compress_d10(int16_t u)
 __contract__(
   requires(0 <= u && u <= MLKEM_Q - 1)
@@ -256,6 +262,7 @@ __contract__(
  *
  * @return Decompressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int16_t mlk_scalar_decompress_d10(uint16_t u)
 __contract__(
   requires(0 <= u && u < 1024)
@@ -288,6 +295,7 @@ __contract__(
  *
  * @return Compressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint16_t mlk_scalar_compress_d11(int16_t u)
 __contract__(
   requires(0 <= u && u <= MLKEM_Q - 1)
@@ -322,6 +330,7 @@ __contract__(
  *
  * @return Decompressed value.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int16_t mlk_scalar_decompress_d11(uint16_t u)
 __contract__(
   requires(0 <= u && u < 2048)
