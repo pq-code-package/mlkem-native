@@ -35,6 +35,8 @@ pub const MLK_ERR_INVALID_PK: c_int = -4;
 pub const MLK_ERR_INVALID_SK: c_int = -5;
 /// The C error code `MLK_ERR_PCT_FAIL`.
 pub const MLK_ERR_PCT_FAIL: c_int = -6;
+/// The C error code `MLK_ERR_FIPS202_FAIL`.
+pub const MLK_ERR_FIPS202_FAIL: c_int = -7;
 
 /// ML-KEM-512
 #[cfg(feature = "mlkem512")]
