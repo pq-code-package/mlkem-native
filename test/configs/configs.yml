@@ -540,7 +540,7 @@ configs:
         comment: "/* No need to set this -- we _are_ already in a custom config */"
 
   - path: test/configs/test_alloc_config.h
-    description: "Using custom allocation that can be made fail at specific invocation"
+    description: "Using custom allocation that can be made to fail at a specific invocation"
     defines:
       MLK_CONFIG_NAMESPACE_PREFIX: mlk
       MLK_CONFIG_CONTEXT_PARAMETER:
@@ -655,7 +655,7 @@ configs:
           #endif
 
   - path: test/configs/test_fips202_fail_config.h
-    description: "Using a custom FIPS202 implementation that can be made fail at specific invocation"
+    description: "Using a custom FIPS202 implementation that can be made to fail at a specific invocation"
     defines:
       MLK_CONFIG_NAMESPACE_PREFIX: mlk
       MLK_CONFIG_FIPS202_CUSTOM_HEADER: "\"../test/fips202_fail/fips202.h\""
