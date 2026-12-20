@@ -22,11 +22,6 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
 
-  - path: test/configs/serial_fips202_config.h
-    description: "Test configuration with serial FIPS202 only"
-    defines:
-      MLK_CONFIG_SERIAL_FIPS202_ONLY: true
-
   - path: test/configs/custom_randombytes_config.h
     description: "Test configuration with custom randombytes"
     defines:
