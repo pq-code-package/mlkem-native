@@ -170,14 +170,15 @@ runs:
       with:
         gh_token: ${{ inputs.gh_token }}
         platform: native
-        cflags: "-std=c11 -D_GNU_SOURCE -Itest -DMLK_CONFIG_FILE=\\\"configs/serial_fips202_config.h\\\" -fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all"
+        cflags: "-std=c11 -D_GNU_SOURCE -DMLK_CONFIG_SERIAL_FIPS202_ONLY -fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all"
         ldflags: "-fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all"
         func: true
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        extra_args: "--exclude-example bring_your_own_fips202_static" # Sets MLK_CONFIG_SERIAL_FIPS202_ONLY itself
+        alloc: true
         rng_fail: true
     - name: "Custom randombytes"
       if: ${{ inputs.tests == 'all' || contains(inputs.tests, 'custom-randombytes') }}
@@ -251,8 +252,8 @@ runs:
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        alloc: true
         rng_fail: true
     - name: "MLKEM_GEN_MATRIX_NBLOCKS=2"
       if: ${{ inputs.tests == 'all' || contains(inputs.tests, 'nblocks-2') }}
@@ -266,8 +267,8 @@ runs:
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        alloc: true
         rng_fail: true
     - name: "MLKEM_GEN_MATRIX_NBLOCKS=4"
       if: ${{ inputs.tests == 'all' || contains(inputs.tests, 'nblocks-4') }}
@@ -281,8 +282,8 @@ runs:
         kat: true
         acvp: true
         opt: ${{ inputs.opt }}
-        examples: false # Some examples use a custom config themselves
-        alloc: false # Requires custom config
+        examples: true
+        alloc: true
         rng_fail: true
     - name: "Keygen-only API"
       if: ${{ inputs.tests == 'all' || contains(inputs.tests, 'keygen-only') }}
