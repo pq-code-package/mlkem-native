@@ -6,6 +6,10 @@ ALLOC_CFLAGS = \
     $(CFLAGS) \
     /D MLK_CONFIG_FILE="\"../test/configs/test_alloc_config.h\""
 
+FIPS202_FAIL_CFLAGS = \
+    $(CFLAGS) \
+    /D MLK_CONFIG_FILE="\"../test/configs/test_fips202_fail_config.h\""
+
 OBJ_FILES = .\mlkem\*.obj \
             .\mlkem\fips202\*.obj
 
@@ -27,6 +31,13 @@ OBJ_FILES_768_ALLOC = $(MLKEM768_BUILD_DIR)\alloc\mlkem\*.obj \
                       $(MLKEM768_BUILD_DIR)\alloc\mlkem\fips202\*.obj
 OBJ_FILES_1024_ALLOC = $(MLKEM1024_BUILD_DIR)\alloc\mlkem\*.obj \
                        $(MLKEM1024_BUILD_DIR)\alloc\mlkem\fips202\*.obj
+
+OBJ_FILES_512_FIPS202_FAIL = $(MLKEM512_BUILD_DIR)\fips202_fail\mlkem\*.obj \
+                             $(MLKEM512_BUILD_DIR)\fips202_fail\mlkem\fips202\*.obj
+OBJ_FILES_768_FIPS202_FAIL = $(MLKEM768_BUILD_DIR)\fips202_fail\mlkem\*.obj \
+                             $(MLKEM768_BUILD_DIR)\fips202_fail\mlkem\fips202\*.obj
+OBJ_FILES_1024_FIPS202_FAIL = $(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem\*.obj \
+                              $(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem\fips202\*.obj
 
 # NOTE: We currently only build code for non-opt code, as we haven't yet made the assembly compatible on Windows
 !IFNDEF OPT
@@ -114,6 +125,45 @@ OPT = 0
 {test\src}.c{$(MLKEM1024_BUILD_DIR)\test\alloc}.obj::
     @if NOT EXIST $(MLKEM1024_BUILD_DIR)\test\alloc mkdir $(MLKEM1024_BUILD_DIR)\test\alloc
     $(CC) $(ALLOC_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=1024 /c /Fo$(MLKEM1024_BUILD_DIR)\test\alloc\ $<
+
+# compilation for mlkem512 fips202_fail test
+{mlkem\src}.c{$(MLKEM512_BUILD_DIR)\fips202_fail\mlkem}.obj::
+    @if NOT EXIST $(MLKEM512_BUILD_DIR)\fips202_fail\mlkem mkdir $(MLKEM512_BUILD_DIR)\fips202_fail\mlkem
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=512 /c /Fo$(MLKEM512_BUILD_DIR)\fips202_fail\mlkem\ $<
+
+{mlkem\src\fips202}.c{$(MLKEM512_BUILD_DIR)\fips202_fail\mlkem\fips202}.obj::
+    @if NOT EXIST $(MLKEM512_BUILD_DIR)\fips202_fail\mlkem\fips202 mkdir $(MLKEM512_BUILD_DIR)\fips202_fail\mlkem\fips202
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=512 /c /Fo$(MLKEM512_BUILD_DIR)\fips202_fail\mlkem\fips202\ $<
+
+{test\src}.c{$(MLKEM512_BUILD_DIR)\test\fips202_fail}.obj::
+    @if NOT EXIST $(MLKEM512_BUILD_DIR)\test\fips202_fail mkdir $(MLKEM512_BUILD_DIR)\test\fips202_fail
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=512 /c /Fo$(MLKEM512_BUILD_DIR)\test\fips202_fail\ $<
+
+# compilation for mlkem768 fips202_fail test
+{mlkem\src}.c{$(MLKEM768_BUILD_DIR)\fips202_fail\mlkem}.obj::
+    @if NOT EXIST $(MLKEM768_BUILD_DIR)\fips202_fail\mlkem mkdir $(MLKEM768_BUILD_DIR)\fips202_fail\mlkem
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=768 /c /Fo$(MLKEM768_BUILD_DIR)\fips202_fail\mlkem\ $<
+
+{mlkem\src\fips202}.c{$(MLKEM768_BUILD_DIR)\fips202_fail\mlkem\fips202}.obj::
+    @if NOT EXIST $(MLKEM768_BUILD_DIR)\fips202_fail\mlkem\fips202 mkdir $(MLKEM768_BUILD_DIR)\fips202_fail\mlkem\fips202
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=768 /c /Fo$(MLKEM768_BUILD_DIR)\fips202_fail\mlkem\fips202\ $<
+
+{test\src}.c{$(MLKEM768_BUILD_DIR)\test\fips202_fail}.obj::
+    @if NOT EXIST $(MLKEM768_BUILD_DIR)\test\fips202_fail mkdir $(MLKEM768_BUILD_DIR)\test\fips202_fail
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=768 /c /Fo$(MLKEM768_BUILD_DIR)\test\fips202_fail\ $<
+
+# compilation for mlkem1024 fips202_fail test
+{mlkem\src}.c{$(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem}.obj::
+    @if NOT EXIST $(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem mkdir $(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=1024 /c /Fo$(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem\ $<
+
+{mlkem\src\fips202}.c{$(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem\fips202}.obj::
+    @if NOT EXIST $(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem\fips202 mkdir $(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem\fips202
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=1024 /c /Fo$(MLKEM1024_BUILD_DIR)\fips202_fail\mlkem\fips202\ $<
+
+{test\src}.c{$(MLKEM1024_BUILD_DIR)\test\fips202_fail}.obj::
+    @if NOT EXIST $(MLKEM1024_BUILD_DIR)\test\fips202_fail mkdir $(MLKEM1024_BUILD_DIR)\test\fips202_fail
+    $(CC) $(FIPS202_FAIL_CFLAGS) /D MLK_CONFIG_PARAMETER_SET=1024 /c /Fo$(MLKEM1024_BUILD_DIR)\test\fips202_fail\ $<
 
 # compilation of acvp test for mlkem512
 {test\acvp}.c{$(MLKEM512_BUILD_DIR)\test\acvp}.obj::
@@ -220,6 +270,21 @@ test_alloc1024: $(OBJ_FILES_1024_ALLOC) $(MLKEM1024_BUILD_DIR)\test\alloc\test_a
     @if NOT EXIST $(MLKEM1024_BUILD_DIR)\bin mkdir $(MLKEM1024_BUILD_DIR)\bin
     $(CC) $(CFLAGS) /D MLK_CONFIG_PARAMETER_SET=1024 /Fe$(MLKEM1024_BUILD_DIR)\bin\test_alloc1024 $** /link
 
+# compile fips202_fail test for mlkem512
+test_fips202_fail512: $(OBJ_FILES_512_FIPS202_FAIL) $(MLKEM512_BUILD_DIR)\test\fips202_fail\test_fips202_fail.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
+    @if NOT EXIST $(MLKEM512_BUILD_DIR)\bin mkdir $(MLKEM512_BUILD_DIR)\bin
+    $(CC) $(CFLAGS) /D MLK_CONFIG_PARAMETER_SET=512 /Fe$(MLKEM512_BUILD_DIR)\bin\test_fips202_fail512 $** /link
+
+# compile fips202_fail test for mlkem768
+test_fips202_fail768: $(OBJ_FILES_768_FIPS202_FAIL) $(MLKEM768_BUILD_DIR)\test\fips202_fail\test_fips202_fail.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
+    @if NOT EXIST $(MLKEM768_BUILD_DIR)\bin mkdir $(MLKEM768_BUILD_DIR)\bin
+    $(CC) $(CFLAGS) /D MLK_CONFIG_PARAMETER_SET=768 /Fe$(MLKEM768_BUILD_DIR)\bin\test_fips202_fail768 $** /link
+
+# compile fips202_fail test for mlkem1024
+test_fips202_fail1024: $(OBJ_FILES_1024_FIPS202_FAIL) $(MLKEM1024_BUILD_DIR)\test\fips202_fail\test_fips202_fail.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
+    @if NOT EXIST $(MLKEM1024_BUILD_DIR)\bin mkdir $(MLKEM1024_BUILD_DIR)\bin
+    $(CC) $(CFLAGS) /D MLK_CONFIG_PARAMETER_SET=1024 /Fe$(MLKEM1024_BUILD_DIR)\bin\test_fips202_fail1024 $** /link
+
 # compile wycheproof test for mlkem512
 wycheproof_mlkem512: $(OBJ_FILES_512) $(MLKEM512_BUILD_DIR)\test\wycheproof\wycheproof_mlkem.obj $(BUILD_DIR)\randombytes\notrandombytes.obj
     @if NOT EXIST $(MLKEM512_BUILD_DIR)\bin mkdir $(MLKEM512_BUILD_DIR)\bin
@@ -267,7 +332,12 @@ run_alloc: test_alloc512 test_alloc768 test_alloc1024
     $(MLKEM768_BUILD_DIR)\bin\test_alloc768.exe
     $(MLKEM1024_BUILD_DIR)\bin\test_alloc1024.exe
 
-test: run_func run_rng_fail run_alloc run_acvp run_kat run_wycheproof
+run_fips202_fail: test_fips202_fail512 test_fips202_fail768 test_fips202_fail1024
+    $(MLKEM512_BUILD_DIR)\bin\test_fips202_fail512.exe
+    $(MLKEM768_BUILD_DIR)\bin\test_fips202_fail768.exe
+    $(MLKEM1024_BUILD_DIR)\bin\test_fips202_fail1024.exe
+
+test: run_func run_rng_fail run_alloc run_fips202_fail run_acvp run_kat run_wycheproof
     @echo   Everything checks fine!
 
 quickcheck: test
