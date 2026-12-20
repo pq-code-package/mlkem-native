@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797764406987,
+  "lastUpdate": 1797764872826,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -96085,6 +96085,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-KEM-1024 decaps",
             "value": 170730,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": true,
+          "id": "0f6924149d0574e846bc953b191242675be690b7",
+          "message": "CBMC: Use CaDiCaL as second solver for poly_rej_uniform_x4\n\nPort the optional constant ranges for forall, array_bound and\narray_abs_bound from mldsa-native, so CaDiCaL can expand quantifiers\nwith a variable upper bound. Use them in the mlk_rej_uniform contract\nand the mlk_poly_rej_uniform_x4 loop invariants, and replace\ncvc5_enum_inst, which now exceeds the 1800s timeout, with CaDiCaL.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-20T09:13:18Z",
+          "tree_id": "406cdddf53bf39073cb93a2b06c343027136cf20",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/0f6924149d0574e846bc953b191242675be690b7"
+        },
+        "date": 1797764039968,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 53346,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 59146,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 73979,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 86998,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 93721,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 115705,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 131079,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 141022,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 170664,
             "unit": "cycles"
           }
         ]
