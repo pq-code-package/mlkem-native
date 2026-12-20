@@ -410,4 +410,4 @@ runs:
         # wrappers (which allocate the coins buffer), so it doesn't match the
         # deterministic-only allocation profile.
         alloc: false
-        fips202_fail: false
+        fips202_fail: true
