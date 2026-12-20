@@ -33,6 +33,10 @@ output buffers are left unmodified or zeroized. Whether a call fails must not de
 of its input and output buffers or of the FIPS-202 state, as these can be secret. It may depend on the lengths of
 the inputs and outputs, which are public.
 
+If `MLK_CONFIG_FIPS202_CAN_FAIL` is not set, return values of a custom implementation are ignored. To catch an
+implementation that returns error codes without setting `MLK_CONFIG_FIPS202_CAN_FAIL`, mlkem-native makes the compiler
+report any non-`void` return; GCC and clang report this only with `-Wpedantic`.
+
 mlkem-native calls `*_release()` exactly once after every `*_init()`, even if `*_init()` or a later call on the
 context failed; after a failure, `*_release()` is the only call made on that context. `*_release()` must be safe to
 call in whatever state the last call left the context, and must free all its resources.
