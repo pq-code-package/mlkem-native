@@ -94,7 +94,7 @@ __contract__(
  *
  * @param[out] r      Output buffer.
  * @param      target Requested number of 16-bit integers (uniform mod MLKEM_Q).
- *                    Must be <= 4096.
+ *                    Must be <= MLKEM_N.
  * @param      offset Number of 16-bit integers that have already been
  *                    sampled. Must be <= @p target.
  * @param[in]  buf    Input buffer (assumed to be uniform random bytes).

@@ -359,6 +359,9 @@ __contract__(
  * @param[out] pv   Output polynomial vector.
  * @param[out] e    Output polynomial vector.
  * @param[in]  seed Seed bytes for sampling.
+ *
+ * @return 0 on success, or MLK_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLK_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 #if !defined(MLK_CONFIG_NO_KEYPAIR_API)
 MLK_MUST_CHECK_RETURN_VALUE
@@ -414,6 +417,9 @@ cleanup:
  * @param[out] ep    Output polynomial vector.
  * @param[out] epp   Output polynomial.
  * @param[in]  coins Seed bytes for sampling.
+ *
+ * @return 0 on success, or MLK_ERR_FIPS202_FAIL if a custom FIPS202
+ *         implementation (MLK_CONFIG_FIPS202_CAN_FAIL) reported a failure.
  */
 #if !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
 MLK_MUST_CHECK_RETURN_VALUE
