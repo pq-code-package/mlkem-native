@@ -8,7 +8,7 @@ This document describes conventions shared by all public functions declared in [
 
 Functions returning `int` return `0` on success and a negative error code on failure. Error codes are enumerated as `MLK_ERR_XXX` constants in `mlkem_native.h`.
 
-Errors have different origins, and not all are fatal. `MLK_ERR_INVALID_PK` and `MLK_ERR_INVALID_SK` signal malformed key material, which is an expected outcome for untrusted input: the 'modulus check' (FIPS 203[^FIPS203], Section 7.2) rejecting a public key, or the 'hash check' (FIPS 203, Section 7.3) rejecting a private key. Other errors, such as `MLK_ERR_OUT_OF_MEMORY`, `MLK_ERR_RNG_FAIL`, or `MLK_ERR_PCT_FAIL` reported by key generation after a failed Pairwise Consistency Test (FIPS 203, Section 7.1), should never be observed in normal operation and hint at a deeper failure in the system.
+Errors have different origins, and not all are fatal. `MLK_ERR_INVALID_PK` and `MLK_ERR_INVALID_SK` signal malformed key material, which is an expected outcome for untrusted input: the 'modulus check' (FIPS 203[^FIPS203], Section 7.2) rejecting a public key, or the 'hash check' (FIPS 203, Section 7.3) rejecting a private key. Other errors, such as `MLK_ERR_OUT_OF_MEMORY`, `MLK_ERR_RNG_FAIL`, `MLK_ERR_FIPS202_FAIL`, or `MLK_ERR_PCT_FAIL` reported by key generation after a failed Pairwise Consistency Test (FIPS 203, Section 7.1), should never be observed in normal operation and hint at a deeper failure in the system.
 
 An invalid ciphertext is not an error. ML-KEM decapsulation uses implicit rejection, so decapsulating a malformed ciphertext succeeds and yields a pseudorandom shared secret.
 

@@ -399,7 +399,8 @@
  * depend on the lengths of the inputs and outputs, which are public.
  *
  * If this option is unset, the functions of the custom FIPS-202 API return
- * void and cannot fail.
+ * void and cannot fail. Return values are then ignored; a non-void return
+ * is reported by the compiler (GCC and clang only with -Wpedantic).
  *
  * This option has no effect if the FIPS-202 implementation shipped with
  * mlkem-native is used, as it never fails.
