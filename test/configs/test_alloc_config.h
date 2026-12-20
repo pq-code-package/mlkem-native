@@ -25,8 +25,8 @@
  */
 
 /*
- * Test configuration: Using custom allocation that can be made fail at specific
- * invocation
+ * Test configuration: Using custom allocation that can be made to fail at a
+ * specific invocation
  *
  * This configuration differs from the default mlkem/mlkem_native_config.h in
  * the following places:
