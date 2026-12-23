@@ -244,141 +244,46 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x03; 0xe5; 0x20; 0x25; 0xe8; 0x96;
                            (* VPTERNLOGQ (%_% ymm29) (%_% ymm19) (%_% ymm24) (Imm8 (word 150))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xca; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm0) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x95; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm10) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x95; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x95; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcb; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm1) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm6) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xb5; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xb5; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xb5; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcc; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xad; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xad; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm12) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xad; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xad; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm22) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcd; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xa5; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm3) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xa5; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xa5; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm13) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xc9; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x9d; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm9) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm14) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm19) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x03; 0x9d; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x24;
-                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x03;
-                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x29;
-                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x12;
-                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x01;
-                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xca; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x95; 0x20; 0xef; 0xf7;
+                           (* VPXORQ (%_% ymm30) (%_% ymm29) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcc; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xad; 0x20; 0xef; 0xd7;
+                           (* VPXORQ (%_% ymm26) (%_% ymm26) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xc9; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x9d; 0x20; 0xef; 0xe7;
+                           (* VPXORQ (%_% ymm28) (%_% ymm28) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcb; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xb5; 0x20; 0xef; 0xcf;
+                           (* VPXORQ (%_% ymm25) (%_% ymm25) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcd; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xa5; 0x20; 0xef; 0xdf;
+                           (* VPXORQ (%_% ymm27) (%_% ymm27) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xfd; 0x28; 0xef; 0xc6;
+                           (* VPXORQ (%_% ymm0) (%_% ymm0) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xcd; 0x28; 0xef; 0xf1;
+                           (* VPXORQ (%_% ymm6) (%_% ymm6) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x9d; 0x28; 0xef; 0xe2;
+                           (* VPXORQ (%_% ymm12) (%_% ymm12) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xed; 0x20; 0xef; 0xd3;
+                           (* VPXORQ (%_% ymm18) (%_% ymm18) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xbd; 0x20; 0xef; 0xc4;
+                           (* VPXORQ (%_% ymm24) (%_% ymm24) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
   0x62; 0xf1; 0xcd; 0x28; 0x72; 0xce; 0x2c;
                            (* VPROLQ (%_% ymm6) (%_% ymm6) (Imm8 (word 44)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xa5; 0x28; 0x72; 0xcb; 0x0a;
-                           (* VPROLQ (%_% ymm11) (%_% ymm11) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xfd; 0x20; 0x72; 0xc8; 0x2d;
-                           (* VPROLQ (%_% ymm16) (%_% ymm16) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xd5; 0x20; 0x72; 0xcd; 0x02;
-                           (* VPROLQ (%_% ymm21) (%_% ymm21) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x3e;
-                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xc5; 0x28; 0x72; 0xcf; 0x06;
-                           (* VPROLQ (%_% ymm7) (%_% ymm7) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd1; 0x9d; 0x28; 0x72; 0xcc; 0x2b;
                            (* VPROLQ (%_% ymm12) (%_% ymm12) (Imm8 (word 43)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xf5; 0x20; 0x72; 0xc9; 0x0f;
-                           (* VPROLQ (%_% ymm17) (%_% ymm17) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xcd; 0x20; 0x72; 0xce; 0x3d;
-                           (* VPROLQ (%_% ymm22) (%_% ymm22) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x1c;
-                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xbd; 0x28; 0x72; 0xc8; 0x37;
-                           (* VPROLQ (%_% ymm8) (%_% ymm8) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x95; 0x28; 0x72; 0xcd; 0x19;
-                           (* VPROLQ (%_% ymm13) (%_% ymm13) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb1; 0xed; 0x20; 0x72; 0xca; 0x15;
                            (* VPROLQ (%_% ymm18) (%_% ymm18) (Imm8 (word 21)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xc5; 0x20; 0x72; 0xcf; 0x38;
-                           (* VPROLQ (%_% ymm23) (%_% ymm23) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x1b;
-                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xb5; 0x28; 0x72; 0xc9; 0x14;
-                           (* VPROLQ (%_% ymm9) (%_% ymm9) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x8d; 0x28; 0x72; 0xce; 0x27;
-                           (* VPROLQ (%_% ymm14) (%_% ymm14) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xe5; 0x20; 0x72; 0xcb; 0x08;
-                           (* VPROLQ (%_% ymm19) (%_% ymm19) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
   0x62; 0x91; 0xbd; 0x20; 0x72; 0xc8; 0x0e;
                            (* VPROLQ (%_% ymm24) (%_% ymm24) (Imm8 (word 14)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf0;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xe8;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xfe;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm6) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd3; 0xcd; 0x28; 0x25; 0xc4; 0xd2;
@@ -393,14 +298,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x13; 0xed; 0x20; 0x25; 0xe0; 0xd2;
                            (* VPTERNLOGQ (%_% ymm12) (%_% ymm18) (%_% ymm24) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xbd; 0x20; 0x25; 0xd6; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm24) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xbd; 0x20; 0x25; 0xd5; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm24) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x03; 0x8d; 0x20; 0x25; 0xc7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x03; 0x95; 0x20; 0x25; 0xc7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf3;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm3) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xe5; 0x28; 0xef; 0xdb;
+                           (* VPXORQ (%_% ymm3) (%_% ymm3) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xb5; 0x28; 0xef; 0xcc;
+                           (* VPXORQ (%_% ymm9) (%_% ymm9) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xad; 0x28; 0xef; 0xd6;
+                           (* VPXORQ (%_% ymm10) (%_% ymm10) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xfd; 0x20; 0xef; 0xc1;
+                           (* VPXORQ (%_% ymm16) (%_% ymm16) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xcd; 0x20; 0xef; 0xf2;
+                           (* VPXORQ (%_% ymm22) (%_% ymm22) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x1c;
+                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xb5; 0x28; 0x72; 0xc9; 0x14;
+                           (* VPROLQ (%_% ymm9) (%_% ymm9) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x03;
+                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xfd; 0x20; 0x72; 0xc8; 0x2d;
+                           (* VPROLQ (%_% ymm16) (%_% ymm16) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xcd; 0x20; 0x72; 0xce; 0x3d;
+                           (* VPROLQ (%_% ymm22) (%_% ymm22) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xeb;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm3) (Evex_deco Unmasked No_brc) *)
   0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf9;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm9) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd3; 0xb5; 0x28; 0x25; 0xda; 0xd2;
@@ -412,14 +337,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x33; 0xfd; 0x20; 0x25; 0xd6; 0xd2;
                            (* VPTERNLOGQ (%_% ymm10) (%_% ymm16) (%_% ymm22) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xcd; 0x20; 0x25; 0xc6; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm22) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xcd; 0x20; 0x25; 0xc5; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm22) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xf7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm22) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xf7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm22) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf1;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm1) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xf5; 0x28; 0xef; 0xc9;
+                           (* VPXORQ (%_% ymm1) (%_% ymm1) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xc5; 0x28; 0xef; 0xfa;
+                           (* VPXORQ (%_% ymm7) (%_% ymm7) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x95; 0x28; 0xef; 0xeb;
+                           (* VPXORQ (%_% ymm13) (%_% ymm13) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xe5; 0x20; 0xef; 0xdc;
+                           (* VPXORQ (%_% ymm19) (%_% ymm19) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xdd; 0x20; 0xef; 0xe6;
+                           (* VPXORQ (%_% ymm20) (%_% ymm20) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x01;
+                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xc5; 0x28; 0x72; 0xcf; 0x06;
+                           (* VPROLQ (%_% ymm7) (%_% ymm7) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x95; 0x28; 0x72; 0xcd; 0x19;
+                           (* VPROLQ (%_% ymm13) (%_% ymm13) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xe5; 0x20; 0x72; 0xcb; 0x08;
+                           (* VPROLQ (%_% ymm19) (%_% ymm19) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x12;
+                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xe9;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm1) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xff;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm7) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd3; 0xc5; 0x28; 0x25; 0xcd; 0xd2;
@@ -431,14 +376,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x33; 0xe5; 0x20; 0x25; 0xec; 0xd2;
                            (* VPTERNLOGQ (%_% ymm13) (%_% ymm19) (%_% ymm20) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xdd; 0x20; 0x25; 0xde; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm19) (%_% ymm20) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xdd; 0x20; 0x25; 0xdd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm19) (%_% ymm20) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xe7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xe7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf4;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm4) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xdd; 0x28; 0xef; 0xe4;
+                           (* VPXORQ (%_% ymm4) (%_% ymm4) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xd5; 0x28; 0xef; 0xee;
+                           (* VPXORQ (%_% ymm5) (%_% ymm5) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xa5; 0x28; 0xef; 0xd9;
+                           (* VPXORQ (%_% ymm11) (%_% ymm11) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xf5; 0x20; 0xef; 0xca;
+                           (* VPXORQ (%_% ymm17) (%_% ymm17) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xc5; 0x20; 0xef; 0xfb;
+                           (* VPXORQ (%_% ymm23) (%_% ymm23) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x1b;
+                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x24;
+                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xa5; 0x28; 0x72; 0xcb; 0x0a;
+                           (* VPROLQ (%_% ymm11) (%_% ymm11) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xf5; 0x20; 0x72; 0xc9; 0x0f;
+                           (* VPROLQ (%_% ymm17) (%_% ymm17) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xc5; 0x20; 0x72; 0xcf; 0x38;
+                           (* VPROLQ (%_% ymm23) (%_% ymm23) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xec;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm4) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xfd;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm5) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd3; 0xd5; 0x28; 0x25; 0xe3; 0xd2;
@@ -450,14 +415,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x33; 0xf5; 0x20; 0x25; 0xdf; 0xd2;
                            (* VPTERNLOGQ (%_% ymm11) (%_% ymm17) (%_% ymm23) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xc5; 0x20; 0x25; 0xce; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm23) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xc5; 0x20; 0x25; 0xcd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm23) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xff; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xff; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf2;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm2) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xed; 0x28; 0xef; 0xd2;
+                           (* VPXORQ (%_% ymm2) (%_% ymm2) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xbd; 0x28; 0xef; 0xc3;
+                           (* VPXORQ (%_% ymm8) (%_% ymm8) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x8d; 0x28; 0xef; 0xf4;
+                           (* VPXORQ (%_% ymm14) (%_% ymm14) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x85; 0x28; 0xef; 0xfe;
+                           (* VPXORQ (%_% ymm15) (%_% ymm15) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xd5; 0x20; 0xef; 0xe9;
+                           (* VPXORQ (%_% ymm21) (%_% ymm21) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x3e;
+                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xbd; 0x28; 0x72; 0xc8; 0x37;
+                           (* VPROLQ (%_% ymm8) (%_% ymm8) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x8d; 0x28; 0x72; 0xce; 0x27;
+                           (* VPROLQ (%_% ymm14) (%_% ymm14) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x29;
+                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xd5; 0x20; 0x72; 0xcd; 0x02;
+                           (* VPROLQ (%_% ymm21) (%_% ymm21) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xea;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm2) (Evex_deco Unmasked No_brc) *)
   0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf8;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm8) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd3; 0xbd; 0x28; 0x25; 0xd6; 0xd2;
@@ -469,11 +454,11 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x33; 0x85; 0x28; 0x25; 0xf5; 0xd2;
                            (* VPTERNLOGQ (%_% ymm14) (%_% ymm15) (%_% ymm21) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xd5; 0x20; 0x25; 0xfe; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm21) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x13; 0xd5; 0x20; 0x25; 0xfd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm21) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xef; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xef; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xc8;
                            (* VMOVDQA64 (%_% ymm25) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
@@ -515,141 +500,46 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x23; 0xc5; 0x20; 0x25; 0xed; 0x96;
                            (* VPTERNLOGQ (%_% ymm29) (%_% ymm23) (%_% ymm21) (Imm8 (word 150))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xca; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm0) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm3) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm1) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcb; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm6) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xb5; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm9) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xb5; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcc; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm12) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm10) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm13) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm14) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcd; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm19) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xa5; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xc9; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x03; 0x9d; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm22) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x24;
-                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x03;
-                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x29;
-                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x12;
-                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xcd; 0x28; 0x72; 0xce; 0x01;
-                           (* VPROLQ (%_% ymm6) (%_% ymm6) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xca; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x95; 0x20; 0xef; 0xf7;
+                           (* VPXORQ (%_% ymm30) (%_% ymm29) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcc; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xad; 0x20; 0xef; 0xd7;
+                           (* VPXORQ (%_% ymm26) (%_% ymm26) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xc9; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x9d; 0x20; 0xef; 0xe7;
+                           (* VPXORQ (%_% ymm28) (%_% ymm28) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcb; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xb5; 0x20; 0xef; 0xcf;
+                           (* VPXORQ (%_% ymm25) (%_% ymm25) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcd; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xa5; 0x20; 0xef; 0xdf;
+                           (* VPXORQ (%_% ymm27) (%_% ymm27) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xfd; 0x28; 0xef; 0xc6;
+                           (* VPXORQ (%_% ymm0) (%_% ymm0) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xb5; 0x28; 0xef; 0xc9;
+                           (* VPXORQ (%_% ymm9) (%_% ymm9) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x95; 0x28; 0xef; 0xea;
+                           (* VPXORQ (%_% ymm13) (%_% ymm13) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xf5; 0x20; 0xef; 0xcb;
+                           (* VPXORQ (%_% ymm17) (%_% ymm17) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xd5; 0x20; 0xef; 0xec;
+                           (* VPXORQ (%_% ymm21) (%_% ymm21) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd1; 0xb5; 0x28; 0x72; 0xc9; 0x2c;
                            (* VPROLQ (%_% ymm9) (%_% ymm9) (Imm8 (word 44)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xc5; 0x28; 0x72; 0xcf; 0x0a;
-                           (* VPROLQ (%_% ymm7) (%_% ymm7) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x2d;
-                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xbd; 0x28; 0x72; 0xc8; 0x02;
-                           (* VPROLQ (%_% ymm8) (%_% ymm8) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x9d; 0x28; 0x72; 0xcc; 0x3e;
-                           (* VPROLQ (%_% ymm12) (%_% ymm12) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x06;
-                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd1; 0x95; 0x28; 0x72; 0xcd; 0x2b;
                            (* VPROLQ (%_% ymm13) (%_% ymm13) (Imm8 (word 43)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xa5; 0x28; 0x72; 0xcb; 0x0f;
-                           (* VPROLQ (%_% ymm11) (%_% ymm11) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x8d; 0x28; 0x72; 0xce; 0x3d;
-                           (* VPROLQ (%_% ymm14) (%_% ymm14) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xed; 0x20; 0x72; 0xca; 0x1c;
-                           (* VPROLQ (%_% ymm18) (%_% ymm18) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xfd; 0x20; 0x72; 0xc8; 0x37;
-                           (* VPROLQ (%_% ymm16) (%_% ymm16) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xe5; 0x20; 0x72; 0xcb; 0x19;
-                           (* VPROLQ (%_% ymm19) (%_% ymm19) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb1; 0xf5; 0x20; 0x72; 0xc9; 0x15;
                            (* VPROLQ (%_% ymm17) (%_% ymm17) (Imm8 (word 21)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x38;
-                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0xbd; 0x20; 0x72; 0xc8; 0x1b;
-                           (* VPROLQ (%_% ymm24) (%_% ymm24) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xcd; 0x20; 0x72; 0xce; 0x14;
-                           (* VPROLQ (%_% ymm22) (%_% ymm22) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x27;
-                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xc5; 0x20; 0x72; 0xcf; 0x08;
-                           (* VPROLQ (%_% ymm23) (%_% ymm23) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb1; 0xd5; 0x20; 0x72; 0xcd; 0x0e;
                            (* VPROLQ (%_% ymm21) (%_% ymm21) (Imm8 (word 14)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf0;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xe8;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
   0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf9;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm9) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd3; 0xb5; 0x28; 0x25; 0xc5; 0xd2;
@@ -664,14 +554,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x33; 0xf5; 0x20; 0x25; 0xed; 0xd2;
                            (* VPTERNLOGQ (%_% ymm13) (%_% ymm17) (%_% ymm21) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xd5; 0x20; 0x25; 0xce; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm21) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xd5; 0x20; 0x25; 0xcd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm21) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xef; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xef; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xf2;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm18) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xed; 0x20; 0xef; 0xd3;
+                           (* VPXORQ (%_% ymm18) (%_% ymm18) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xcd; 0x20; 0xef; 0xf4;
+                           (* VPXORQ (%_% ymm22) (%_% ymm22) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xf5; 0x28; 0xef; 0xce;
+                           (* VPXORQ (%_% ymm1) (%_% ymm1) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xd5; 0x28; 0xef; 0xe9;
+                           (* VPXORQ (%_% ymm5) (%_% ymm5) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x8d; 0x28; 0xef; 0xf2;
+                           (* VPXORQ (%_% ymm14) (%_% ymm14) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xed; 0x20; 0x72; 0xca; 0x1c;
+                           (* VPROLQ (%_% ymm18) (%_% ymm18) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xcd; 0x20; 0x72; 0xce; 0x14;
+                           (* VPROLQ (%_% ymm22) (%_% ymm22) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x03;
+                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x2d;
+                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x8d; 0x28; 0x72; 0xce; 0x3d;
+                           (* VPROLQ (%_% ymm14) (%_% ymm14) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xea;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm18) (Evex_deco Unmasked No_brc) *)
   0x62; 0x21; 0xfd; 0x28; 0x6f; 0xfe;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm22) (Evex_deco Unmasked No_brc) *)
   0x62; 0xe3; 0xcd; 0x20; 0x25; 0xd1; 0xd2;
@@ -683,14 +593,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xd3; 0xd5; 0x28; 0x25; 0xce; 0xd2;
                            (* VPTERNLOGQ (%_% ymm1) (%_% ymm5) (%_% ymm14) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x8d; 0x28; 0x25; 0xee; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm14) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x93; 0x8d; 0x28; 0x25; 0xed; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm14) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x8d; 0x20; 0x25; 0xf7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm14) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x13; 0x95; 0x20; 0x25; 0xf7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm14) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf6;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm6) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xcd; 0x28; 0xef; 0xf1;
+                           (* VPXORQ (%_% ymm6) (%_% ymm6) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xad; 0x28; 0xef; 0xd2;
+                           (* VPXORQ (%_% ymm10) (%_% ymm10) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xe5; 0x20; 0xef; 0xdb;
+                           (* VPXORQ (%_% ymm19) (%_% ymm19) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xc5; 0x20; 0xef; 0xfc;
+                           (* VPXORQ (%_% ymm23) (%_% ymm23) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xed; 0x28; 0xef; 0xd6;
+                           (* VPXORQ (%_% ymm2) (%_% ymm2) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xcd; 0x28; 0x72; 0xce; 0x01;
+                           (* VPROLQ (%_% ymm6) (%_% ymm6) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x06;
+                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xe5; 0x20; 0x72; 0xcb; 0x19;
+                           (* VPROLQ (%_% ymm19) (%_% ymm19) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xc5; 0x20; 0x72; 0xcf; 0x08;
+                           (* VPROLQ (%_% ymm23) (%_% ymm23) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x12;
+                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xee;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm6) (Evex_deco Unmasked No_brc) *)
   0x62; 0x41; 0xfd; 0x28; 0x6f; 0xfa;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm10) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb3; 0xad; 0x28; 0x25; 0xf3; 0xd2;
@@ -702,14 +632,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xe3; 0xc5; 0x20; 0x25; 0xda; 0xd2;
                            (* VPTERNLOGQ (%_% ymm19) (%_% ymm23) (%_% ymm2) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xed; 0x28; 0x25; 0xfe; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm2) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xed; 0x28; 0x25; 0xfd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm2) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x8d; 0x20; 0x25; 0xd7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x93; 0x95; 0x20; 0x25; 0xd7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x01; 0xfd; 0x28; 0x6f; 0xf0;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm24) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xbd; 0x20; 0xef; 0xc4;
+                           (* VPXORQ (%_% ymm24) (%_% ymm24) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xe5; 0x28; 0xef; 0xde;
+                           (* VPXORQ (%_% ymm3) (%_% ymm3) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xc5; 0x28; 0xef; 0xf9;
+                           (* VPXORQ (%_% ymm7) (%_% ymm7) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xa5; 0x28; 0xef; 0xda;
+                           (* VPXORQ (%_% ymm11) (%_% ymm11) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x85; 0x28; 0xef; 0xfb;
+                           (* VPXORQ (%_% ymm15) (%_% ymm15) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xbd; 0x20; 0x72; 0xc8; 0x1b;
+                           (* VPROLQ (%_% ymm24) (%_% ymm24) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x24;
+                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xc5; 0x28; 0x72; 0xcf; 0x0a;
+                           (* VPROLQ (%_% ymm7) (%_% ymm7) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xa5; 0x28; 0x72; 0xcb; 0x0f;
+                           (* VPROLQ (%_% ymm11) (%_% ymm11) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x38;
+                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xfd; 0x28; 0x6f; 0xe8;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm24) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xfb;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm3) (Evex_deco Unmasked No_brc) *)
   0x62; 0x63; 0xe5; 0x28; 0x25; 0xc7; 0xd2;
@@ -721,14 +671,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xd3; 0xa5; 0x28; 0x25; 0xff; 0xd2;
                            (* VPTERNLOGQ (%_% ymm7) (%_% ymm11) (%_% ymm15) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x85; 0x28; 0x25; 0xde; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm15) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x13; 0x85; 0x28; 0x25; 0xdd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm15) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x8d; 0x20; 0x25; 0xff; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x13; 0x95; 0x20; 0x25; 0xff; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf4;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm12) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x9d; 0x28; 0xef; 0xe2;
+                           (* VPXORQ (%_% ymm12) (%_% ymm12) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xfd; 0x20; 0xef; 0xc3;
+                           (* VPXORQ (%_% ymm16) (%_% ymm16) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xdd; 0x20; 0xef; 0xe4;
+                           (* VPXORQ (%_% ymm20) (%_% ymm20) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xdd; 0x28; 0xef; 0xe6;
+                           (* VPXORQ (%_% ymm4) (%_% ymm4) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xbd; 0x28; 0xef; 0xc1;
+                           (* VPXORQ (%_% ymm8) (%_% ymm8) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x9d; 0x28; 0x72; 0xcc; 0x3e;
+                           (* VPROLQ (%_% ymm12) (%_% ymm12) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xfd; 0x20; 0x72; 0xc8; 0x37;
+                           (* VPROLQ (%_% ymm16) (%_% ymm16) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x27;
+                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x29;
+                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xbd; 0x28; 0x72; 0xc8; 0x02;
+                           (* VPROLQ (%_% ymm8) (%_% ymm8) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xec;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm12) (Evex_deco Unmasked No_brc) *)
   0x62; 0x21; 0xfd; 0x28; 0x6f; 0xf8;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm16) (Evex_deco Unmasked No_brc) *)
   0x62; 0x33; 0xfd; 0x20; 0x25; 0xe4; 0xd2;
@@ -740,11 +710,11 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xc3; 0xdd; 0x28; 0x25; 0xe0; 0xd2;
                            (* VPTERNLOGQ (%_% ymm20) (%_% ymm4) (%_% ymm8) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xbd; 0x28; 0x25; 0xe6; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm8) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x93; 0xbd; 0x28; 0x25; 0xe5; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm8) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x8d; 0x20; 0x25; 0xc7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x13; 0x95; 0x20; 0x25; 0xc7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xc8;
                            (* VMOVDQA64 (%_% ymm25) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
@@ -786,141 +756,46 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x43; 0x85; 0x28; 0x25; 0xe8; 0x96;
                            (* VPTERNLOGQ (%_% ymm29) (%_% ymm15) (%_% ymm8) (Imm8 (word 150))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xca; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm0) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x95; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm6) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x03; 0x95; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x95; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm12) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcb; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xb5; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm9) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xb5; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm22) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xb5; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm10) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm3) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xb5; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcc; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm13) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xad; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm1) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xad; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm19) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xad; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xad; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcd; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xa5; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xa5; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xa5; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xa5; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xc9; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm14) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x9d; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xed; 0x20; 0x72; 0xca; 0x24;
-                           (* VPROLQ (%_% ymm18) (%_% ymm18) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xcd; 0x28; 0x72; 0xce; 0x03;
-                           (* VPROLQ (%_% ymm6) (%_% ymm6) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0xbd; 0x20; 0x72; 0xc8; 0x29;
-                           (* VPROLQ (%_% ymm24) (%_% ymm24) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x9d; 0x28; 0x72; 0xcc; 0x12;
-                           (* VPROLQ (%_% ymm12) (%_% ymm12) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xb5; 0x28; 0x72; 0xc9; 0x01;
-                           (* VPROLQ (%_% ymm9) (%_% ymm9) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xca; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x95; 0x20; 0xef; 0xf7;
+                           (* VPXORQ (%_% ymm30) (%_% ymm29) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcc; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xad; 0x20; 0xef; 0xd7;
+                           (* VPXORQ (%_% ymm26) (%_% ymm26) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xc9; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x9d; 0x20; 0xef; 0xe7;
+                           (* VPXORQ (%_% ymm28) (%_% ymm28) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcb; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xb5; 0x20; 0xef; 0xcf;
+                           (* VPXORQ (%_% ymm25) (%_% ymm25) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcd; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xa5; 0x20; 0xef; 0xdf;
+                           (* VPXORQ (%_% ymm27) (%_% ymm27) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xfd; 0x28; 0xef; 0xc6;
+                           (* VPXORQ (%_% ymm0) (%_% ymm0) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xcd; 0x20; 0xef; 0xf1;
+                           (* VPXORQ (%_% ymm22) (%_% ymm22) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xe5; 0x20; 0xef; 0xda;
+                           (* VPXORQ (%_% ymm19) (%_% ymm19) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xa5; 0x28; 0xef; 0xdb;
+                           (* VPXORQ (%_% ymm11) (%_% ymm11) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xbd; 0x28; 0xef; 0xc4;
+                           (* VPXORQ (%_% ymm8) (%_% ymm8) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb1; 0xcd; 0x20; 0x72; 0xce; 0x2c;
                            (* VPROLQ (%_% ymm22) (%_% ymm22) (Imm8 (word 44)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x0a;
-                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x2d;
-                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xfd; 0x20; 0x72; 0xc8; 0x02;
-                           (* VPROLQ (%_% ymm16) (%_% ymm16) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x95; 0x28; 0x72; 0xcd; 0x3e;
-                           (* VPROLQ (%_% ymm13) (%_% ymm13) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x06;
-                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb1; 0xe5; 0x20; 0x72; 0xcb; 0x2b;
                            (* VPROLQ (%_% ymm19) (%_% ymm19) (Imm8 (word 43)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xc5; 0x28; 0x72; 0xcf; 0x0f;
-                           (* VPROLQ (%_% ymm7) (%_% ymm7) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x3d;
-                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xf5; 0x20; 0x72; 0xc9; 0x1c;
-                           (* VPROLQ (%_% ymm17) (%_% ymm17) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x37;
-                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xc5; 0x20; 0x72; 0xcf; 0x19;
-                           (* VPROLQ (%_% ymm23) (%_% ymm23) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd1; 0xa5; 0x28; 0x72; 0xcb; 0x15;
                            (* VPROLQ (%_% ymm11) (%_% ymm11) (Imm8 (word 21)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x38;
-                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xd5; 0x20; 0x72; 0xcd; 0x1b;
-                           (* VPROLQ (%_% ymm21) (%_% ymm21) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x8d; 0x28; 0x72; 0xce; 0x14;
-                           (* VPROLQ (%_% ymm14) (%_% ymm14) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x27;
-                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x08;
-                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd1; 0xbd; 0x28; 0x72; 0xc8; 0x0e;
                            (* VPROLQ (%_% ymm8) (%_% ymm8) (Imm8 (word 14)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf0;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xe8;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
   0x62; 0x21; 0xfd; 0x28; 0x6f; 0xfe;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm22) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb3; 0xcd; 0x20; 0x25; 0xc3; 0xd2;
@@ -935,14 +810,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xc3; 0xa5; 0x28; 0x25; 0xd8; 0xd2;
                            (* VPTERNLOGQ (%_% ymm19) (%_% ymm11) (%_% ymm8) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xbd; 0x28; 0x25; 0xde; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm8) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x13; 0xbd; 0x28; 0x25; 0xdd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm8) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x8d; 0x20; 0x25; 0xc7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x13; 0x95; 0x20; 0x25; 0xc7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xf1;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm17) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xf5; 0x20; 0xef; 0xcb;
+                           (* VPXORQ (%_% ymm17) (%_% ymm17) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x8d; 0x28; 0xef; 0xf4;
+                           (* VPXORQ (%_% ymm14) (%_% ymm14) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xcd; 0x28; 0xef; 0xf6;
+                           (* VPXORQ (%_% ymm6) (%_% ymm6) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xe5; 0x28; 0xef; 0xd9;
+                           (* VPXORQ (%_% ymm3) (%_% ymm3) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xdd; 0x20; 0xef; 0xe2;
+                           (* VPXORQ (%_% ymm20) (%_% ymm20) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xf5; 0x20; 0x72; 0xc9; 0x1c;
+                           (* VPROLQ (%_% ymm17) (%_% ymm17) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x8d; 0x28; 0x72; 0xce; 0x14;
+                           (* VPROLQ (%_% ymm14) (%_% ymm14) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xcd; 0x28; 0x72; 0xce; 0x03;
+                           (* VPROLQ (%_% ymm6) (%_% ymm6) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x2d;
+                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x3d;
+                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xe9;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm17) (Evex_deco Unmasked No_brc) *)
   0x62; 0x41; 0xfd; 0x28; 0x6f; 0xfe;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm14) (Evex_deco Unmasked No_brc) *)
   0x62; 0xe3; 0x8d; 0x28; 0x25; 0xce; 0xd2;
@@ -954,14 +849,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xb3; 0xe5; 0x28; 0x25; 0xf4; 0xd2;
                            (* VPTERNLOGQ (%_% ymm6) (%_% ymm3) (%_% ymm20) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xdd; 0x20; 0x25; 0xde; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm3) (%_% ymm20) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x93; 0xdd; 0x20; 0x25; 0xdd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm3) (%_% ymm20) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xe7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xe7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf1;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm9) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xb5; 0x28; 0xef; 0xc9;
+                           (* VPXORQ (%_% ymm9) (%_% ymm9) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xf5; 0x28; 0xef; 0xca;
+                           (* VPXORQ (%_% ymm1) (%_% ymm1) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xc5; 0x20; 0xef; 0xfb;
+                           (* VPXORQ (%_% ymm23) (%_% ymm23) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x85; 0x28; 0xef; 0xfc;
+                           (* VPXORQ (%_% ymm15) (%_% ymm15) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x9d; 0x28; 0xef; 0xe6;
+                           (* VPXORQ (%_% ymm12) (%_% ymm12) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xb5; 0x28; 0x72; 0xc9; 0x01;
+                           (* VPROLQ (%_% ymm9) (%_% ymm9) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x06;
+                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xc5; 0x20; 0x72; 0xcf; 0x19;
+                           (* VPROLQ (%_% ymm23) (%_% ymm23) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x08;
+                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x9d; 0x28; 0x72; 0xcc; 0x12;
+                           (* VPROLQ (%_% ymm12) (%_% ymm12) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xe9;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm9) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf9;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm1) (Evex_deco Unmasked No_brc) *)
   0x62; 0x33; 0xf5; 0x28; 0x25; 0xcf; 0xd2;
@@ -973,14 +888,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xc3; 0x85; 0x28; 0x25; 0xfc; 0xd2;
                            (* VPTERNLOGQ (%_% ymm23) (%_% ymm15) (%_% ymm12) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x28; 0x25; 0xfe; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm12) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x13; 0x9d; 0x28; 0x25; 0xfd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm12) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x8d; 0x20; 0x25; 0xe7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm12) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x13; 0x95; 0x20; 0x25; 0xe7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm12) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xf5;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm21) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xd5; 0x20; 0xef; 0xec;
+                           (* VPXORQ (%_% ymm21) (%_% ymm21) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xed; 0x20; 0xef; 0xd6;
+                           (* VPXORQ (%_% ymm18) (%_% ymm18) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xad; 0x28; 0xef; 0xd1;
+                           (* VPXORQ (%_% ymm10) (%_% ymm10) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xc5; 0x28; 0xef; 0xfa;
+                           (* VPXORQ (%_% ymm7) (%_% ymm7) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xdd; 0x28; 0xef; 0xe3;
+                           (* VPXORQ (%_% ymm4) (%_% ymm4) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xd5; 0x20; 0x72; 0xcd; 0x1b;
+                           (* VPROLQ (%_% ymm21) (%_% ymm21) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xed; 0x20; 0x72; 0xca; 0x24;
+                           (* VPROLQ (%_% ymm18) (%_% ymm18) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x0a;
+                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xc5; 0x28; 0x72; 0xcf; 0x0f;
+                           (* VPROLQ (%_% ymm7) (%_% ymm7) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x38;
+                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xed;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm21) (Evex_deco Unmasked No_brc) *)
   0x62; 0x21; 0xfd; 0x28; 0x6f; 0xfa;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm18) (Evex_deco Unmasked No_brc) *)
   0x62; 0xc3; 0xed; 0x20; 0x25; 0xea; 0xd2;
@@ -992,14 +927,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x73; 0xc5; 0x28; 0x25; 0xd4; 0xd2;
                            (* VPTERNLOGQ (%_% ymm10) (%_% ymm7) (%_% ymm4) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xdd; 0x28; 0x25; 0xfe; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm4) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x93; 0xdd; 0x28; 0x25; 0xfd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm4) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x8d; 0x20; 0x25; 0xe7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x93; 0x95; 0x20; 0x25; 0xe7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf5;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm13) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x95; 0x28; 0xef; 0xea;
+                           (* VPXORQ (%_% ymm13) (%_% ymm13) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xd5; 0x28; 0xef; 0xeb;
+                           (* VPXORQ (%_% ymm5) (%_% ymm5) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xed; 0x28; 0xef; 0xd4;
+                           (* VPXORQ (%_% ymm2) (%_% ymm2) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xbd; 0x20; 0xef; 0xc6;
+                           (* VPXORQ (%_% ymm24) (%_% ymm24) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xfd; 0x20; 0xef; 0xc1;
+                           (* VPXORQ (%_% ymm16) (%_% ymm16) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x95; 0x28; 0x72; 0xcd; 0x3e;
+                           (* VPROLQ (%_% ymm13) (%_% ymm13) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x37;
+                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x27;
+                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xbd; 0x20; 0x72; 0xc8; 0x29;
+                           (* VPROLQ (%_% ymm24) (%_% ymm24) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xfd; 0x20; 0x72; 0xc8; 0x02;
+                           (* VPROLQ (%_% ymm16) (%_% ymm16) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xed;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm13) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xfd;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm5) (Evex_deco Unmasked No_brc) *)
   0x62; 0x73; 0xd5; 0x28; 0x25; 0xea; 0xd2;
@@ -1011,11 +966,11 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xb3; 0xbd; 0x20; 0x25; 0xd0; 0xd2;
                            (* VPTERNLOGQ (%_% ymm2) (%_% ymm24) (%_% ymm16) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x03; 0xfd; 0x20; 0x25; 0xc6; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm16) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x03; 0xfd; 0x20; 0x25; 0xc5; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm16) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xc7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xc7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xc8;
                            (* VMOVDQA64 (%_% ymm25) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
@@ -1057,141 +1012,46 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x23; 0xdd; 0x28; 0x25; 0xe8; 0x96;
                            (* VPTERNLOGQ (%_% ymm29) (%_% ymm4) (%_% ymm16) (Imm8 (word 150))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xca; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm0) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x95; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm17) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x95; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm9) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x95; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x95; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm13) (%_% ymm29) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcb; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xb5; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm22) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xb5; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm14) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xce; 0x96;
-                           (* VPTERNLOGQ (%_% ymm1) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xb5; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xb5; 0x20; 0x25; 0xee; 0x96;
-                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm25) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcc; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xad; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm19) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xad; 0x20; 0x25; 0xf6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm6) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xad; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm23) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xad; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm10) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xad; 0x20; 0x25; 0xd6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm26) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xcd; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xa5; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm11) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xa5; 0x20; 0x25; 0xde; 0x96;
-                           (* VPTERNLOGQ (%_% ymm3) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xa5; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm15) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xa5; 0x20; 0x25; 0xfe; 0x96;
-                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x03; 0xa5; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm27) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0x8d; 0x20; 0x72; 0xc9; 0x01;
-                           (* VPROLQ (%_% ymm30) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm8) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm20) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x9d; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm12) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x9d; 0x20; 0x25; 0xe6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x9d; 0x20; 0x25; 0xc6; 0x96;
-                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm28) (%_% ymm30) (Imm8 (word 150))
-(Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xf5; 0x20; 0x72; 0xc9; 0x24;
-                           (* VPROLQ (%_% ymm17) (%_% ymm17) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xb5; 0x28; 0x72; 0xc9; 0x03;
-                           (* VPROLQ (%_% ymm9) (%_% ymm9) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xd5; 0x20; 0x72; 0xcd; 0x29;
-                           (* VPROLQ (%_% ymm21) (%_% ymm21) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x95; 0x28; 0x72; 0xcd; 0x12;
-                           (* VPROLQ (%_% ymm13) (%_% ymm13) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xcd; 0x20; 0x72; 0xce; 0x01;
-                           (* VPROLQ (%_% ymm22) (%_% ymm22) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xca; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm26) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x95; 0x20; 0xef; 0xf7;
+                           (* VPXORQ (%_% ymm30) (%_% ymm29) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcc; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm28) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xad; 0x20; 0xef; 0xd7;
+                           (* VPXORQ (%_% ymm26) (%_% ymm26) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xc9; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm25) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0x9d; 0x20; 0xef; 0xe7;
+                           (* VPXORQ (%_% ymm28) (%_% ymm28) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcb; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm27) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xb5; 0x20; 0xef; 0xcf;
+                           (* VPXORQ (%_% ymm25) (%_% ymm25) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0x85; 0x20; 0x72; 0xcd; 0x01;
+                           (* VPROLQ (%_% ymm31) (%_% ymm29) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xa5; 0x20; 0xef; 0xdf;
+                           (* VPXORQ (%_% ymm27) (%_% ymm27) (%_% ymm31) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xfd; 0x28; 0xef; 0xc6;
+                           (* VPXORQ (%_% ymm0) (%_% ymm0) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x8d; 0x28; 0xef; 0xf1;
+                           (* VPXORQ (%_% ymm14) (%_% ymm14) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xc5; 0x20; 0xef; 0xfa;
+                           (* VPXORQ (%_% ymm23) (%_% ymm23) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xc5; 0x28; 0xef; 0xfb;
+                           (* VPXORQ (%_% ymm7) (%_% ymm7) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xfd; 0x20; 0xef; 0xc4;
+                           (* VPXORQ (%_% ymm16) (%_% ymm16) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
   0x62; 0xd1; 0x8d; 0x28; 0x72; 0xce; 0x2c;
                            (* VPROLQ (%_% ymm14) (%_% ymm14) (Imm8 (word 44)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x0a;
-                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xed; 0x20; 0x72; 0xca; 0x2d;
-                           (* VPROLQ (%_% ymm18) (%_% ymm18) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x02;
-                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xe5; 0x20; 0x72; 0xcb; 0x3e;
-                           (* VPROLQ (%_% ymm19) (%_% ymm19) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xcd; 0x28; 0x72; 0xce; 0x06;
-                           (* VPROLQ (%_% ymm6) (%_% ymm6) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb1; 0xc5; 0x20; 0x72; 0xcf; 0x2b;
                            (* VPROLQ (%_% ymm23) (%_% ymm23) (Imm8 (word 43)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x0f;
-                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x3d;
-                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xa5; 0x28; 0x72; 0xcb; 0x1c;
-                           (* VPROLQ (%_% ymm11) (%_% ymm11) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x37;
-                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x19;
-                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xf1; 0xc5; 0x28; 0x72; 0xcf; 0x15;
                            (* VPROLQ (%_% ymm7) (%_% ymm7) (Imm8 (word 21)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x91; 0xbd; 0x20; 0x72; 0xc8; 0x38;
-                           (* VPROLQ (%_% ymm24) (%_% ymm24) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0xbd; 0x28; 0x72; 0xc8; 0x1b;
-                           (* VPROLQ (%_% ymm8) (%_% ymm8) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x14;
-                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xd1; 0x9d; 0x28; 0x72; 0xcc; 0x27;
-                           (* VPROLQ (%_% ymm12) (%_% ymm12) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x08;
-                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb1; 0xfd; 0x20; 0x72; 0xc8; 0x0e;
                            (* VPROLQ (%_% ymm16) (%_% ymm16) (Imm8 (word 14)) (Evex_deco Unmasked No_brc) *)
-  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf0;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x61; 0xfd; 0x28; 0x6f; 0xe8;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm0) (Evex_deco Unmasked No_brc) *)
   0x62; 0x41; 0xfd; 0x28; 0x6f; 0xfe;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm14) (Evex_deco Unmasked No_brc) *)
   0x62; 0xb3; 0x8d; 0x28; 0x25; 0xc7; 0xd2;
@@ -1206,14 +1066,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0xa3; 0xc5; 0x28; 0x25; 0xf8; 0xd2;
                            (* VPTERNLOGQ (%_% ymm23) (%_% ymm7) (%_% ymm16) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0xfd; 0x20; 0x25; 0xfe; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm16) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x93; 0xfd; 0x20; 0x25; 0xfd; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm7) (%_% ymm16) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0x8d; 0x20; 0x25; 0xc7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x83; 0x95; 0x20; 0x25; 0xc7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm16) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf3;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm11) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xa5; 0x28; 0xef; 0xdb;
+                           (* VPXORQ (%_% ymm11) (%_% ymm11) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xdd; 0x20; 0xef; 0xe4;
+                           (* VPXORQ (%_% ymm20) (%_% ymm20) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xb5; 0x28; 0xef; 0xce;
+                           (* VPXORQ (%_% ymm9) (%_% ymm9) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xed; 0x20; 0xef; 0xd1;
+                           (* VPXORQ (%_% ymm18) (%_% ymm18) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xed; 0x28; 0xef; 0xd2;
+                           (* VPXORQ (%_% ymm2) (%_% ymm2) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xa5; 0x28; 0x72; 0xcb; 0x1c;
+                           (* VPROLQ (%_% ymm11) (%_% ymm11) (Imm8 (word 28)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xdd; 0x20; 0x72; 0xcc; 0x14;
+                           (* VPROLQ (%_% ymm20) (%_% ymm20) (Imm8 (word 20)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xb5; 0x28; 0x72; 0xc9; 0x03;
+                           (* VPROLQ (%_% ymm9) (%_% ymm9) (Imm8 (word 3)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xed; 0x20; 0x72; 0xca; 0x2d;
+                           (* VPROLQ (%_% ymm18) (%_% ymm18) (Imm8 (word 45)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xed; 0x28; 0x72; 0xca; 0x3d;
+                           (* VPROLQ (%_% ymm2) (%_% ymm2) (Imm8 (word 61)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xeb;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm11) (Evex_deco Unmasked No_brc) *)
   0x62; 0x21; 0xfd; 0x28; 0x6f; 0xfc;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm20) (Evex_deco Unmasked No_brc) *)
   0x62; 0x53; 0xdd; 0x20; 0x25; 0xd9; 0xd2;
@@ -1225,14 +1105,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x73; 0xed; 0x20; 0x25; 0xca; 0xd2;
                            (* VPTERNLOGQ (%_% ymm9) (%_% ymm18) (%_% ymm2) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xed; 0x28; 0x25; 0xd6; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm2) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xed; 0x28; 0x25; 0xd5; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm18) (%_% ymm2) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x8d; 0x20; 0x25; 0xd7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x93; 0x95; 0x20; 0x25; 0xd7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm2) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xf6;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm22) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xcd; 0x20; 0xef; 0xf1;
+                           (* VPXORQ (%_% ymm22) (%_% ymm22) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xcd; 0x28; 0xef; 0xf2;
+                           (* VPXORQ (%_% ymm6) (%_% ymm6) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x85; 0x28; 0xef; 0xfb;
+                           (* VPXORQ (%_% ymm15) (%_% ymm15) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xdd; 0x28; 0xef; 0xe4;
+                           (* VPXORQ (%_% ymm4) (%_% ymm4) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x95; 0x28; 0xef; 0xee;
+                           (* VPXORQ (%_% ymm13) (%_% ymm13) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xcd; 0x20; 0x72; 0xce; 0x01;
+                           (* VPROLQ (%_% ymm22) (%_% ymm22) (Imm8 (word 1)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xcd; 0x28; 0x72; 0xce; 0x06;
+                           (* VPROLQ (%_% ymm6) (%_% ymm6) (Imm8 (word 6)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x85; 0x28; 0x72; 0xcf; 0x19;
+                           (* VPROLQ (%_% ymm15) (%_% ymm15) (Imm8 (word 25)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xdd; 0x28; 0x72; 0xcc; 0x08;
+                           (* VPROLQ (%_% ymm4) (%_% ymm4) (Imm8 (word 8)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x95; 0x28; 0x72; 0xcd; 0x12;
+                           (* VPROLQ (%_% ymm13) (%_% ymm13) (Imm8 (word 18)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xee;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm22) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xfe;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm6) (Evex_deco Unmasked No_brc) *)
   0x62; 0xc3; 0xcd; 0x28; 0x25; 0xf7; 0xd2;
@@ -1244,14 +1144,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x53; 0xdd; 0x28; 0x25; 0xfd; 0xd2;
                            (* VPTERNLOGQ (%_% ymm15) (%_% ymm4) (%_% ymm13) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x95; 0x28; 0x25; 0xe6; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm13) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x93; 0x95; 0x28; 0x25; 0xe5; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm4) (%_% ymm13) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0x8d; 0x20; 0x25; 0xef; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm13) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x13; 0x95; 0x20; 0x25; 0xef; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm13) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xf0;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm8) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xbd; 0x28; 0xef; 0xc4;
+                           (* VPXORQ (%_% ymm8) (%_% ymm8) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xf5; 0x20; 0xef; 0xce;
+                           (* VPXORQ (%_% ymm17) (%_% ymm17) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xf5; 0x28; 0xef; 0xc9;
+                           (* VPXORQ (%_% ymm1) (%_% ymm1) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0xad; 0x28; 0xef; 0xd2;
+                           (* VPXORQ (%_% ymm10) (%_% ymm10) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x01; 0xbd; 0x20; 0xef; 0xc3;
+                           (* VPXORQ (%_% ymm24) (%_% ymm24) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xbd; 0x28; 0x72; 0xc8; 0x1b;
+                           (* VPROLQ (%_% ymm8) (%_% ymm8) (Imm8 (word 27)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xf5; 0x20; 0x72; 0xc9; 0x24;
+                           (* VPROLQ (%_% ymm17) (%_% ymm17) (Imm8 (word 36)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xf5; 0x28; 0x72; 0xc9; 0x0a;
+                           (* VPROLQ (%_% ymm1) (%_% ymm1) (Imm8 (word 10)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0xad; 0x28; 0x72; 0xca; 0x0f;
+                           (* VPROLQ (%_% ymm10) (%_% ymm10) (Imm8 (word 15)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xbd; 0x20; 0x72; 0xc8; 0x38;
+                           (* VPROLQ (%_% ymm24) (%_% ymm24) (Imm8 (word 56)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x41; 0xfd; 0x28; 0x6f; 0xe8;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm8) (Evex_deco Unmasked No_brc) *)
   0x62; 0x21; 0xfd; 0x28; 0x6f; 0xf9;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm17) (Evex_deco Unmasked No_brc) *)
   0x62; 0x73; 0xf5; 0x20; 0x25; 0xc1; 0xd2;
@@ -1263,14 +1183,34 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x93; 0xad; 0x28; 0x25; 0xc8; 0xd2;
                            (* VPTERNLOGQ (%_% ymm1) (%_% ymm10) (%_% ymm24) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x13; 0xbd; 0x20; 0x25; 0xd6; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm10) (%_% ymm24) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x13; 0xbd; 0x20; 0x25; 0xd5; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm10) (%_% ymm24) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x03; 0x8d; 0x20; 0x25; 0xc7; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x03; 0x95; 0x20; 0x25; 0xc7; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm24) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xf3;
-                           (* VMOVDQA64 (%_% ymm30) (%_% ymm19) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xe5; 0x20; 0xef; 0xda;
+                           (* VPXORQ (%_% ymm19) (%_% ymm19) (%_% ymm26) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xe5; 0x28; 0xef; 0xdb;
+                           (* VPXORQ (%_% ymm3) (%_% ymm3) (%_% ymm27) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x11; 0x9d; 0x28; 0xef; 0xe4;
+                           (* VPXORQ (%_% ymm12) (%_% ymm12) (%_% ymm28) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x81; 0xd5; 0x20; 0xef; 0xee;
+                           (* VPXORQ (%_% ymm21) (%_% ymm21) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x91; 0xd5; 0x28; 0xef; 0xe9;
+                           (* VPXORQ (%_% ymm5) (%_% ymm5) (%_% ymm25) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xe5; 0x20; 0x72; 0xcb; 0x3e;
+                           (* VPROLQ (%_% ymm19) (%_% ymm19) (Imm8 (word 62)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xe5; 0x28; 0x72; 0xcb; 0x37;
+                           (* VPROLQ (%_% ymm3) (%_% ymm3) (Imm8 (word 55)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xd1; 0x9d; 0x28; 0x72; 0xcc; 0x27;
+                           (* VPROLQ (%_% ymm12) (%_% ymm12) (Imm8 (word 39)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xb1; 0xd5; 0x20; 0x72; 0xcd; 0x29;
+                           (* VPROLQ (%_% ymm21) (%_% ymm21) (Imm8 (word 41)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0xf1; 0xd5; 0x28; 0x72; 0xcd; 0x02;
+                           (* VPROLQ (%_% ymm5) (%_% ymm5) (Imm8 (word 2)) (Evex_deco Unmasked No_brc) *)
+  0x62; 0x21; 0xfd; 0x28; 0x6f; 0xeb;
+                           (* VMOVDQA64 (%_% ymm29) (%_% ymm19) (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xfb;
                            (* VMOVDQA64 (%_% ymm31) (%_% ymm3) (Evex_deco Unmasked No_brc) *)
   0x62; 0xc3; 0xe5; 0x28; 0x25; 0xdc; 0xd2;
@@ -1282,11 +1222,11 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
   0x62; 0x73; 0xd5; 0x20; 0x25; 0xe5; 0xd2;
                            (* VPTERNLOGQ (%_% ymm12) (%_% ymm21) (%_% ymm5) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x83; 0xd5; 0x28; 0x25; 0xee; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm5) (%_% ymm30) (Imm8 (word 210))
+  0x62; 0x83; 0xd5; 0x28; 0x25; 0xed; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm21) (%_% ymm5) (%_% ymm29) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
-  0x62; 0x93; 0x8d; 0x20; 0x25; 0xef; 0xd2;
-                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm30) (%_% ymm31) (Imm8 (word 210))
+  0x62; 0x93; 0x95; 0x20; 0x25; 0xef; 0xd2;
+                           (* VPTERNLOGQ (%_% ymm5) (%_% ymm29) (%_% ymm31) (Imm8 (word 210))
 (Evex_deco Unmasked No_brc) *)
   0x62; 0x61; 0xfd; 0x28; 0x6f; 0xf1;
                            (* VMOVDQA64 (%_% ymm30) (%_% ymm1) (Evex_deco Unmasked No_brc) *)
@@ -1340,8 +1280,8 @@ let keccak_f1600_x4_avx512_mc = define_assert_from_elf
                            (* VMOVDQA64 (%_% ymm15) (%_% ymm30) (Evex_deco Unmasked No_brc) *)
   0x48; 0x83; 0xc6; 0x20;  (* ADD (% rsi) (Imm8 (word 32)) *)
   0x48; 0x39; 0xc6;        (* CMP (% rsi) (% rax) *)
-  0x0f; 0x85; 0x1a; 0xf4; 0xff; 0xff;
-                           (* JNE (Imm32 (word 4294964250)) *)
+  0x0f; 0x85; 0x06; 0xf4; 0xff; 0xff;
+                           (* JNE (Imm32 (word 4294964230)) *)
   0x62; 0x61; 0xfd; 0x28; 0x6c; 0xc9;
                            (* VPUNPCKLQDQ (%_% ymm25) (%_% ymm0) (%_% ymm1) *)
   0x62; 0x61; 0xfd; 0x28; 0x6d; 0xd1;
@@ -1672,7 +1612,7 @@ let KECCAK_F1600_X4_AVX512_CORRECT = prove
                 wordlist_from_memory(word_add a (word 200),25) s = A2 /\
                 wordlist_from_memory(word_add a (word 400),25) s = A3 /\
                 wordlist_from_memory(word_add a (word 600),25) s = A4)
-           (\s. read RIP s = word(pc + 0x1064) /\
+           (\s. read RIP s = word(pc + 0x1078) /\
                 wordlist_from_memory(a,25) s = keccak 24 A1 /\
                 wordlist_from_memory(word_add a (word 200),25) s =
                 keccak 24 A2 /\
@@ -1705,7 +1645,7 @@ let KECCAK_F1600_X4_AVX512_CORRECT = prove
 
   (*** The invariant: the four states after 4 * i rounds in the registers ***)
 
-  ENSURES_WHILE_UP2_TAC `6` `pc + 0x241` `pc + 0xe27`
+  ENSURES_WHILE_UP2_TAC `6` `pc + 0x241` `pc + 0xe3b`
    `\i s. read RDI s = a /\
            read RSI s = word_add rc (word(32 * i)) /\
            read RAX s = word_add rc (word 192) /\
@@ -1761,16 +1701,16 @@ let KECCAK_F1600_X4_AVX512_CORRECT = prove
     (*** An iteration: four rounds, the last with the branch back ***)
 
     X_GEN_TAC `i:num` THEN STRIP_TAC THEN
-    ENSURES_SEQUENCE_TAC `pc + 0x510`
+    ENSURES_SEQUENCE_TAC `pc + 0x515`
      (keccak4_avx512_assertion `keccak_avx512_layout1` `4 * i + 1`) THEN
-    CONJ_TAC THENL [KECCAK4_AVX512_ROUND_TAC 1 105; ALL_TAC] THEN
-    ENSURES_SEQUENCE_TAC `pc + 0x7e0`
+    CONJ_TAC THENL [KECCAK4_AVX512_ROUND_TAC 1 110; ALL_TAC] THEN
+    ENSURES_SEQUENCE_TAC `pc + 0x7ea`
      (keccak4_avx512_assertion `keccak_avx512_layout2` `4 * i + 2`) THEN
-    CONJ_TAC THENL [KECCAK4_AVX512_ROUND_TAC 2 105; ALL_TAC] THEN
-    ENSURES_SEQUENCE_TAC `pc + 0xab0`
+    CONJ_TAC THENL [KECCAK4_AVX512_ROUND_TAC 2 110; ALL_TAC] THEN
+    ENSURES_SEQUENCE_TAC `pc + 0xabf`
      (keccak4_avx512_assertion `keccak_avx512_layout3` `4 * i + 3`) THEN
-    CONJ_TAC THENL [KECCAK4_AVX512_ROUND_TAC 3 105; ALL_TAC] THEN
-    KECCAK4_AVX512_ROUND_TAC 4 136;
+    CONJ_TAC THENL [KECCAK4_AVX512_ROUND_TAC 3 110; ALL_TAC] THEN
+    KECCAK4_AVX512_ROUND_TAC 4 141;
 
     (*** The storing of the states: the transposition back ***)
 
@@ -1911,7 +1851,7 @@ let KECCAK_F1600_X4_AVX512_SAFE = time prove
                  read RIP s = word pc /\
                  C_ARGUMENTS [a; rc] s /\
                  read events s = e)
-            (\s. read RIP s = word (pc + 0x1064) /\
+            (\s. read RIP s = word (pc + 0x1078) /\
                  (exists e2.
                       read events s = APPEND e2 e /\
                       e2 = f_events rc a pc /\
@@ -1937,7 +1877,7 @@ let KECCAK_F1600_X4_AVX512_SAFE = time prove
   MAP_EVERY X_GEN_TAC [`a:int64`; `rc:int64`; `pc:num`] THEN
   REWRITE_TAC[C_ARGUMENTS; SOME_FLAGS; NONOVERLAPPING_CLAUSES] THEN
   DISCH_THEN(REPEAT_TCL CONJUNCTS_THEN ASSUME_TAC) THEN
-  ENSURES_EVENTS_WHILE_UP2_TAC `6` `pc + 0x241` `pc + 0xe27`
+  ENSURES_EVENTS_WHILE_UP2_TAC `6` `pc + 0x241` `pc + 0xe3b`
    `\i s. read RDI s = a /\
           read RSI s = word_add rc (word(32 * i)) /\
           read RAX s = word_add rc (word 192)` THEN
@@ -1951,7 +1891,7 @@ let KECCAK_F1600_X4_AVX512_SAFE = time prove
     DISCHARGE_SAFETY_PROPERTY_TAC;
 
     X_GEN_TAC `i:num` THEN STRIP_TAC THEN
-    KECCAK_AVX512_SAFE_SIM_TAC KECCAK_F1600_X4_AVX512_TMC_EXEC 451 THEN
+    KECCAK_AVX512_SAFE_SIM_TAC KECCAK_F1600_X4_AVX512_TMC_EXEC 471 THEN
     ASM_SIMP_TAC[KECCAK_AVX512_BRANCH] THEN
     CONJ_TAC THENL [COND_CASES_TAC THEN REWRITE_TAC[]; ALL_TAC] THEN
     CONJ_TAC THENL [REWRITE_TAC[KECCAK_AVX512_RSI]; ALL_TAC] THEN
