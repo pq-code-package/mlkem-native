@@ -1,0 +1,64 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_poly_mulcache_compute_rv32im_asm
+#
+# The main theorems. Written by `hol-trace outline` or `hol-trace
+# compare --accept`. This is what the proof claims.
+
+theorem mlkem_poly_mulcache_compute_rv32im_asm MLKEM_POLY_MULCACHE_COMPUTE_SUBROUTINE_CORRECT
+  |- !dst:int32 src:int32 z:int32 x:(num -> int16) pc:num returnaddress:int32.
+       aligned 2 dst
+       /\ aligned 2 src
+       /\ aligned 4 z
+       /\ aligned 4 returnaddress
+       /\ nonoverlapping ((word pc : int32), LENGTH mlkem_poly_mulcache_compute_mc) (dst, 256)
+       /\ nonoverlapping (dst, 256) (src, 512)
+       /\ nonoverlapping (dst, 256) (z, 256)
+       ==> ensures riscv
+             (\s:riscvstate.
+               aligned_bytes_loaded s (word pc : int32) mlkem_poly_mulcache_compute_mc
+               /\ read PC s = (word pc : int32)
+               /\ read RA s = returnaddress
+               /\ C_ARGUMENTS [dst; src; z] s
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add src (word (2 * i) : int32))) s = x i)
+               /\ (!i:num.
+                    i < 64
+                    ==> read (memory :> bytes32 (word_add z (word (4 * i) : int32))) s
+                        = (iword (EL i rv32_mlkem_mulcache_zetas) : int32)))
+             (\s:riscvstate.
+               read PC s = returnaddress
+               /\ (!i:num.
+                    i < 128
+                    ==> (let zi:int16 =
+                            read (memory :> bytes16 (word_add dst (word (2 * i) : int32))) s in
+                        (ival zi == mulcache ((ival : int16 -> int) o x) i) (mod &3329)
+                        /\ abs (ival zi) <= &3328)))
+             (MAYCHANGE_REGS_PERMITTED_BY_ABI ,, MAYCHANGE [memory :> bytes (dst, 256)])
+
+theorem mlkem_poly_mulcache_compute_rv32im_asm MLKEM_POLY_MULCACHE_COMPUTE_SUBROUTINE_SAFE
+  |- ?f_events:(int32 -> int32 -> int32 -> num -> int32 -> (32 address_uarch_event) list).
+       !e:((32 address_uarch_event) list) dst:int32 src:int32 z:int32 pc:num returnaddress:int32.
+         aligned 2 dst
+         /\ aligned 2 src
+         /\ aligned 4 z
+         /\ aligned 4 returnaddress
+         /\ nonoverlapping ((word pc : int32), LENGTH mlkem_poly_mulcache_compute_mc) (dst, 256)
+         /\ nonoverlapping (dst, 256) (src, 512)
+         /\ nonoverlapping (dst, 256) (z, 256)
+         ==> ensures riscv
+               (\s:riscvstate.
+                 aligned_bytes_loaded s (word pc : int32) mlkem_poly_mulcache_compute_mc
+                 /\ read PC s = (word pc : int32)
+                 /\ read RA s = returnaddress
+                 /\ C_ARGUMENTS [dst; src; z] s
+                 /\ read events s = e)
+               (\s:riscvstate.
+                 read PC s = returnaddress
+                 /\ (?e2:((32 address_uarch_event) list).
+                      read events s = APPEND e2 e
+                      /\ e2 = f_events src z dst pc returnaddress
+                      /\ memaccess_inbounds e2 [src, 512; z, 256; dst, 256] [dst, 256]))
+               (\s:riscvstate s':riscvstate. T)

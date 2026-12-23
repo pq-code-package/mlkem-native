@@ -14,10 +14,10 @@ mlkem-native is a secure, fast, and portable C90[^C90] implementation of ML-KEM[
 It is a fork of the ML-KEM reference implementation[^REF].
 
 All C code in [mlkem/src/*](mlkem) and [mlkem/src/fips202/*](mlkem/src/fips202), except for the backends for platforms other than AArch64 and x86_64 and the debug code, is proved memory-safe (no memory overflow) and type-safe (no integer overflow)
-using CBMC[^CBMC]. All AArch64 and x86_64 assembly is proved to be functionally correct,
+using CBMC[^CBMC]. All AArch64, x86_64 and RV32IM assembly is proved to be functionally correct,
 memory-safe, and of secret-independent timing (constant-time), using HOL-Light[^HOL-Light].
 
-mlkem-native includes native backends for Arm (64-bit, Neon), Intel/AMD (64-bit, AVX2; AVX-512 for FIPS-202), RISC-V (64-bit, RVV), and POWER (ppc64le, VSX). See [benchmarks](https://pq-code-package.github.io/mlkem-native/dev/bench/) for performance data.
+mlkem-native includes native backends for Arm (64-bit, Neon), Intel/AMD (64-bit, AVX2; AVX-512 for FIPS-202), RISC-V (64-bit, RVV; 32-bit, RV32-IM), and POWER (ppc64le, VSX). See [benchmarks](https://pq-code-package.github.io/mlkem-native/dev/bench/) for performance data.
 
 mlkem-native is supported by the [Post-Quantum Cryptography Alliance](https://pqca.org/) as part of the [Linux Foundation](https://linuxfoundation.org/).
 
@@ -98,6 +98,9 @@ mlkem-native currently offers the following backends:
 * 64-bit Intel/AMD backend (using AVX2; AVX-512 for FIPS-202)
 * 64-bit RISC-V backend (using RVV)
 * 64-bit POWER backend (ppc64le, using VSX; supports POWER8 and above)
+* 32-bit RISC-V backend (RV32-IM, base integer + M-extension only). The
+  fast-multiplier profile is selected by default when native arithmetic is
+  enabled; a shift/add profile is also available.
 * 32-bit Armv8.1-M backend (using Helium/MVE) -- see [#1501](https://github.com/pq-code-package/mlkem-native/issues/1501). This is still experimental and disabled by default.
 
 If you'd like contribute new backends, please reach out or just open a PR.

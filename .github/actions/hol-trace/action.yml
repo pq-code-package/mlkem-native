@@ -73,7 +73,7 @@ runs:
         # Keep logs and manifests for upload.
         read -r -a proofs <<<"${HOLTRACE_PROOFS:-}"
         for proof in "${proofs[@]}"; do
-          [[ "$proof" =~ ^(aarch64|x86_64)/[a-zA-Z0-9_]+$ ]] || continue
+          [[ "$proof" =~ ^(aarch64|x86_64|riscv32)/[a-zA-Z0-9_]+$ ]] || continue
           trace="proofs/hol_light/hol_trace/traces/$proof"
           rm -f -- "$trace.50" "$trace.raw.50" "$trace."*.result
         done

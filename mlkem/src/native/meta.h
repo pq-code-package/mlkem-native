@@ -27,4 +27,8 @@
 #include "ppc64le/meta.h"
 #endif
 
+#if defined(MLK_SYS_RISCV32_M)
+#include "rv32im/fastmul.h"
+#endif
+
 #endif /* !MLK_NATIVE_META_H */

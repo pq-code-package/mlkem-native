@@ -1,0 +1,134 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm
+#
+# The main theorems. Written by `hol-trace outline` or `hol-trace
+# compare --accept`. This is what the proof claims.
+
+theorem mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm MLKEM_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED_K3_SUBROUTINE_CORRECT
+  |- !dst:int32 a:int32 b:int32 c:int32 x0:(num -> int16) y0:(num -> int16) y0t:(num -> int16)
+      x1:(num -> int16) y1:(num -> int16) y1t:(num -> int16) x2:(num -> int16) y2:(num -> int16)
+      y2t:(num -> int16) pc:num stackpointer:int32 returnaddress:int32.
+       aligned 2 dst
+       /\ aligned 2 a
+       /\ aligned 2 b
+       /\ aligned 2 c
+       /\ aligned 16 stackpointer
+       /\ aligned 4 returnaddress
+       /\ ALLPAIRS (nonoverlapping : int32 # num -> int32 # num -> bool)
+            [dst, 512; word_sub stackpointer (word 16 : int32), 16]
+            [(word pc : int32), LENGTH mlkem_polyvec_basemul_acc_montgomery_cached_k3_mc; a, 1536;
+             b, 1536; c, 768]
+       /\ nonoverlapping (dst, 512) (word_sub stackpointer (word 16 : int32), 16)
+       ==> ensures riscv
+             (\s:riscvstate.
+               aligned_bytes_loaded s (word pc : int32)
+                 mlkem_polyvec_basemul_acc_montgomery_cached_k3_mc
+               /\ read PC s = (word pc : int32)
+               /\ read SP s = stackpointer
+               /\ read RA s = returnaddress
+               /\ C_ARGUMENTS [dst; a; b; c] s
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add a (word (2 * i) : int32))) s = x0 i)
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add b (word (2 * i) : int32))) s = y0 i)
+               /\ (!i:num.
+                    i < 128
+                    ==> read (memory :> bytes16 (word_add c (word (2 * i) : int32))) s = y0t i)
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add a (word (512 + 2 * i) : int32))) s = x1 i)
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add b (word (512 + 2 * i) : int32))) s = y1 i)
+               /\ (!i:num.
+                    i < 128
+                    ==> read (memory :> bytes16 (word_add c (word (256 + 2 * i) : int32))) s
+                        = y1t i)
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add a (word (1024 + 2 * i) : int32))) s
+                        = x2 i)
+               /\ (!i:num.
+                    i < 256
+                    ==> read (memory :> bytes16 (word_add b (word (1024 + 2 * i) : int32))) s
+                        = y2 i)
+               /\ (!i:num.
+                    i < 128
+                    ==> read (memory :> bytes16 (word_add c (word (512 + 2 * i) : int32))) s
+                        = y2t i))
+             (\s:riscvstate.
+               read PC s = returnaddress
+               /\ read SP s = stackpointer
+               /\ ((!i:num.
+                    i < 256
+                    ==> abs (ival (x0 i)) <= &2 pow 12
+                        /\ abs (ival (x1 i)) <= &2 pow 12
+                        /\ abs (ival (x2 i)) <= &2 pow 12)
+                  ==> (!i:num.
+                        i < 128
+                        ==> (ival (read (memory :> bytes16 (word_add dst (word (4 * i) : int32))) s)
+                            == basemul3_even ((ival : int16 -> int) o x0)
+                                 ((ival : int16 -> int) o y0)
+                                 ((ival : int16 -> int) o y0t)
+                                 ((ival : int16 -> int) o x1)
+                                 ((ival : int16 -> int) o y1)
+                                 ((ival : int16 -> int) o y1t)
+                                 ((ival : int16 -> int) o x2)
+                                 ((ival : int16 -> int) o y2)
+                                 ((ival : int16 -> int) o y2t)
+                                 i) (mod &3329)
+                            /\ (ival (read
+                                 (memory :> bytes16 (word_add dst (word (4 * i + 2) : int32)))
+                                 s)
+                               == basemul3_odd ((ival : int16 -> int) o x0)
+                                    ((ival : int16 -> int) o y0)
+                                    ((ival : int16 -> int) o x1)
+                                    ((ival : int16 -> int) o y1)
+                                    ((ival : int16 -> int) o x2)
+                                    ((ival : int16 -> int) o y2)
+                                    i) (mod &3329))))
+             (MAYCHANGE_REGS_PERMITTED_BY_ABI
+             ,, MAYCHANGE [memory :> bytes (dst, 512);
+                           memory :> bytes (word_sub stackpointer (word 16 : int32), 16)])
+
+theorem mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm MLKEM_POLYVEC_BASEMUL_ACC_MONTGOMERY_CACHED_K3_SUBROUTINE_SAFE
+  |- ?f_events:(int32 -> int32 -> int32 -> int32 -> num -> int32 -> int32 ->
+          (32 address_uarch_event) list).
+       !e:((32 address_uarch_event) list) dst:int32 a:int32 b:int32 c:int32 pc:num
+        stackpointer:int32 returnaddress:int32.
+         aligned 2 dst
+         /\ aligned 2 a
+         /\ aligned 2 b
+         /\ aligned 2 c
+         /\ aligned 16 stackpointer
+         /\ aligned 4 returnaddress
+         /\ ALLPAIRS (nonoverlapping : int32 # num -> int32 # num -> bool)
+              [dst, 512; word_sub stackpointer (word 16 : int32), 16]
+              [(word pc : int32), LENGTH mlkem_polyvec_basemul_acc_montgomery_cached_k3_mc; a, 1536;
+               b, 1536; c, 768]
+         /\ nonoverlapping (dst, 512) (word_sub stackpointer (word 16 : int32), 16)
+         ==> ensures riscv
+               (\s:riscvstate.
+                 aligned_bytes_loaded s (word pc : int32)
+                   mlkem_polyvec_basemul_acc_montgomery_cached_k3_mc
+                 /\ read PC s = (word pc : int32)
+                 /\ read SP s = stackpointer
+                 /\ read RA s = returnaddress
+                 /\ C_ARGUMENTS [dst; a; b; c] s
+                 /\ read events s = e)
+               (\s:riscvstate.
+                 read PC s = returnaddress
+                 /\ (?e2:((32 address_uarch_event) list).
+                      read events s = APPEND e2 e
+                      /\ e2
+                         = f_events a b c dst pc (word_sub stackpointer (word 16 : int32))
+                             returnaddress
+                      /\ memaccess_inbounds e2
+                           [a, 1536; b, 1536; c, 768; dst, 512;
+                            word_sub stackpointer (word 16 : int32), 16]
+                           [dst, 512; word_sub stackpointer (word 16 : int32), 16]))
+               (\s:riscvstate s':riscvstate. T)
