@@ -43,647 +43,374 @@
 
 /* simpasm: header-end */
 
+/*
+ * Lane i of state j is quadword j of a ymm register or of a 32-byte stack
+ * slot. Lane x+5y is A[x,y] in FIPS 202; slot k is at 32k(%rsp), k < 24.
+ *
+ * At the start of a round, lanes 0..19 (rows 0..3) are in the stack, and
+ *
+ *   A20..A24   ymm0..ymm4     lanes 20..24 (row 4)
+ *   R0..R4     ymm5..ymm9     Rx is the parity of column x in rows 0..3
+ *
+ * During a round, also
+ *
+ *   D0..D4     ymm10..ymm14   theta: D[x]
+ *   T          ymm15          temporary
+ *
+ * Macros take registers as numbers.
+ *
+ * pi without copies: Row y of the new state is computed from five lanes in
+ * five different rows of the old state. The one from row 4 is in a register,
+ * the others are in four stack slots, which are free once they are read. The
+ * new row overwrites them, and its fifth lane goes to a spare slot. Row 4 of
+ * the new state stays in registers, so the four slots of its inputs are the
+ * spare ones in the next round.
+ *
+ * Where a lane ends up in those five slots is our choice, and we choose it
+ * such that the layout repeats after two rounds: In even rounds, lane i is
+ * read from slot i and written to slot tau(i), and in odd rounds it is read
+ * from slot tau(i) and written to slot i, where
+ *
+ *   tau = ( 0, 12, 20,  6, 18,
+ *          16,  3, 10, 21,  9,
+ *           7, 19,  1, 13, 22,
+ *          23,  5, 17,  4, 11)
+ *
+ * To derive tau, note that each new row takes one lane from each old row. So
+ * lane x+5y is determined by its old row y and the new row 2x+3y (mod 5) that
+ * pi moves it to. Swapping the two gives the map, with coordinates mod 5,
+ *
+ *   (x,y) -> (2x+y, 2x+3y)
+ *
+ * It sends new row y to the lanes that this row is computed from, so the new
+ * row fits into their slots. As a swap, it is its own inverse, so the next
+ * round restores the layout. tau is this map, except where it leads to row 4,
+ * which has no slots: Lanes 2, 8, 14, 15 go to the spare slots instead.
+ *
+ * The spare slots are 20, 21, 22, 23 in even and 2, 8, 14, 15 in odd rounds.
+ *
+ * Order of instructions: rho is mostly shifts, chi has none, and shifts have
+ * fewer execution ports than logic operations. Hence, theta and rho for one
+ * row alternate with chi for the row before.
+ */
+#define A20 0
+#define A21 1
+#define A22 2
+#define A23 3
+#define A24 4
+#define R0 5
+#define R1 6
+#define R2 7
+#define R3 8
+#define R4 9
+#define D0 10
+#define D1 11
+#define D2 12
+#define D3 13
+#define D4 14
+#define T 15
+
+/* Lanes 0..19 to stack slots, in even and in odd rounds */
+#define IDENTITY 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+#define TAU 0,12,20,6,18,16,3,10,21,9,7,19,1,13,22,23,5,17,4,11
+
+/*
+ * Order of operands: Where a commutative instruction (vpxor, vpor) has one
+ * source register in ymm8-15 and the other in ymm0-7, the one in ymm8-15
+ * comes second. Only then do all assemblers emit the same bytes: clang's
+ * assembler would swap the operands itself to use the 2-byte VEX prefix,
+ * while GNU as keeps the order. The HOL Light proofs are about these bytes.
+ * Where the registers are macro parameters, .if chooses.
+ */
+.macro xor2 a, r /* r ^= a */
+.if \a >= 8 && \r < 8 /* see the note on operand order */
+        vpxor      %ymm\r, %ymm\a, %ymm\r
+.else
+        vpxor      %ymm\a, %ymm\r, %ymm\r
+.endif
+.endm
+
+/* r = rol(r, n) */
+.macro rol64 r, n
+.if \n == 8
+        vpshufb    (%rdx), %ymm\r, %ymm\r
+.elseif \n == 56
+        vpshufb    (%rcx), %ymm\r, %ymm\r
+.elseif \n == 1
+        vpsrlq     $63, %ymm\r, %ymm15
+        vpaddq     %ymm\r, %ymm\r, %ymm\r
+        vpor       %ymm\r, %ymm15, %ymm\r
+.elseif \n != 0
+        vpsrlq     $(64-\n), %ymm\r, %ymm15
+        vpsllq     $\n, %ymm\r, %ymm\r
+        vpor       %ymm\r, %ymm15, %ymm\r
+.endif
+.endm
+
+/* theta: D[x] = C[x-1] ^ rol(C[x+1], 1) */
+.macro theta_d d, cprev, cnext
+        vpsrlq     $63, %ymm\cnext, %ymm15
+        vpaddq     %ymm\cnext, %ymm\cnext, %ymm\d
+        vpor       %ymm15, %ymm\d, %ymm\d
+        xor2       \cprev, \d
+.endm
+
+/* theta and rho for the lane in a slot: r = rol(lane ^ D[x], n) */
+.macro lane r, slot, d, n
+        vpxor      32*\slot(%rsp), %ymm\d, %ymm\r
+        rol64      \r, \n
+.endm
+
+/* theta and rho for a lane of row 4, in place */
+.macro lane4 r, d, n
+        xor2       \d, \r
+        rol64      \r, \n
+.endm
+
+/* chi: r = a ^ (~b & c) */
+.macro chi r, a, b, c
+        vpandn     %ymm\c, %ymm\b, %ymm\r
+        xor2       \a, \r
+.endm
+
+/* chi to a slot */
+.macro chi_st slot, a, b, c
+        chi        T, \a, \b, \c
+        vmovdqu    %ymm15, 32*\slot(%rsp)
+.endm
+
+/* chi and iota to a slot; the round constant is at rc(%rsi). Overwrites a. */
+.macro chi_iota_st slot, rc, a, b, c
+        chi        T, \a, \b, \c
+        vpbroadcastq \rc(%rsi), %ymm\a
+        xor2       \a, T
+        vmovdqu    %ymm15, 32*\slot(%rsp)
+.endm
+
+/*
+ * chi to a slot and to r, then r ^= the lanes above it in its column, from
+ * slots s0, s1, s2
+ */
+.macro chi_parity r, slot, a, b, c, s0, s1, s2
+        chi        \r, \a, \b, \c
+        vmovdqu    %ymm\r, 32*\slot(%rsp)
+        vpxor      32*\s0(%rsp), %ymm\r, %ymm\r
+        vpxor      32*\s1(%rsp), %ymm\r, %ymm\r
+        vpxor      32*\s2(%rsp), %ymm\r, %ymm\r
+.endm
+
+/*
+ * One round. Old lane k is in slot \i<k>, new lane k goes to slot \o<k>, for
+ * k < 20. The round constant is at rc(%rsi).
+ */
+.macro keccak_round rc, i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15, i16, i17, i18, i19, o0, o1, o2, o3, o4, o5, o6, o7, o8, o9, o10, o11, o12, o13, o14, o15, o16, o17, o18, o19
+        /* theta: Rx = C[x], then D[x] */
+        xor2       A20, R0
+        xor2       A21, R1
+        xor2       A22, R2
+        xor2       A23, R3
+        xor2       A24, R4
+        theta_d    D0, R4, R1
+        theta_d    D1, R0, R2
+        theta_d    D2, R1, R3
+        theta_d    D3, R2, R4
+        theta_d    D4, R3, R0
+        /* Row 0 in R0, R1, R2, R3, A24 */
+        lane       R0, \i0, D0, 0
+        lane       R1, \i6, D1, 44
+        lane       R2, \i12, D2, 43
+        lane       R3, \i18, D3, 21
+        lane4      A24, D4, 14
+        /* chi for row 0; row 1 in R4, R3, A24, R0, A22 */
+        lane4      A22, D2, 61
+        lane       R4, \i3, D3, 28
+        chi_st     \o1, R1, R2, R3
+        chi_st     \o2, R2, R3, A24
+        chi_st     \o3, R3, A24, R0
+        lane       R3, \i9, D4, 20
+        chi_st     \o4, A24, R0, R1
+        lane       A24, \i10, D0, 3
+        chi_iota_st \o0, \rc, R0, R1, R2
+        lane       R0, \i16, D1, 45
+        /* chi for row 1; row 2 in R1, R2, A24, R0, A20 */
+        lane4      A20, D0, 18
+        chi_st     \o5, R4, R3, A24
+        lane       R1, \i1, D1, 1
+        chi_st     \o6, R3, A24, R0
+        lane       R2, \i7, D2, 6
+        chi_st     \o7, A24, R0, A22
+        lane       A24, \i13, D3, 25
+        chi_st     \o8, R0, A22, R4
+        lane       R0, \i19, D4, 8
+        chi_st     \o9, A22, R4, R3
+        /* chi for row 2; row 3 in R3, R4, A22, A24, A23 */
+        lane4      A23, D3, 56
+        chi_st     \o10, R1, R2, A24
+        lane       R3, \i4, D4, 27
+        chi_st     \o11, R2, A24, R0
+        lane       R4, \i5, D0, 36
+        chi_st     \o12, A24, R0, A20
+        lane       A22, \i11, D1, 10
+        chi_st     \o13, R0, A20, R1
+        lane       A24, \i17, D2, 15
+        chi_st     \o14, A20, R1, R2
+        /* chi for row 3 and column parities; row 4 in D2, D3, D4, D0, A21 */
+        lane       D2, \i2, D2, 62
+        chi_parity R0, \o15, R3, R4, A22, \o0, \o5, \o10
+        lane       D3, \i8, D3, 55
+        chi_parity R1, \o16, R4, A22, A24, \o1, \o6, \o11
+        lane       D4, \i14, D4, 39
+        chi_parity R2, \o17, A22, A24, A23, \o2, \o7, \o12
+        lane       D0, \i15, D0, 41
+        chi_parity R4, \o19, A23, R3, R4, \o4, \o9, \o14
+        lane4      A21, D1, 2
+        chi_parity R3, \o18, A24, A23, R3, \o3, \o8, \o13
+        /* chi for row 4 */
+        chi        A20, D2, D3, D4
+        chi        A22, D4, D0, A21
+        chi        A23, D0, A21, D2
+        chi        A24, A21, D2, D3
+        chi        A21, D3, D4, D0
+.endm
+
+/*
+ * Load lanes l and l+1 of the four states, l = off/8, from off+200j(%rdi)
+ * for state j: quadword j of r<k> is lane l+k of state j.
+ */
+.macro load2 off, r0, r1
+        vmovdqu    \off(%rdi), %xmm\r1
+        vmovdqu    \off+200(%rdi), %xmm15
+        vinserti128 $1, \off+400(%rdi), %ymm\r1, %ymm\r1
+        vinserti128 $1, \off+600(%rdi), %ymm15, %ymm15
+        vpunpcklqdq %ymm15, %ymm\r1, %ymm\r0
+        vpunpckhqdq %ymm15, %ymm\r1, %ymm\r1
+.endm
+
+/* Lanes l and l+1 < 20 to their slots, and into the parities p<k> */
+.macro load2_parity off, p0, p1
+        load2      \off, A20, A21
+        vmovdqu    %ymm0, 4*\off(%rsp)
+        vmovdqu    %ymm1, 4*\off+32(%rsp)
+        xor2       A20, \p0
+        xor2       A21, \p1
+.endm
+
+/*
+ * Store lanes l..l+3 of the four states, l = off/8, to off+200j(%rdi) for
+ * state j. ymm5..ymm8 are temporaries.
+ */
+.macro store4 off, r0, r1, r2, r3
+        vpunpcklqdq %ymm\r1, %ymm\r0, %ymm5
+        vpunpckhqdq %ymm\r1, %ymm\r0, %ymm6
+        vpunpcklqdq %ymm\r3, %ymm\r2, %ymm7
+        vpunpckhqdq %ymm\r3, %ymm\r2, %ymm8
+        vperm2i128 $0x20, %ymm7, %ymm5, %ymm\r0
+        vperm2i128 $0x20, %ymm8, %ymm6, %ymm\r1
+        vperm2i128 $0x31, %ymm7, %ymm5, %ymm\r2
+        vperm2i128 $0x31, %ymm8, %ymm6, %ymm\r3
+        vmovdqu    %ymm\r0, \off(%rdi)
+        vmovdqu    %ymm\r1, \off+200(%rdi)
+        vmovdqu    %ymm\r2, \off+400(%rdi)
+        vmovdqu    %ymm\r3, \off+600(%rdi)
+.endm
+
+/* The same for lanes < 20, which are in their slots */
+.macro store4_slots off
+        vmovdqu    4*\off(%rsp), %ymm0
+        vmovdqu    4*\off+32(%rsp), %ymm1
+        vmovdqu    4*\off+64(%rsp), %ymm2
+        vmovdqu    4*\off+96(%rsp), %ymm3
+        store4     \off, 0, 1, 2, 3
+.endm
+
 .text
 .balign 4
 .global MLK_ASM_NAMESPACE(keccak_f1600_x4_avx2_asm)
 MLK_ASM_FN_SYMBOL(keccak_f1600_x4_avx2_asm)
 
-   // **** Bitstates Allocation Map **** //
-   // 0x0(%rsp)     A0    (state0[0), state1[0], state2[0], state3[0]]     Input (%rdi) offsets: 0x00, 0xC8, 0x190, 0x258
-   // 0x20(%rsp)    A1    (state0[1), state1[1], state2[1], state3[1]]     Input (%rdi) offsets: 0x08, 0xD0, 0x198, 0x260
-   // 0x40(%rsp)    A2    (state0[2), state1[2], state2[2], state3[2]]     Input (%rdi) offsets: 0x10, 0xD8, 0x1A0, 0x268
-   // 0x60(%rsp)    A3    (state0[3), state1[3], state2[3], state3[3]]     Input (%rdi) offsets: 0x18, 0xE0, 0x1A8, 0x270
-   // 0x80(%rsp)    A4    (state0[4), state1[4], state2[4], state3[4]]     Input (%rdi) offsets: 0x20, 0xE8, 0x1B0, 0x278
-   // 0xa0(%rsp)    A5    (state0[5), state1[5], state2[5], state3[5]]     Input (%rdi) offsets: 0x28, 0xF0, 0x1B8, 0x280
-   // 0xc0(%rsp)    A6    (state0[6), state1[6], state2[6], state3[6]]     Input (%rdi) offsets: 0x30, 0xF8, 0x1C0, 0x288
-   // %ymm10        A7    (state0[7), state1[7], state2[7], state3[7]]     Input (%rdi) offsets: 0x38, 0x100, 0x1C8, 0x290
-   // %ymm14        A8    (state0[8), state1[8], state2[8], state3[8]]     Input (%rdi) offsets: 0x40, 0x108, 0x1D0, 0x298
-   // 0xe0(%rsp)    A9    (state0[9), state1[9], state2[9], state3[9]]     Input (%rdi) offsets: 0x48, 0x110, 0x1D8, 0x2A0
-   // 0x100(%rsp)   A10   (state0[10), state1[10], state2[10], state3[10]] Input (%rdi) offsets: 0x50, 0x118, 0x1E0, 0x2A8
-   // %ymm8         A11   (state0[11), state1[11], state2[11], state3[11]] Input (%rdi) offsets: 0x58, 0x120, 0x1E8, 0x2B0
-   // %ymm15        A12   (state0[12), state1[12], state2[12], state3[12]] Input (%rdi) offsets: 0x60, 0x128, 0x1F0, 0x2B8
-   // 0x120(%rsp)   A13   (state0[13), state1[13], state2[13], state3[13]] Input (%rdi) offsets: 0x68, 0x130, 0x1F8, 0x2C0
-   // 0x140(%rsp)   A14   (state0[14), state1[14], state2[14], state3[14]] Input (%rdi) offsets: 0x70, 0x138, 0x200, 0x2C8
-   // %ymm9         A15   (state0[15), state1[15], state2[15], state3[15]] Input (%rdi) offsets: 0x78, 0x140, 0x208, 0x2D0
-   // 0x160(%rsp)   A16   (state0[16), state1[16], state2[16], state3[16]] Input (%rdi) offsets: 0x80, 0x148, 0x210, 0x2D8
-   // 0x180(%rsp)   A17   (state0[17), state1[17], state2[17], state3[17]] Input (%rdi) offsets: 0x88, 0x150, 0x218, 0x2E0
-   // %ymm13        A18   (state0[18), state1[18], state2[18], state3[18]] Input (%rdi) offsets: 0x90, 0x158, 0x220, 0x2E8
-   // 0x1a0(%rsp)   A19   (state0[19), state1[19], state2[19], state3[19]] Input (%rdi) offsets: 0x98, 0x160, 0x228, 0x2F0
-   // 0x1c0(%rsp)   A20   (state0[20), state1[20], state2[20], state3[20]] Input (%rdi) offsets: 0xA0, 0x168, 0x230, 0x2F8
-   // %ymm3         A21   (state0[21), state1[21], state2[21], state3[21]] Input (%rdi) offsets: 0xA8, 0x170, 0x238, 0x300
-   // %ymm7         A22   (state0[22), state1[22], state2[22], state3[22]] Input (%rdi) offsets: 0xB0, 0x178, 0x240, 0x308
-   // 0x1e0(%rsp)   A23   (state0[23), state1[23], state2[23], state3[23]] Input (%rdi) offsets: 0xB8, 0x180, 0x248, 0x310
-   // %ymm2         A24   (state0[24), state1[24], state2[24], state3[24]] Input (%rdi) offsets: 0xC0, 0x188, 0x250, 0x318
-
-   movq   %rsp, %r11
-   andq   $-32, %rsp
-   subq   $0x300, %rsp
-
-   // Load 32 bytes from each of the 4 states (A(0-3))
-   vmovdqu (%rdi), %ymm0 // Load state0(0, 1, 2, 3) (32 bytes from Input (%rdi) offset: 0x00)
-   vmovdqu 0xc8(%rdi), %ymm3 // Load state1(0, 1, 2, 3) (32 bytes from Input (%rdi) offset: 0xC8)
-   vmovdqu 0x190(%rdi), %ymm1 // Load state2(0, 1, 2, 3) (32 bytes from Input (%rdi) offset: 0x190)
-   vmovdqu 0x258(%rdi), %ymm4 // Load state3(0, 1, 2, 3) (32 bytes from Input (%rdi) offset: 0x258)
-
-   // Interleave low and high qwords from %ymm0(state0(0,1,2,3)) and %ymm3(state1[0,1,2,3])
-   vpunpcklqdq %ymm3, %ymm0, %ymm2 // %ymm2 = (state0[0) | state1[0] | state0[2] | state1[2]]
-   vpunpckhqdq %ymm3, %ymm0, %ymm0 // %ymm0 = (state0[1) | state1[1] | state0[3] | state1[3]]
-
-   // Interleave low and high qwords from %ymm1(state2(0,1,2,3)) and %ymm4(state3[0,1,2,3])
-   vpunpcklqdq %ymm4, %ymm1, %ymm3 // %ymm3 = (state2[0) | state3[0] | state2[2] | state3[2]]
-
-   // Permute 128-bit lanes to complete the interleave for A0 and A(2)
-   vperm2i128 $0x20, %ymm3, %ymm2, %ymm7 // A0 = %ymm7 = (state0[0) | state1[0] | state2[0] | state3[0]]
-   vpunpckhqdq %ymm4, %ymm1, %ymm1 // %ymm1 = (state2[1) | state3[1] | state2[3] | state3[3]]
-   vperm2i128 $0x31, %ymm3, %ymm2, %ymm3 // A2 = %ymm3 = (state0[2) | state1[2] | state2[2] | state3[2]]
-   vmovdqu 0x278(%rdi), %ymm4 // Pre-load state3(4, 5, 6, 7) for next group
-   vmovdqu %ymm3, 0x40(%rsp) // store A(2) -> on stack
-
-   // Permute 128-bit lanes to complete the interleave for A3 and A(1)
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm3 // A3 = %ymm3 = (state0[3) | state1[3] | state2[3] | state3[3]]
-   vmovdqu %ymm7, 0x0(%rsp) // store A(0) -> on stack
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm7 // A1 = %ymm7 = (state0[1) | state1[1] | state2[1] | state3[1]]
-
-   vmovdqu 0x20(%rdi), %ymm0
-   vmovdqu 0x1b0(%rdi), %ymm1
-   vmovdqu %ymm3, 0x60(%rsp) // store A(3)
-   vmovdqu 0xe8(%rdi), %ymm3
-   vmovdqu %ymm7, 0x20(%rsp) // store A(1)
-
-   // Load, Interleave, and Store 32 bytes from each of the 4 states (A(4-7))
-   vpunpcklqdq %ymm3, %ymm0, %ymm2
-   vpunpckhqdq %ymm3, %ymm0, %ymm0
-   vpunpcklqdq %ymm4, %ymm1, %ymm3
-   vperm2i128 $0x20, %ymm3, %ymm2, %ymm7
-   vpunpckhqdq %ymm4, %ymm1, %ymm1
-   vperm2i128 $0x31, %ymm3, %ymm2, %ymm3
-   vmovdqu 0x298(%rdi), %ymm4
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm14
-   vmovdqu %ymm7, 0x80(%rsp)
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm7
-   vmovdqu 0x40(%rdi), %ymm0
-   vmovdqu 0x1d0(%rdi), %ymm1
-   vmovdqu %ymm3, 0xc0(%rsp)
-   vmovdqu 0x108(%rdi), %ymm3
-   vmovdqu %ymm14, %ymm10
-   vmovdqu %ymm7, 0xa0(%rsp)
-
-   // Load, Interleave, and Store 32 bytes from each of the 4 states (A(8-11))
-   vpunpcklqdq %ymm3, %ymm0, %ymm2
-   vpunpckhqdq %ymm3, %ymm0, %ymm0
-   vpunpcklqdq %ymm4, %ymm1, %ymm3
-   vpunpckhqdq %ymm4, %ymm1, %ymm1
-   vperm2i128 $0x20, %ymm3, %ymm2, %ymm11
-   vperm2i128 $0x31, %ymm3, %ymm2, %ymm3
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm7
-   vmovdqu %ymm3, 0x100(%rsp)
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm8
-   vmovdqu 0x128(%rdi), %ymm3
-   vmovdqu 0x60(%rdi), %ymm0
-   vmovdqu 0x1f0(%rdi), %ymm1
-   vmovdqu %ymm7, 0xe0(%rsp)
-   vmovdqu %ymm11, %ymm14
-   vmovdqu 0x2b8(%rdi), %ymm4
-   vmovdqu 0x2f8(%rdi), %ymm5
-
-   // Load, Interleave, and Store 32 bytes from each of the 4 states (A(12-15))
-   vpunpcklqdq %ymm3, %ymm0, %ymm2
-   vpunpckhqdq %ymm3, %ymm0, %ymm0
-   vpunpcklqdq %ymm4, %ymm1, %ymm3
-   vpunpckhqdq %ymm4, %ymm1, %ymm1
-   vmovdqu 0x2d8(%rdi), %ymm4
-   vperm2i128 $0x20, %ymm3, %ymm2, %ymm15
-   vperm2i128 $0x31, %ymm3, %ymm2, %ymm3
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm7
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm9
-   vmovdqu %ymm3, 0x140(%rsp)
-   vmovdqu 0x80(%rdi), %ymm0
-   vmovdqu 0x148(%rdi), %ymm3
-   vmovdqu 0x210(%rdi), %ymm1
-   vmovdqu %ymm7, 0x120(%rsp)
-
-   // Load, Interleave, and Store 32 bytes from each of the 4 states (A(16-19))
-   vpunpcklqdq %ymm3, %ymm0, %ymm2
-   vpunpckhqdq %ymm3, %ymm0, %ymm0
-   vpunpcklqdq %ymm4, %ymm1, %ymm3
-   vpunpckhqdq %ymm4, %ymm1, %ymm1
-   vperm2i128 $0x20, %ymm3, %ymm2, %ymm7
-   vperm2i128 $0x31, %ymm3, %ymm2, %ymm13
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm3
-   vmovdqu %ymm7, 0x160(%rsp)
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm7
-   vmovdqu 0xa0(%rdi), %ymm0
-   vmovdqu 0x230(%rdi), %ymm1
-   vmovdqu %ymm3, 0x1a0(%rsp)
-   vmovdqu 0x168(%rdi), %ymm3
-
-   // Load, Interleave, and Store 32 bytes from each of the 4 states (A(20-23))
-   vpunpcklqdq %ymm5, %ymm1, %ymm4
-   vpunpckhqdq %ymm5, %ymm1, %ymm1
-   vmovdqu %ymm7, 0x180(%rsp)
-   vpunpcklqdq %ymm3, %ymm0, %ymm2
-   vpunpckhqdq %ymm3, %ymm0, %ymm0
-   vperm2i128 $0x20, %ymm4, %ymm2, %ymm12
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm3
-   vperm2i128 $0x31, %ymm4, %ymm2, %ymm7
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm4
-
-   // Load, Interleave, and Store 8 bytes from each of the 4 states (A24)
-   // A24 is the last element (only 8 bytes per state)
-   vmovq  0x250(%rdi), %xmm0 // Load state2(24) into lower 64 bits of %xmm0
-   vmovq  0xc0(%rdi), %xmm1 // Load state0(24) into lower 64 bits of %xmm1
-   vmovdqu %ymm12, 0x1c0(%rsp)
-   vmovdqu %ymm4, 0x1e0(%rsp)
-   vpinsrq $0x1, 0x318(%rdi), %xmm0, %xmm0 // Insert state3(24) into upper 64 bits of %xmm0 = [state2[24] | state3[24]]
-   vpinsrq $0x1, 0x188(%rdi), %xmm1, %xmm1 // Insert state1(24) into upper 64 bits of %xmm1 = [state0[24] | state1[24]]
-   vinserti128 $0x1, %xmm0, %ymm1, %ymm2 // Interleave into %ymm2 = A24 = (state0[24) | state1[24] | state2[24] | state3[24]]
-
-   // Initialize the loop counter
-   mov $0, %r10
-
-   mlk_keccak_f1600_x4_avx2:
-
-   // =====================================================================
-   // Theta Step
-   // =====================================================================
-   // Compute the column parities C(x) = A(x,0) xor A[x,1] xor A[x,2] xor A[x,3] xor A[x,4]
-   // Then D(x) = C-1(x) xor ROL(C1(x), 1)
-   // Then A'(x,y) = A[x,y] xor D[x]
-
-   // Theta step
-   vmovdqu 0xa0(%rsp), %ymm4
-   vpxor  0x1c0(%rsp), %ymm9, %ymm0 // A(0,3) xor A[0,4] (A[15] xor A[20])
-   vmovdqu %ymm9, 0x200(%rsp)
-   vmovdqu %ymm10, %ymm9
-   vmovdqu 0xc0(%rsp), %ymm11
-   vmovdqu 0x160(%rsp), %ymm12
-   vmovdqu %ymm3, 0x240(%rsp)
-   vpxor  0x100(%rsp), %ymm4, %ymm1 // A(0,1) xor A[0,2] (A[5] xor A[10])
-   vmovdqu 0x40(%rsp), %ymm10
-   vmovdqu %ymm4, 0x220(%rsp)
-   vpxor  %ymm3, %ymm12, %ymm12 // A(1,3) xor A[1,4] (A[16] xor A[21])
-   vmovdqu 0x20(%rsp), %ymm6
-   vmovdqu 0x140(%rsp), %ymm4
-   vmovdqu %ymm14, 0x2a0(%rsp)
-   vpxor  %ymm1, %ymm0, %ymm0 // (A(0,3) xor A[0,4]) xor (A[0,1] xor A[0,2]) ((A[15] xor A[20]) xor (A[5] xor A[10]))
-   vpxor  %ymm8, %ymm11, %ymm1 // A(1,1) xor A[1,2] (A[6] xor A[11])
-   vpxor  0x180(%rsp), %ymm7, %ymm11 // A(2,4) xor A[2,3] (A[22] xor A[17])
-   vmovdqu %ymm10, 0x280(%rsp)
-   vpxor  %ymm1, %ymm12, %ymm12 // (A(1,3) xor A[1,4]) xor (A[1,1] xor A[1,2]) ((A[16] xor A[21]) xor (A[6] xor A[11]))
-   vpxor  %ymm15, %ymm9, %ymm1 // A(2,1) xor A[2,2] (A[7] xor A[12])
-   vmovdqu 0xe0(%rsp), %ymm3
-   vmovdqu %ymm8, 0x260(%rsp)
-   vpxor  %ymm1, %ymm11, %ymm11 // (A(2,4) xor A[2,3]) xor (A[2,1] xor A[2,2]) ((A[22] xor A[17]) xor (A[7] xor A[12]))
-   vpxor  0x120(%rsp), %ymm14, %ymm1 // A(3,1) xor A[3,2] (A[8] xor A[13])
-   vpxor  %ymm6, %ymm12, %ymm12 // C1 = A(1,0) xor A[1,1] xor A[1,2] xor A[1,3] xor A[1,4] (A[1] xor A[6] xor A[11] xor A[16] xor A[21])
-   vmovdqu 0x60(%rsp), %ymm8
-   vpxor  %ymm10, %ymm11, %ymm11 // C2 = A(2,0) xor A[2,1] xor A[2,2] xor A[2,3] xor A[2,4] (A[2] xor A[7] xor A[12] xor A[17] xor A[22])
-   vpxor  0x1e0(%rsp), %ymm13, %ymm10 // A(3,3) xor A[3,4] (A[18] xor A[23])
-   vpxor  %ymm4, %ymm3, %ymm3 // A(4,1) xor A[4,2] (A[9] xor A[14])
-   vmovdqu %ymm4, 0x2c0(%rsp)
-   vpsrlq $0x3f, %ymm12, %ymm4
-   vpsrlq $0x3f, %ymm11, %ymm5
-   vpxor  0x0(%rsp), %ymm0, %ymm0 // C(0) = A[0,0] xor A[0,1] xor A[0,2] xor A[0,3] xor A[0,4] (A[0] xor A[5] xor A[10] xor A[15] xor A[20])
-   vpxor  %ymm1, %ymm10, %ymm10 // (A(3,3) xor A[3,4]) xor (A[3,1] xor A[3,2]) ((A[18] xor A[23]) xor (A[8] xor A[13]))
-   vmovdqu 0x80(%rsp), %ymm1
-   vpxor  %ymm8, %ymm10, %ymm10 // C3 = A(3,0) xor A[3,1] xor A[3,2] xor A[3,3] xor A[3,4] (A[3] xor A[8] xor A[13] xor A[18] xor A[23])
-   vmovdqu %ymm1, %ymm14
-   vpxor  0x1a0(%rsp), %ymm2, %ymm1 // A(4,4) xor A[4,3] (A[24] xor A[19])
-   vmovdqu %ymm14, 0x2e0(%rsp)
-   vpxor  %ymm3, %ymm1, %ymm1 // (A(4,4) xor A[4,3]) xor (A[4,1] xor A[4,2]) ((A[24] xor A[19]) xor (A[9] xor A[14]))
-   vpsllq $0x1, %ymm12, %ymm3
-   vpor   %ymm4, %ymm3, %ymm3 // ROL(C1, 1)
-   vpsllq $0x1, %ymm11, %ymm4
-   vpxor  %ymm1, %ymm14, %ymm1 // C4 = A(4,0) xor A[4,1] xor A[4,2] xor A[4,3] xor A[4,4] (A[4] xor A[9] xor A[14] xor A[19] xor A[24])
-
-   // C0 = %ymm0
-   // C1 = %ymm12
-   // C2 = %ymm11
-   // C3 = %ymm10
-   // C4 = %ymm1
-
-   vpor   %ymm5, %ymm4, %ymm4 // ROL(C2, 1)
-   vpsrlq $0x3f, %ymm10, %ymm14
-   vpxor  %ymm1, %ymm3, %ymm3 // D0 = C(4) xor ROL(C(1), 1)
-   vpsllq $0x1, %ymm10, %ymm5
-   vpxor  %ymm0, %ymm4, %ymm4 // D1 = C(0) xor ROL(C(2), 1)
-   vpor   %ymm5, %ymm14, %ymm5 // ROL(C3, 1)
-   vpxor  %ymm6, %ymm4, %ymm6 // A'(1,0) (A'[1]) = A[1,0] (A[1]) xor D[1]
-   vpxor  %ymm5, %ymm12, %ymm5 // D2 = C(1) xor ROL(C(3), 1)
-   vpsrlq $0x3f, %ymm1, %ymm12
-   vpsllq $0x1, %ymm1, %ymm1
-   vpxor  %ymm7, %ymm5, %ymm7 // A'(2,4) (A'[22]) = A[2,4] (A[22]) xor D[2]
-   vpxor  %ymm5, %ymm9, %ymm9 // A'(2,1) (A'[7]) = A[2,1] (A[7]) xor D[2]
-   vpor   %ymm1, %ymm12, %ymm1 // ROL(C4, 1)
-   vpxor  0x0(%rsp), %ymm3, %ymm12 // A'(0,0) (A'[0]) = A[0,0] (A[0]) xor D[0]
-   vpxor  %ymm1, %ymm11, %ymm1 // D3 = C(2) xor ROL(C(4), 1)
-   vpsrlq $0x3f, %ymm0, %ymm11
-   vpsllq $0x1, %ymm0, %ymm0
-   vpxor  %ymm1, %ymm13, %ymm13 // A'(3,3) (A'[18]) = A[3,3] (A[18]) xor D[3]
-   vpxor  %ymm1, %ymm8, %ymm8 // A'(3,0) (A'[3]) = A[3,0] (A[3]) xor D[3]
-   vpor   %ymm0, %ymm11, %ymm0 // ROL(C0, 1)
-   vpxor  %ymm0, %ymm10, %ymm0 // D4 = C(3) xor ROL(C(0), 1)
-
-   // D0 = %ymm3
-   // D1 = %ymm4
-   // D2 = %ymm5
-   // D3 = %ymm1
-   // D4 = %ymm0
-
-   vpxor  0xc0(%rsp), %ymm4, %ymm10 // A'(1,1) (A'[6]) = A[1,1] (A[6]) xor D[1]
-   vpxor  %ymm2, %ymm0, %ymm2 // A'(4,4) (A'[24]) = A[4,4] (A[24]) xor D[4]
-
-   // Rho, Pi, and Chi Steps (interleaved for performance)
-   // B(x,y) = ROL(A'[...], rotation_constant) placed at position determined by Pi
-   // A''(x,y) = B[x,y] XOR ((NOT B[x+1,y]) AND B[x+2,y])
-
-   vpsrlq $0x14, %ymm10, %ymm11
-   vpsllq $0x2c, %ymm10, %ymm10
-   vpor   %ymm11, %ymm10, %ymm10 // B(1,0) (B[1]) = ROL(A'[1,1] (A'[6]), 44)
-
-   vpxor  %ymm5, %ymm15, %ymm11 // A'12 = A'(2,2) = A[2,2] (A[12]) xor D[2]
-   vpbroadcastq (%rsi), %ymm15 // Load Round Constant (RC)
-   vpsrlq $0x15, %ymm11, %ymm14
-   vpsllq $0x2b, %ymm11, %ymm11
-   vpor   %ymm14, %ymm11, %ymm11 // B(2,0) (B[2]) = ROL(A'[2,2] (A'[12]), 43)
-
-   vpandn %ymm11, %ymm10, %ymm14
-   vpxor  %ymm15, %ymm14, %ymm14
-   vpxor  %ymm12, %ymm14, %ymm15 // (A''0) A''(0,0) = B[0,0] xor ((not B[1,0]) and B[2,0]) xor RC
-
-   vpsrlq $0x2b, %ymm13, %ymm14
-   vpsllq $0x15, %ymm13, %ymm13
-   vmovdqu %ymm15, 0x0(%rsp) // store A''(0,0) (A''[0]) -> on stack
-   vpor   %ymm14, %ymm13, %ymm13 // B(3,0) (B[3]) = ROL(A'[3,3] (A'[18]), 21)
-
-   vpandn %ymm13, %ymm11, %ymm14
-   vpxor  %ymm10, %ymm14, %ymm15 // (A''1) A''(1,0) = B[1,0] xor ((not B[2,0]) and B[3,0])
-
-   vpsrlq $0x32, %ymm2, %ymm14
-   vpsllq $0xe, %ymm2, %ymm2
-   vmovdqu %ymm15, 0x20(%rsp) // store A''(1,0) (A''[1]) -> on stack
-   vpor   %ymm2, %ymm14, %ymm2 // B(4,0) (B[4]) = ROL(A'[4,4] (A'[24]), 14)
-
-   // **** B0-B(4) Register Allocation Map ****
-   // B0  (B(0,0))    %ymm12   (A'[0,0] (A'[0]) unchanged, no rotation)
-   // B1  (B(1,0))    %ymm10   ROL(A'[1,1] (A'[6]),  44)
-   // B2  (B(2,0))    %ymm11   ROL(A'[2,2] (A'[12]), 43)
-   // B3  (B(3,0))    %ymm13   ROL(A'[3,3] (A'[18]), 21)
-   // B4  (B(4,0))    %ymm2    ROL(A'[4,4] (A'[24]), 14)
-
-   vpandn %ymm2, %ymm13, %ymm14
-   vpxor  %ymm11, %ymm14, %ymm11 // (A''2) A''(2,0) = B[2,0] xor ((not B[3,0]) and B[4,0])
-   vmovdqu %ymm11, 0x40(%rsp) // store A''(2,0) (A''[2]) -> on stack
-   vpandn %ymm12, %ymm2, %ymm11
-   vpandn %ymm10, %ymm12, %ymm12
-   vpxor  %ymm13, %ymm11, %ymm11 // (A''3) A''(3,0) = B[3,0] xor ((not B[4,0]) and B[0,0])
-   vmovdqu %ymm11, 0x60(%rsp) // store A''(3,0) (A''[3]) -> on stack
-   vpxor  %ymm2, %ymm12, %ymm11 // (A''4) A''(4,0) = B[4,0] xor ((not B[0,0]) and B[1,0])
-
-   vpsrlq $0x24, %ymm8, %ymm2
-   vpsllq $0x1c, %ymm8, %ymm8
-   vmovdqu %ymm11, 0x80(%rsp) // store A''(4,0) (A''[4]) -> on stack
-   vpor   %ymm2, %ymm8, %ymm8 // B(0,1) (B[5]) = ROL(A'[3,0] (A'[3]), 28)
-
-   vpxor  0xe0(%rsp), %ymm0, %ymm2 // A'(9) = A'[4,1] = A[4,1] (A[9]) xor D[4]
-   vpsrlq $0x2c, %ymm2, %ymm10
-   vpsllq $0x14, %ymm2, %ymm2
-   vpor   %ymm2, %ymm10, %ymm2 // B(1,1) (B[6]) = ROL(A'[4,1] (A'[9]), 20)
-
-   vpxor  0x100(%rsp), %ymm3, %ymm10 // A'(10) = A'[0,2] = A[0,2] (A[10]) xor D[0]
-   vpsrlq $0x3d, %ymm10, %ymm11
-   vpsllq $0x3, %ymm10, %ymm10
-   vpor   %ymm11, %ymm10, %ymm10 // B(2,1) (B[7]) = ROL(A'[0,2] (A'[10]), 3)
-
-   vpandn %ymm10, %ymm2, %ymm11
-   vpxor  %ymm8, %ymm11, %ymm11 // (A''5) A''(0,1) = B[0,1] xor ((not B[1,1]) and B[2,1])
-   vmovdqu %ymm11, 0xa0(%rsp) // store A''(0,1) (A''[5]) -> on stack
-
-   vpxor  0x160(%rsp), %ymm4, %ymm11 // A'(16) = A'[1,3] = A[1,3] (A[16]) xor D[1]
-   vpsrlq $0x13, %ymm11, %ymm12
-   vpsllq $0x2d, %ymm11, %ymm11
-   vpor   %ymm12, %ymm11, %ymm11 // B(3,1) (B[8]) = ROL(A'[1,3] (A'[16]), 45)
-
-   vpandn %ymm11, %ymm10, %ymm12
-   vpxor  %ymm2, %ymm12, %ymm12 // (A''6) A''(1,1) = B[1,1] xor ((not B[2,1]) and B[3,1])
-   vmovdqu %ymm12, 0xc0(%rsp) // store A''(1,1) (A''[6]) -> on stack
-
-   vpsrlq $0x3, %ymm7, %ymm12
-   vpsllq $0x3d, %ymm7, %ymm7
-   vpor   %ymm7, %ymm12, %ymm7 // B(4,1) (B[9]) = ROL(A'[2,4] (A'[22]), 61)
-
-   // **** B5-B(9) Register Allocation Map ****
-   // B5  (B(0,1))    %ymm8    ROL(A'[3,0] (A'[3]), 28)
-   // B6  (B(1,1))    %ymm2    ROL(A'[4,1] (A'[9]), 20)
-   // B7  (B(2,1))    %ymm10   ROL(A'[0,2] (A'[10]), 3)
-   // B8  (B(3,1))    %ymm11   ROL(A'[1,3] (A'[16]), 45)
-   // B9  (B(4,1))    %ymm7    ROL(A'[2,4] (A'[22]), 61)
-
-   vpandn %ymm7, %ymm11, %ymm12
-   vpxor  %ymm10, %ymm12, %ymm10 // (A''7) A''(2,1) = B[2,1] xor ((not B[3,1]) and B[4,1])
-
-   vpandn %ymm8, %ymm7, %ymm12
-   vpandn %ymm2, %ymm8, %ymm8
-
-   vpsrlq $0x3f, %ymm6, %ymm2
-   vpsllq $0x1, %ymm6, %ymm6
-   vpxor  %ymm11, %ymm12, %ymm14 // (A''8) A''(3,1) = B[3,1] xor ((not B[4,1]) and B[0,1])
-   vpor   %ymm2, %ymm6, %ymm6 // B(0,2) (B[10]) = ROL(A'[1,0] (A'[1]), 1)
-
-   vpsrlq $0x3a, %ymm9, %ymm2
-   vpxor  %ymm7, %ymm8, %ymm12 // (A''9) A''(4,1) = B[4,1] xor ((not B[0,1]) and B[1,1])
-   vpsllq $0x6, %ymm9, %ymm9
-   vmovdqu %ymm12, 0xe0(%rsp) // store A''(4,1) (A''[9]) -> on stack
-
-   vpxor  0x1a0(%rsp), %ymm0, %ymm7 // A'(19) = A'[4,3] = A[4,3] (A[19]) xor D[4]
-   vpor   %ymm2, %ymm9, %ymm9 // B(1,2) (B[11]) = ROL(A'[2,1] (A'[7]), 6)
-
-   vpxor  0x120(%rsp), %ymm1, %ymm2 // A'(13) = A'[3,2] = A[3,2] (A[13]) xor D[3]
-   vpshufb (%rdx), %ymm7, %ymm7 // B(4,3) (B[19]) = ROL(A'[4,3] (A'[19]), 8)
-   vpsrlq $0x27, %ymm2, %ymm11
-   vpsllq $0x19, %ymm2, %ymm2
-   vpor   %ymm2, %ymm11, %ymm11 // B(3,2) (B[13]) = ROL(A'[3,2] (A'[13]), 25)
-
-   vpandn %ymm11, %ymm9, %ymm2
-   vpandn %ymm7, %ymm11, %ymm8
-   vpxor  %ymm6, %ymm2, %ymm12 // (A''10) A''(0,2) = B[0,2] xor ((not B[1,2]) and B[2,2])
-
-   vpxor  0x1c0(%rsp), %ymm3, %ymm2 // A'(20) = A'[0,4] = A[0,4] (A[20]) xor D[0]
-   vpxor  %ymm9, %ymm8, %ymm8 // (A''12) A''(2,2) partial
-   vmovdqu %ymm12, 0x100(%rsp) // store A''(0,2) (A''[10]) -> on stack
-   vpsrlq $0x2e, %ymm2, %ymm12
-   vpsllq $0x12, %ymm2, %ymm2
-   vpor   %ymm2, %ymm12, %ymm2 // B(4,2) (B[14]) = ROL(A'[0,4] (A'[20]), 18)
-
-   // **** B10-B(14) Register Allocation Map ****
-   // B10 (B(0,2))    %ymm6    ROL(A'[1,0] (A'[1]), 1)
-   // B11 (B(1,2))    %ymm9    ROL(A'[2,1] (A'[7]), 6)
-   // B12 (B(2,2))    %ymm11   ROL(A'[3,2] (A'[13]), 25)
-   // B13 (B(3,2))    %ymm7    ROL(A'[4,3] (A'[19]), 8)
-   // B14 (B(4,2))    %ymm2    ROL(A'[0,4] (A'[20]), 18)
-
-   vpandn %ymm2, %ymm7, %ymm12
-   vpxor  %ymm11, %ymm12, %ymm15 // (A''12) A''(2,2) = B[2,2] xor ((not B[3,2]) and B[4,2])
-
-   vpandn %ymm6, %ymm2, %ymm11
-   vpandn %ymm9, %ymm6, %ymm6
-   vpxor  %ymm7, %ymm11, %ymm12 // (A''13) A''(3,2) = B[3,2] xor ((not B[4,2]) and B[0,2])
-   vmovdqu %ymm12, 0x120(%rsp) // store A''(3,2) (A''[13]) -> on stack
-
-   vpxor  %ymm2, %ymm6, %ymm12 // (A''14) A''(4,2) = B[4,2] xor ((not B[0,2]) and B[1,2])
-
-   vpxor  0x2e0(%rsp), %ymm0, %ymm6 // A'(4) = A'[4,0] = A[4,0] (A[4]) xor D[4]
-   vpxor  0x2c0(%rsp), %ymm0, %ymm0 // A'(14) = A'[4,2] = A[4,2] (A[14]) xor D[4]
-   vmovdqu %ymm12, 0x140(%rsp) // store A''(4,2) (A''[14]) -> on stack
-   vpsrlq $0x25, %ymm6, %ymm2
-   vpsllq $0x1b, %ymm6, %ymm6
-   vpor   %ymm6, %ymm2, %ymm2 // B(0,3) (B[15]) = ROL(A'[4,0] (A'[4]), 27)
-
-   vpxor  0x220(%rsp), %ymm3, %ymm6 // A'(5) = A'[0,1] = A[0,1] (A[5]) xor D[0]
-   vpxor  0x200(%rsp), %ymm3, %ymm3 // A'(15) = A'[0,3] = A[0,3] (A[15]) xor D[0]
-   vpsrlq $0x1c, %ymm6, %ymm7
-   vpsllq $0x24, %ymm6, %ymm6
-   vpor   %ymm6, %ymm7, %ymm7 // B(1,3) (B[16]) = ROL(A'[0,1] (A'[5]), 36)
-
-   vpxor  0x260(%rsp), %ymm4, %ymm6 // A'(11) = A'[1,2] = A[1,2] (A[11]) xor D[1]
-   vpxor  0x240(%rsp), %ymm4, %ymm4 // A'(21) = A'[1,4] = A[1,4] (A[21]) xor D[1]
-   vpsrlq $0x36, %ymm6, %ymm12
-   vpsllq $0xa, %ymm6, %ymm6
-   vpor   %ymm6, %ymm12, %ymm12 // B(2,3) (B[17]) = ROL(A'[1,2] (A'[11]), 10)
-
-   vpxor  0x180(%rsp), %ymm5, %ymm6 // A'(17) = A'[2,3] = A[2,3] (A[17]) xor D[2]
-   vpxor  0x280(%rsp), %ymm5, %ymm5 // A'(2) = A'[2,0] = A[2,0] (A[2]) xor D[2]
-
-   vpandn %ymm12, %ymm7, %ymm9
-   vpsrlq $0x31, %ymm6, %ymm11
-   vpsllq $0xf, %ymm6, %ymm6
-   vpxor  %ymm2, %ymm9, %ymm9 // (A''15) A''(0,3) = B[0,3] xor ((not B[1,3]) and B[2,3])
-   vpor   %ymm6, %ymm11, %ymm11 // B(3,3) (B[18]) = ROL(A'[2,3] (A'[17]), 15)
-
-   vpandn %ymm11, %ymm12, %ymm6
-   vpxor  %ymm7, %ymm6, %ymm6 // (A''16) A''(1,3) = B[1,3] xor ((not B[2,3]) and B[3,3])
-   vmovdqu %ymm6, 0x160(%rsp) // store A''(1,3) (A''[16]) -> on stack
-
-   vpxor  0x1e0(%rsp), %ymm1, %ymm6 // A'(23) = A'[3,4] = A[3,4] (A[23]) xor D[3]
-   vpxor  0x2a0(%rsp), %ymm1, %ymm1 // A'(8) = A'[3,1] = A[3,1] (A[8]) xor D[3]
-   vpshufb (%rcx), %ymm6, %ymm6 // B(4,3) (B[19]) = ROL(A'[3,4] (A'[23]), 56)
-
-   // **** B15-B(19) Register Allocation Map ****
-   // B15 (B(0,3))    %ymm2    ROL(A'[4,0] (A'[4]), 27)
-   // B16 (B(1,3))    %ymm7    ROL(A'[0,1] (A'[5]), 36)
-   // B17 (B(2,3))    %ymm12   ROL(A'[1,2] (A'[11]), 10)
-   // B18 (B(3,3))    %ymm11   ROL(A'[2,3] (A'[17]), 15)
-   // B19 (B(4,3))    %ymm6    ROL(A'[3,4] (A'[23]), 56)
-
-   vpandn %ymm6, %ymm11, %ymm13
-   vpxor  %ymm12, %ymm13, %ymm13 // (A''17) A''(2,3) = B[2,3] xor ((not B[3,3]) and B[4,3])
-   vmovdqu %ymm13, 0x180(%rsp) // store A''(2,3) (A''[17]) -> on stack
-
-   vpandn %ymm2, %ymm6, %ymm13
-   vpandn %ymm7, %ymm2, %ymm2
-   vpxor  %ymm6, %ymm2, %ymm2 // (A''19) A''(4,3) = B[4,3] xor ((not B[0,3]) and B[1,3])
-
-   vpsrlq $0x3e, %ymm4, %ymm6
-   vpxor  %ymm11, %ymm13, %ymm13 // (A''18) A''(3,3) = B[3,3] xor ((not B[4,3]) and B[0,3])
-   vmovdqu %ymm2, 0x1a0(%rsp) // store A''(4,3) (A''[19]) -> on stack
-   vpsrlq $0x2, %ymm5, %ymm2
-   vpsllq $0x3e, %ymm5, %ymm5
-   vpor   %ymm5, %ymm2, %ymm2 // B(0,4) (B[20]) = ROL(A'[2,0] (A'[2]), 62)
-
-   vpsrlq $0x9, %ymm1, %ymm5
-   vpsllq $0x37, %ymm1, %ymm1
-
-   vpsllq $0x2, %ymm4, %ymm4
-   vpor   %ymm1, %ymm5, %ymm1 // B(1,4) (B[21]) = ROL(A'[3,1] (A'[8]), 55)
-
-   vpsrlq $0x19, %ymm0, %ymm5
-   vpor   %ymm4, %ymm6, %ymm4 // B(3,4) (B[23]) = ROL(A'[1,4] (A'[21]), 2)
-   vpsllq $0x27, %ymm0, %ymm0
-   vpor   %ymm0, %ymm5, %ymm5 // B(2,4) (B[22]) = ROL(A'[4,2] (A'[14]), 39)
-
-   vpandn %ymm5, %ymm1, %ymm0
-   vpxor  %ymm2, %ymm0, %ymm0 // (A''20) A''(0,4) = B[0,4] xor ((not B[1,4]) and B[2,4])
-   vmovdqu %ymm0, 0x1c0(%rsp) // store A''(0,4) (A''[20]) -> on stack
-
-   vpsrlq $0x17, %ymm3, %ymm0
-   vpsllq $0x29, %ymm3, %ymm3
-   vpor   %ymm3, %ymm0, %ymm0 // B(4,4) (B[24]) = ROL(A'[0,3] (A'[15]), 41)
-
-   // **** B20-B(24) Register Allocation Map ****
-   // B20 (B(0,4))    %ymm2    ROL(A'[2,0] (A'[2]), 62)
-   // B21 (B(1,4))    %ymm1    ROL(A'[3,1] (A'[8]), 55)
-   // B22 (B(2,4))    %ymm5    ROL(A'[4,2] (A'[14]), 39)
-   // B23 (B(3,4))    %ymm4    ROL(A'[1,4] (A'[21]), 2)
-   // B24 (B(4,4))    %ymm0    ROL(A'[0,3] (A'[15]), 41)
-
-   vpandn %ymm4, %ymm0, %ymm7
-   vpandn %ymm0, %ymm5, %ymm3
-   vpxor  %ymm5, %ymm7, %ymm7 // (A''22) A''(2,4) = B[2,4] xor ((not B[4,4]) and B[3,4])
-
-   vpandn %ymm2, %ymm4, %ymm5
-   vpandn %ymm1, %ymm2, %ymm2
-   vpxor  %ymm0, %ymm5, %ymm5 // (A''23) A''(3,4) = B[3,4] xor ((not B[4,4]) and B[0,4])
-
-   vpxor  %ymm1, %ymm3, %ymm3 // (A''21) A''(1,4) = B[1,4] xor ((not B[2,4]) and B[3,4])
-
-   vpxor  %ymm4, %ymm2, %ymm2 // (A''24) A''(4,4) = B[4,4] xor ((not B[0,4]) and B[1,4])
-   vmovdqu %ymm5, 0x1e0(%rsp) // store A''(3,4) (A''[23]) -> on stack
-
-   add $8, %rsi
-   add $1, %r10
-   cmp $0x18, %r10
-   jne mlk_keccak_f1600_x4_avx2
-
-   // Load, De-interleave, and Store 32 bytes to each of the 4 states (A(0-3))
-   vmovdqu 0x0(%rsp), %ymm4 // Load A(0) from stack
-   vmovdqu 0x40(%rsp), %ymm5 // Load A(2) from stack
-   vmovdqu 0x20(%rsp), %ymm0 // Load A(1) from stack
-   vmovdqu 0x60(%rsp), %ymm1 // Load A(3) from stack
-   vmovdqu 0x1c0(%rsp), %ymm12
-   vmovdqu %ymm2, 0x1c0(%rsp)
-
-   // De-interleave %ymm4(A0) and %ymm0(A(1))
-   vpunpcklqdq %ymm0, %ymm4, %ymm2 // %ymm2 = (state0[0) | state0[1] | state2[0] | state2[1]]
-   vpunpckhqdq %ymm0, %ymm4, %ymm0 // %ymm0 = (state1[0) | state1[1] | state3[0] | state3[1]]
-   // De-interleave %ymm5(A2) and %ymm1(A(3))
-   vpunpcklqdq %ymm1, %ymm5, %ymm4 // %ymm4 = (state0[2) | state0[3] | state2[2] | state2[3]]
-   vpunpckhqdq %ymm1, %ymm5, %ymm1 // %ymm1 = (state1[2) | state1[3] | state3[2] | state3[3]]
-
-   // Permute 128-bit lanes to complete the de-interleave
-   vperm2i128 $0x20, %ymm4, %ymm2, %ymm6 // %ymm6 = (state0[0) | state0[1] | state0[2] | state0[3]]
-   vperm2i128 $0x31, %ymm4, %ymm2, %ymm2 // %ymm2 = (state2[0) | state2[1] | state2[2] | state2[3]]
-   vmovdqu 0x80(%rsp), %ymm4
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm5 // %ymm5 = (state1[0) | state1[1] | state1[2] | state1[3]]
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm0 // %ymm0 = (state3[0) | state3[1] | state3[2] | state3[3]]
-
-   // Store de-interleaved results back to output
-   vmovdqu %ymm6, (%rdi) // Store state0(0, 1, 2, 3) (32 bytes to Output (%rdi) offset: 0x00)
-   vmovdqu %ymm5, 0xc8(%rdi) // Store state1(0, 1, 2, 3) (32 bytes to Output (%rdi) offset: 0xC8)
-   vmovdqu %ymm2, 0x190(%rdi) // Store state2(0, 1, 2, 3) (32 bytes to Output (%rdi) offset: 0x190)
-   vmovdqu %ymm0, 0x258(%rdi) // Store state3(0, 1, 2, 3) (32 bytes to Output (%rdi) offset: 0x258)
-
-   // Load, De-interleave, and Store 32 bytes to each of the 4 states (A(4-7))
-   vmovdqu 0xa0(%rsp), %ymm0
-   vpunpcklqdq %ymm0, %ymm4, %ymm2
-   vpunpckhqdq %ymm0, %ymm4, %ymm1
-   vmovdqu 0xc0(%rsp), %ymm0
-   vpunpcklqdq %ymm10, %ymm0, %ymm4
-   vpunpckhqdq %ymm10, %ymm0, %ymm0
-   vperm2i128 $0x20, %ymm4, %ymm2, %ymm6
-   vperm2i128 $0x20, %ymm0, %ymm1, %ymm5
-   vperm2i128 $0x31, %ymm4, %ymm2, %ymm2
-   vmovdqu 0xe0(%rsp), %ymm4
-   vperm2i128 $0x31, %ymm0, %ymm1, %ymm1
-   vmovdqu 0x100(%rsp), %ymm0
-   vmovdqu %ymm2, 0x1b0(%rdi)
-   vmovdqu %ymm1, 0x278(%rdi)
-
-   // Load, De-interleave, and Store 32 bytes to each of the 4 states (A(8-11))
-   vpunpcklqdq %ymm4, %ymm14, %ymm2
-   vpunpckhqdq %ymm4, %ymm14, %ymm1
-   vpunpcklqdq %ymm8, %ymm0, %ymm4
-   vpunpckhqdq %ymm8, %ymm0, %ymm0
-   vmovdqu %ymm6, 0x20(%rdi)
-   vmovdqu %ymm5, 0xe8(%rdi)
-   vperm2i128 $0x20, %ymm4, %ymm2, %ymm6
-   vperm2i128 $0x20, %ymm0, %ymm1, %ymm5
-   vperm2i128 $0x31, %ymm4, %ymm2, %ymm2
-   vperm2i128 $0x31, %ymm0, %ymm1, %ymm1
-   vmovdqu 0x120(%rsp), %ymm4
-   vmovdqu 0x140(%rsp), %ymm0
-   vmovdqu %ymm2, 0x1d0(%rdi)
-   vmovdqu %ymm1, 0x298(%rdi)
-
-   // Load, De-interleave, and Store 32 bytes to each of the 4 states (A(12-15))
-   vpunpcklqdq %ymm4, %ymm15, %ymm2
-   vpunpckhqdq %ymm4, %ymm15, %ymm1
-   vpunpcklqdq %ymm9, %ymm0, %ymm4
-   vmovdqu %ymm5, 0x108(%rdi)
-   vpunpckhqdq %ymm9, %ymm0, %ymm0
-   vmovdqu %ymm6, 0x40(%rdi)
-   vperm2i128 $0x20, %ymm4, %ymm2, %ymm6
-   vperm2i128 $0x31, %ymm4, %ymm2, %ymm2
-   vperm2i128 $0x20, %ymm0, %ymm1, %ymm5
-   vmovdqu 0x160(%rsp), %ymm4
-   vperm2i128 $0x31, %ymm0, %ymm1, %ymm1
-   vmovdqu 0x180(%rsp), %ymm0
-   vmovdqu %ymm5, 0x128(%rdi)
-   vmovdqu 0x1a0(%rsp), %ymm5
-   vmovdqu %ymm2, 0x1f0(%rdi)
-
-   // Load, De-interleave, and Store 32 bytes to each of the 4 states (A(16-19))
-   vpunpcklqdq %ymm0, %ymm4, %ymm2
-   vpunpckhqdq %ymm0, %ymm4, %ymm0
-   vpunpcklqdq %ymm5, %ymm13, %ymm4
-   vmovdqu %ymm6, 0x60(%rdi)
-   vperm2i128 $0x20, %ymm4, %ymm2, %ymm6
-   vmovdqu %ymm1, 0x2b8(%rdi)
-   vperm2i128 $0x31, %ymm4, %ymm2, %ymm2
-   vpunpckhqdq %ymm5, %ymm13, %ymm1
-   vmovdqu %ymm6, 0x80(%rdi)
-   vmovdqu 0x1e0(%rsp), %ymm4
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm5
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm0
-   vmovdqu %ymm2, 0x210(%rdi)
-
-   // Load, De-interleave, and Store 32 bytes to each of the 4 states (A(20-23))
-   vpunpcklqdq %ymm3, %ymm12, %ymm2
-   vmovdqu %ymm0, 0x2d8(%rdi)
-   vpunpckhqdq %ymm3, %ymm12, %ymm0
-   vpunpcklqdq %ymm4, %ymm7, %ymm3
-   vpunpckhqdq %ymm4, %ymm7, %ymm1
-   vmovdqu %ymm5, 0x148(%rdi)
-   vperm2i128 $0x20, %ymm3, %ymm2, %ymm5
-   vperm2i128 $0x31, %ymm3, %ymm2, %ymm2
-   vmovdqu 0x1c0(%rsp), %ymm3
-   vperm2i128 $0x20, %ymm1, %ymm0, %ymm4
-   vperm2i128 $0x31, %ymm1, %ymm0, %ymm0
-
-   // Store de-interleaved results back to output
-   vmovdqu %ymm5, 0xa0(%rdi)
-   vextracti128 $0x1, %ymm3, %xmm15
-   vmovdqu %ymm4, 0x168(%rdi)
-   vmovdqu %ymm2, 0x230(%rdi)
-   vmovdqu %ymm0, 0x2f8(%rdi)
-
-   // Load, De-interleave, and Store 8 bytes to each of the 4 states (A24)
-   // A24 is the last element (only 8 bytes per state)
-   vmovq %xmm3, 0xc0(%rdi)
-   vmovhpd %xmm3, 0x188(%rdi)
-   vmovq %xmm15, 0x250(%rdi)
-   vmovhpd %xmm15, 0x318(%rdi)
-
-   // Zeroize the stack frame
-   vpxor  %ymm0, %ymm0, %ymm0
-   vmovdqu %ymm0, 0x0(%rsp)
-   vmovdqu %ymm0, 0x20(%rsp)
-   vmovdqu %ymm0, 0x40(%rsp)
-   vmovdqu %ymm0, 0x60(%rsp)
-   vmovdqu %ymm0, 0x80(%rsp)
-   vmovdqu %ymm0, 0xa0(%rsp)
-   vmovdqu %ymm0, 0xc0(%rsp)
-   vmovdqu %ymm0, 0xe0(%rsp)
-   vmovdqu %ymm0, 0x100(%rsp)
-   vmovdqu %ymm0, 0x120(%rsp)
-   vmovdqu %ymm0, 0x140(%rsp)
-   vmovdqu %ymm0, 0x160(%rsp)
-   vmovdqu %ymm0, 0x180(%rsp)
-   vmovdqu %ymm0, 0x1a0(%rsp)
-   vmovdqu %ymm0, 0x1c0(%rsp)
-   vmovdqu %ymm0, 0x1e0(%rsp)
-   vmovdqu %ymm0, 0x200(%rsp)
-   vmovdqu %ymm0, 0x220(%rsp)
-   vmovdqu %ymm0, 0x240(%rsp)
-   vmovdqu %ymm0, 0x260(%rsp)
-   vmovdqu %ymm0, 0x280(%rsp)
-   vmovdqu %ymm0, 0x2a0(%rsp)
-   vmovdqu %ymm0, 0x2c0(%rsp)
-   vmovdqu %ymm0, 0x2e0(%rsp)
-   /* Clear upper halves of YMM registers to avoid a performance
-    * penalty when switching to SSE. */
-   vzeroupper
-   movq   %r11, %rsp
-   ret
+        movq       %rsp, %r11
+        andq       $-32, %rsp
+        subq       $0x300, %rsp
+
+        /* Lanes 0..19 to slots 0..19, their column parities to R0..R4 */
+        vpxor      %ymm5, %ymm5, %ymm5
+        vpxor      %ymm6, %ymm6, %ymm6
+        vpxor      %ymm7, %ymm7, %ymm7
+        vpxor      %ymm8, %ymm8, %ymm8
+        vpxor      %ymm9, %ymm9, %ymm9
+        load2_parity 0, R0, R1
+        load2_parity 16, R2, R3
+        load2_parity 32, R4, R0
+        load2_parity 48, R1, R2
+        load2_parity 64, R3, R4
+        load2_parity 80, R0, R1
+        load2_parity 96, R2, R3
+        load2_parity 112, R4, R0
+        load2_parity 128, R1, R2
+        load2_parity 144, R3, R4
+        /* Lanes 20..24 to A20..A24 */
+        load2      160, A20, A21
+        load2      176, A22, A23
+        vmovq      192(%rdi), %xmm4
+        vmovq      592(%rdi), %xmm15
+        vpinsrq    $1, 392(%rdi), %xmm4, %xmm4
+        vpinsrq    $1, 792(%rdi), %xmm15, %xmm15
+        vinserti128 $1, %xmm15, %ymm4, %ymm4
+
+        /* The 24 rounds, two per iteration; r10 counts the iterations */
+        mov        $0, %r10
+mlk_keccak_f1600_x4_avx2:
+        keccak_round 0, IDENTITY, TAU
+        keccak_round 8, TAU, IDENTITY
+        add        $16, %rsi
+        add        $1, %r10
+        cmp        $12, %r10
+        jne        mlk_keccak_f1600_x4_avx2
+
+        /* Store lanes 20..23, 24, and 0..19 */
+        store4     160, A20, A21, A22, A23
+        vextracti128 $1, %ymm4, %xmm5
+        vmovq      %xmm4, 192(%rdi)
+        vmovhpd    %xmm4, 392(%rdi)
+        vmovq      %xmm5, 592(%rdi)
+        vmovhpd    %xmm5, 792(%rdi)
+        store4_slots 0
+        store4_slots 32
+        store4_slots 64
+        store4_slots 96
+        store4_slots 128
+
+        /* Zeroize the stack frame */
+        vpxor      %ymm0, %ymm0, %ymm0
+.irp slot, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+        vmovdqu    %ymm0, 32*\slot(%rsp)
+.endr
+        /* Clear upper halves of YMM registers to avoid a performance
+         * penalty when switching to SSE. */
+        vzeroupper
+        movq       %r11, %rsp
+        ret
+
+/* To facilitate single-compilation-unit (SCU) builds, undefine all macros.
+ * Don't modify by hand -- this is auto-generated by scripts/autogen. */
+#undef A20
+#undef A21
+#undef A22
+#undef A23
+#undef A24
+#undef R0
+#undef R1
+#undef R2
+#undef R3
+#undef R4
+#undef D0
+#undef D1
+#undef D2
+#undef D3
+#undef D4
+#undef T
+#undef IDENTITY
+#undef TAU
 
 /* simpasm: footer-start */
 #endif /* MLK_SYS_X86_64_AVX2 && MLK_FIPS202_X86_64_NEED_X4_AVX2 && \
