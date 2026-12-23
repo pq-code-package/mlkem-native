@@ -33,6 +33,12 @@
  * result is then in register a<sigma(i)>, and the next round is called
  * with that list.
  *
+ * Order of a round: after theta, keccak_round completes the rows of the
+ * new state one after the other, each with rho and chi on its five
+ * lanes. These lanes come from the five columns of the old state, so
+ * with rho column by column, most of chi would have to wait for the
+ * last column. This is for speed only; it was measured on AMD Zen 4.
+ *
  * Four rounds per loop iteration: keccak_f1600_4rounds calls
  * keccak_round with the identity, sigma, sigma^2 and sigma^3 as the
  * list, and then moves lane i back to register i for the next
@@ -55,6 +61,17 @@
         vpternlogq $0x96, %\V\()30, %\V\cprev, %\V\a2
         vpternlogq $0x96, %\V\()30, %\V\cprev, %\V\a3
         vpternlogq $0x96, %\V\()30, %\V\cprev, %\V\a4
+.endm
+
+/* rho on the five lanes of one row; A[0,0] is not rotated (r0 = 0) */
+.macro rho_row V, r0, r1, r2, r3, r4, a0, a1, a2, a3, a4
+.if \r0 != 0
+        vprolq     $\r0, %\V\a0, %\V\a0
+.endif
+        vprolq     $\r1, %\V\a1, %\V\a1
+        vprolq     $\r2, %\V\a2, %\V\a2
+        vprolq     $\r3, %\V\a3, %\V\a3
+        vprolq     $\r4, %\V\a4, %\V\a4
 .endm
 
 /*
@@ -91,36 +108,16 @@
         theta_col  \V, 26, 28, \a2, \a7, \a12, \a17, \a22
         theta_col  \V, 27, 29, \a3, \a8, \a13, \a18, \a23
         theta_col  \V, 28, 25, \a4, \a9, \a14, \a19, \a24
-        /* rho, column by column; A[0,0] is not rotated */
-        vprolq     $36, %\V\a5, %\V\a5
-        vprolq     $3, %\V\a10, %\V\a10
-        vprolq     $41, %\V\a15, %\V\a15
-        vprolq     $18, %\V\a20, %\V\a20
-        vprolq     $1, %\V\a1, %\V\a1
-        vprolq     $44, %\V\a6, %\V\a6
-        vprolq     $10, %\V\a11, %\V\a11
-        vprolq     $45, %\V\a16, %\V\a16
-        vprolq     $2, %\V\a21, %\V\a21
-        vprolq     $62, %\V\a2, %\V\a2
-        vprolq     $6, %\V\a7, %\V\a7
-        vprolq     $43, %\V\a12, %\V\a12
-        vprolq     $15, %\V\a17, %\V\a17
-        vprolq     $61, %\V\a22, %\V\a22
-        vprolq     $28, %\V\a3, %\V\a3
-        vprolq     $55, %\V\a8, %\V\a8
-        vprolq     $25, %\V\a13, %\V\a13
-        vprolq     $21, %\V\a18, %\V\a18
-        vprolq     $56, %\V\a23, %\V\a23
-        vprolq     $27, %\V\a4, %\V\a4
-        vprolq     $20, %\V\a9, %\V\a9
-        vprolq     $39, %\V\a14, %\V\a14
-        vprolq     $8, %\V\a19, %\V\a19
-        vprolq     $14, %\V\a24, %\V\a24
-        /* pi, by renaming; chi on the rows of the result; iota */
+        /* Row by row of the result: rho, pi by renaming, chi; iota */
+        rho_row    \V, 0, 44, 43, 21, 14, \a0, \a6, \a12, \a18, \a24
         chi_row    \V, \n, \rc, \a0, \a6, \a12, \a18, \a24
+        rho_row    \V, 28, 20, 3, 45, 61, \a3, \a9, \a10, \a16, \a22
         chi_row    \V, \n, none, \a3, \a9, \a10, \a16, \a22
+        rho_row    \V, 1, 6, 25, 8, 18, \a1, \a7, \a13, \a19, \a20
         chi_row    \V, \n, none, \a1, \a7, \a13, \a19, \a20
+        rho_row    \V, 27, 36, 10, 15, 56, \a4, \a5, \a11, \a17, \a23
         chi_row    \V, \n, none, \a4, \a5, \a11, \a17, \a23
+        rho_row    \V, 62, 55, 39, 41, 2, \a2, \a8, \a14, \a15, \a21
         chi_row    \V, \n, none, \a2, \a8, \a14, \a15, \a21
 .endm
 
