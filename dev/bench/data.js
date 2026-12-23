@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798013939552,
+  "lastUpdate": 1798015808315,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -8995,6 +8995,75 @@ window.BENCHMARK_DATA = {
           "url": "https://github.com/pq-code-package/mlkem-native/commit/55fb700f5ad446dfe455cbc438b748540098b67e"
         },
         "date": 1797943768907,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 399142,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 513202,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 713920,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 669564,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 782528,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 1053689,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 900938,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 1052379,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 1399839,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "b5367db989268d7a8f7768011a4789d9d0a36d91",
+          "message": "auto.mk: Detect BMI1 and enable it for AUTO=1 builds\n\nWith AUTO=1, auto.mk passes the ISA flags that the host supports. It\npasses `-mbmi2`, but not `-mbmi`, and `-mbmi2` does not imply it. The\nC code of the Keccak permutation computes 25 terms `~a & b` per round.\nBMI1 has one instruction for this (ANDN); without it, the compiler\nneeds a NOT and an AND. The AVX2 backend uses the C code for every\nKeccak call on a single state.\n\nDetect BMI1 like BMI2, pass `-mbmi`, and show it in `make host_info`.\n\nOn an AMD EPYC 9R14 with gcc 16.2, ML-KEM needs 4-8% fewer cycles with\nthe AVX2 backend and 7-9% fewer with the C backend. With the AVX-512\nKeccak code, nothing changes. The benchmarks in bench.yml do not\nchange either, since their `-march` flags already include BMI1.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-23T07:07:39Z",
+          "tree_id": "11bb42ad49e1e9a2c1bf72a156d678caf099ee49",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/b5367db989268d7a8f7768011a4789d9d0a36d91"
+        },
+        "date": 1798014957360,
         "tool": "customSmallerIsBetter",
         "benches": [
           {
