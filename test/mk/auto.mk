@@ -10,6 +10,7 @@
 #   make MK_COMPILER_SUPPORTS_SHA3=0    # Disable SHA3 detection
 #   make MK_COMPILER_SUPPORTS_AVX2=0    # Disable AVX2 detection
 #   make MK_COMPILER_SUPPORTS_AVX512=0  # Disable AVX-512 detection
+#   make MK_COMPILER_SUPPORTS_BMI1=0    # Disable BMI1 detection
 #   make MK_COMPILER_SUPPORTS_BMI2=0    # Disable BMI2 detection
 #   make MK_COMPILER_SUPPORTS_SSE2=0    # Disable SSE2 detection
 
@@ -73,6 +74,9 @@ MK_COMPILER_SUPPORTS_MOVE_MAX ?= $(shell echo 'int main() { return 0; }' | $(CC)
 # Test SSE2 support using C with inline assembly
 MK_COMPILER_SUPPORTS_SSE2 ?= $(shell echo 'int main() { __asm__("pxor %%xmm0, %%xmm1" ::: "xmm0", "xmm1"); return 0; }' | $(CC) -msse2 -x c - -c -o /dev/null 2>/dev/null && echo 1 || echo 0)
 
+# Test BMI1 support using C with inline assembly
+MK_COMPILER_SUPPORTS_BMI1 ?= $(shell echo 'int main() { __asm__("andn %%eax, %%ebx, %%ecx" ::: "eax", "ebx", "ecx"); return 0; }' | $(CC) -mbmi -x c - -c -o /dev/null 2>/dev/null && echo 1 || echo 0)
+
 # Test BMI2 support using C with inline assembly
 MK_COMPILER_SUPPORTS_BMI2 ?= $(shell echo 'int main() { __asm__("pdep %%eax, %%ebx, %%ecx" ::: "eax", "ebx", "ecx"); return 0; }' | $(CC) -mbmi2 -x c - -c -o /dev/null 2>/dev/null && echo 1 || echo 0)
 
@@ -117,23 +121,27 @@ ifeq ($(HOST_PLATFORM),Linux-x86_64)
 # Linux: Use /proc/cpuinfo
 MK_HOST_SUPPORTS_AVX2 := $(call check_host_feature,avx2,cat /proc/cpuinfo)
 MK_HOST_SUPPORTS_SSE2 := $(call check_host_feature,sse2,cat /proc/cpuinfo)
+MK_HOST_SUPPORTS_BMI1 := $(call check_host_feature,bmi1,cat /proc/cpuinfo)
 MK_HOST_SUPPORTS_BMI2 := $(call check_host_feature,bmi2,cat /proc/cpuinfo)
 MK_HOST_SUPPORTS_AVX512 := $(call check_host_features,avx512f avx512vl avx512dq,cat /proc/cpuinfo)
 else ifeq ($(HOST_PLATFORM),Darwin-x86_64)
 # macOS: Use sysctl
 MK_HOST_SUPPORTS_AVX2 := $(call check_host_feature,AVX2,sysctl -n machdep.cpu.leaf7_features)
 MK_HOST_SUPPORTS_SSE2 := $(call check_host_feature,SSE2,sysctl -n machdep.cpu.features)
+MK_HOST_SUPPORTS_BMI1 := $(call check_host_feature,BMI1,sysctl -n machdep.cpu.leaf7_features)
 MK_HOST_SUPPORTS_BMI2 := $(call check_host_feature,BMI2,sysctl -n machdep.cpu.leaf7_features)
 MK_HOST_SUPPORTS_AVX512 := $(call check_host_features,AVX512F AVX512VL AVX512DQ,sysctl -n machdep.cpu.leaf7_features)
 else ifneq ($(CROSS_PREFIX),)
 # Cross-compilation: assume all features are supported, except AVX-512 (see below)
 MK_HOST_SUPPORTS_AVX2 := 1
 MK_HOST_SUPPORTS_SSE2 := 1
+MK_HOST_SUPPORTS_BMI1 := 1
 MK_HOST_SUPPORTS_BMI2 := 1
 else
 # Other platforms: assume no support
 MK_HOST_SUPPORTS_AVX2 := 0
 MK_HOST_SUPPORTS_SSE2 := 0
+MK_HOST_SUPPORTS_BMI1 := 0
 MK_HOST_SUPPORTS_BMI2 := 0
 MK_HOST_SUPPORTS_AVX512 := 0
 endif # HOST_PLATFORM x86_64
@@ -197,6 +205,10 @@ CFLAGS += -DMLK_FORCE_X86_64
 # Add flags only if both compiler and host support the feature
 ifeq ($(MK_COMPILER_SUPPORTS_AVX2)$(MK_HOST_SUPPORTS_AVX2),11)
 CFLAGS += -mavx2
+endif
+
+ifeq ($(MK_COMPILER_SUPPORTS_BMI1)$(MK_HOST_SUPPORTS_BMI1),11)
+CFLAGS += -mbmi
 endif
 
 ifeq ($(MK_COMPILER_SUPPORTS_BMI2)$(MK_HOST_SUPPORTS_BMI2),11)
