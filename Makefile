@@ -291,6 +291,7 @@ ifeq ($(ARCH),x86_64)
 	@echo "=== x86_64 Feature Support ==="
 	@echo "AVX2: Host $(if $(filter 1,$(MK_HOST_SUPPORTS_AVX2)),✅,❌) Compiler $(if $(filter 1,$(MK_COMPILER_SUPPORTS_AVX2)),✅,❌)"
 	@echo "SSE2: Host $(if $(filter 1,$(MK_HOST_SUPPORTS_SSE2)),✅,❌) Compiler $(if $(filter 1,$(MK_COMPILER_SUPPORTS_SSE2)),✅,❌)"
+	@echo "BMI1: Host $(if $(filter 1,$(MK_HOST_SUPPORTS_BMI1)),✅,❌) Compiler $(if $(filter 1,$(MK_COMPILER_SUPPORTS_BMI1)),✅,❌)"
 	@echo "BMI2: Host $(if $(filter 1,$(MK_HOST_SUPPORTS_BMI2)),✅,❌) Compiler $(if $(filter 1,$(MK_COMPILER_SUPPORTS_BMI2)),✅,❌)"
 	@echo "AVX-512 (F, VL, DQ): Host $(if $(filter 1,$(MK_HOST_SUPPORTS_AVX512)),✅,❌) Compiler $(if $(filter 1,$(MK_COMPILER_SUPPORTS_AVX512)),✅,❌)"
 else ifeq ($(ARCH),aarch64)
