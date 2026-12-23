@@ -86,30 +86,38 @@ extern volatile uint64_t mlk_ct_opt_blocker_u64;
  * Its validity relies on the assumption that the global opt-blocker
  * constant mlk_ct_opt_blocker_u64 is not modified.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint64_t mlk_ct_get_optblocker_u64(void)
 __contract__(ensures(return_value == 0)) { return mlk_ct_opt_blocker_u64; }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_ct_get_optblocker_u8(void)
 __contract__(ensures(return_value == 0)) { return (uint8_t)mlk_ct_get_optblocker_u64(); }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint32_t mlk_ct_get_optblocker_u32(void)
 __contract__(ensures(return_value == 0)) { return (uint32_t)mlk_ct_get_optblocker_u64(); }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int32_t mlk_ct_get_optblocker_i32(void)
 __contract__(ensures(return_value == 0)) { return (int32_t)mlk_ct_get_optblocker_u64(); }
 
 /* Opt-blocker based implementation of value barriers */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint32_t mlk_value_barrier_u32(uint32_t b)
 __contract__(ensures(return_value == b)) { return (b ^ mlk_ct_get_optblocker_u32()); }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int32_t mlk_value_barrier_i32(int32_t b)
 __contract__(ensures(return_value == b)) { return (b ^ mlk_ct_get_optblocker_i32()); }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_value_barrier_u8(uint8_t b)
 __contract__(ensures(return_value == b)) { return (b ^ mlk_ct_get_optblocker_u8()); }
 
 #else /* !MLK_USE_ASM_VALUE_BARRIER */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint32_t mlk_value_barrier_u32(uint32_t b)
 __contract__(ensures(return_value == b))
 {
@@ -117,6 +125,7 @@ __contract__(ensures(return_value == b))
   return b;
 }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int32_t mlk_value_barrier_i32(int32_t b)
 __contract__(ensures(return_value == b))
 {
@@ -124,6 +133,7 @@ __contract__(ensures(return_value == b))
   return b;
 }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_value_barrier_u8(uint8_t b)
 __contract__(ensures(return_value == b))
 {
@@ -147,6 +157,7 @@ __contract__(ensures(return_value == b))
  *         - x <  32768: returns x
  *         - x >= 32768: returns x - 65536
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_ALWAYS_INLINE int16_t mlk_cast_uint16_to_int16(uint16_t x)
 {
   /*
@@ -169,6 +180,7 @@ static MLK_ALWAYS_INLINE int16_t mlk_cast_uint16_to_int16(uint16_t x)
  *
  * @return For int32_t x, the unique y in uint16_t so that x == y mod 2^16.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_ALWAYS_INLINE uint16_t mlk_cast_int32_to_uint16(int32_t x)
 {
   return (uint16_t)(x & (int32_t)UINT16_MAX);
@@ -181,6 +193,7 @@ static MLK_ALWAYS_INLINE uint16_t mlk_cast_int32_to_uint16(int32_t x)
  *
  * @return For int16_t x, the unique y in uint16_t so that x == y mod 2^16.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_ALWAYS_INLINE uint16_t mlk_cast_int16_to_uint16(int32_t x)
 {
   return mlk_cast_int32_to_uint16(x);
@@ -201,6 +214,7 @@ static MLK_ALWAYS_INLINE uint16_t mlk_cast_int16_to_uint16(int32_t x)
  *
  * @return Mask value (0 or 0xFFFF).
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint16_t mlk_ct_cmask_neg_i16(int16_t x)
 __contract__(ensures(return_value == ((x < 0) ? 0xFFFF : 0)))
 {
@@ -226,6 +240,7 @@ __contract__(ensures(return_value == ((x < 0) ? 0xFFFF : 0)))
  *
  * @return Mask value (0 or 0xFFFF).
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint16_t mlk_ct_cmask_nonzero_u16(uint16_t x)
 __contract__(ensures(return_value == ((x == 0) ? 0 : 0xFFFF)))
 {
@@ -252,6 +267,7 @@ __contract__(ensures(return_value == ((x == 0) ? 0 : 0xFFFF)))
  *
  * @return Mask value (0 or 0xFF).
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_ct_cmask_nonzero_u8(uint8_t x)
 __contract__(ensures(return_value == ((x == 0) ? 0 : 0xFF)))
 {
@@ -286,6 +302,7 @@ __contract__(ensures(return_value == ((x == 0) ? 0 : 0xFF)))
  *
  * @return @p a if @p cond != 0, else @p b.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE int16_t mlk_ct_sel_int16(int16_t a, int16_t b, uint16_t cond)
 __contract__(ensures(return_value == (cond ? a : b)))
 {
@@ -308,6 +325,7 @@ __contract__(ensures(return_value == (cond ? a : b)))
  *
  * @return @p a if @p cond != 0, else @p b.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_ct_sel_uint8(uint8_t a, uint8_t b, uint8_t cond)
 __contract__(ensures(return_value == (cond ? a : b)))
 {
@@ -335,6 +353,7 @@ __contract__(ensures(return_value == (cond ? a : b)))
  * @retval 0    The byte arrays are equal.
  * @retval 0xFF The byte arrays are not equal.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE uint8_t mlk_ct_memcmp(const uint8_t *a, const uint8_t *b,
                                         const size_t len)
 __contract__(

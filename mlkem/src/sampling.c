@@ -30,6 +30,7 @@
  *              in that it adds the offset and always expects the base of the
  *              target buffer. This avoids shifting the buffer base in the
  *              caller, which appears tricky to reason about. */
+MLK_MUST_CHECK_RETURN_VALUE
 MLK_STATIC_TESTABLE unsigned mlk_rej_uniform_c(int16_t *r, unsigned target,
                                                unsigned offset,
                                                const uint8_t *buf,
@@ -112,6 +113,7 @@ __contract__(
  *         consumed; otherwise no information is provided on how many bytes
  *         of the input buffer have been consumed.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static unsigned mlk_rej_uniform(int16_t *r, unsigned target, unsigned offset,
                                 const uint8_t *buf, unsigned buflen)
 __contract__(
@@ -282,6 +284,7 @@ cleanup:
  *
  * @return 32-bit unsigned integer loaded from @p x.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static uint32_t mlk_load32_littleendian(const uint8_t x[4])
 {
   uint32_t r;
@@ -338,6 +341,7 @@ void mlk_poly_cbd2(mlk_poly *r, const uint8_t buf[2 * MLKEM_N / 4])
  * @return 32-bit unsigned integer loaded from @p x (most significant byte
  *         is zero).
  */
+MLK_MUST_CHECK_RETURN_VALUE
 static uint32_t mlk_load24_littleendian(const uint8_t x[3])
 {
   uint32_t r;
