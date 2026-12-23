@@ -98,96 +98,101 @@ Lmlk_keccak_f1600_x1_avx512_loop:
         vmovdqa64 %xmm4, %xmm29
         vpternlogq $0x96, %xmm14, %xmm9, %xmm29 # xmm29 = xmm29 ^ xmm9 ^ xmm14
         vpternlogq $0x96, %xmm24, %xmm19, %xmm29 # xmm29 = xmm29 ^ xmm19 ^ xmm24
-        vprolq $0x1, %xmm26, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm0 # xmm0 = xmm0 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm5 # xmm5 = xmm5 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm10 # xmm10 = xmm10 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm15 # xmm15 = xmm15 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm20 # xmm20 = xmm20 ^ xmm29 ^ xmm30
-        vprolq $0x1, %xmm27, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm1 # xmm1 = xmm1 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm6 # xmm6 = xmm6 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm11 # xmm11 = xmm11 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm16 # xmm16 = xmm16 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm21 # xmm21 = xmm21 ^ xmm25 ^ xmm30
-        vprolq $0x1, %xmm28, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm2 # xmm2 = xmm2 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm7 # xmm7 = xmm7 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm12 # xmm12 = xmm12 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm17 # xmm17 = xmm17 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm22 # xmm22 = xmm22 ^ xmm26 ^ xmm30
-        vprolq $0x1, %xmm29, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm3 # xmm3 = xmm3 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm8 # xmm8 = xmm8 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm13 # xmm13 = xmm13 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm18 # xmm18 = xmm18 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm23 # xmm23 = xmm23 ^ xmm27 ^ xmm30
-        vprolq $0x1, %xmm25, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm4 # xmm4 = xmm4 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm9 # xmm9 = xmm9 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm14 # xmm14 = xmm14 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm19 # xmm19 = xmm19 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm24 # xmm24 = xmm24 ^ xmm28 ^ xmm30
+        vprolq $0x1, %xmm26, %xmm31
+        vpxorq %xmm31, %xmm29, %xmm30
+        vprolq $0x1, %xmm28, %xmm31
+        vpxorq %xmm31, %xmm26, %xmm26
+        vprolq $0x1, %xmm25, %xmm31
+        vpxorq %xmm31, %xmm28, %xmm28
+        vprolq $0x1, %xmm27, %xmm31
+        vpxorq %xmm31, %xmm25, %xmm25
+        vprolq $0x1, %xmm29, %xmm31
+        vpxorq %xmm31, %xmm27, %xmm27
+        vpxorq %xmm30, %xmm0, %xmm0
+        vpxorq %xmm25, %xmm6, %xmm6
+        vpxorq %xmm26, %xmm12, %xmm12
+        vpxorq %xmm27, %xmm18, %xmm18
+        vpxorq %xmm28, %xmm24, %xmm24
         vprolq $0x2c, %xmm6, %xmm6
         vprolq $0x2b, %xmm12, %xmm12
         vprolq $0x15, %xmm18, %xmm18
         vprolq $0xe, %xmm24, %xmm24
-        vmovdqa64 %xmm0, %xmm30
+        vmovdqa64 %xmm0, %xmm29
         vmovdqa64 %xmm6, %xmm31
         vpternlogq $0xd2, %xmm12, %xmm6, %xmm0 # xmm0 = xmm0 ^ (xmm12 & ~xmm6)
         vpxorq (%rsi){1to2}, %xmm0, %xmm0
         vpternlogq $0xd2, %xmm18, %xmm12, %xmm6 # xmm6 = xmm6 ^ (xmm18 & ~xmm12)
         vpternlogq $0xd2, %xmm24, %xmm18, %xmm12 # xmm12 = xmm12 ^ (xmm24 & ~xmm18)
-        vpternlogq $0xd2, %xmm30, %xmm24, %xmm18 # xmm18 = xmm18 ^ (xmm30 & ~xmm24)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm24 # xmm24 = xmm24 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm24, %xmm18 # xmm18 = xmm18 ^ (xmm29 & ~xmm24)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm24 # xmm24 = xmm24 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm27, %xmm3, %xmm3
+        vpxorq %xmm28, %xmm9, %xmm9
+        vpxorq %xmm30, %xmm10, %xmm10
+        vpxorq %xmm25, %xmm16, %xmm16
+        vpxorq %xmm26, %xmm22, %xmm22
         vprolq $0x1c, %xmm3, %xmm3
         vprolq $0x14, %xmm9, %xmm9
         vprolq $0x3, %xmm10, %xmm10
         vprolq $0x2d, %xmm16, %xmm16
         vprolq $0x3d, %xmm22, %xmm22
-        vmovdqa64 %xmm3, %xmm30
+        vmovdqa64 %xmm3, %xmm29
         vmovdqa64 %xmm9, %xmm31
         vpternlogq $0xd2, %xmm10, %xmm9, %xmm3 # xmm3 = xmm3 ^ (xmm10 & ~xmm9)
         vpternlogq $0xd2, %xmm16, %xmm10, %xmm9 # xmm9 = xmm9 ^ (xmm16 & ~xmm10)
         vpternlogq $0xd2, %xmm22, %xmm16, %xmm10 # xmm10 = xmm10 ^ (xmm22 & ~xmm16)
-        vpternlogq $0xd2, %xmm30, %xmm22, %xmm16 # xmm16 = xmm16 ^ (xmm30 & ~xmm22)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm22 # xmm22 = xmm22 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm22, %xmm16 # xmm16 = xmm16 ^ (xmm29 & ~xmm22)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm22 # xmm22 = xmm22 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm25, %xmm1, %xmm1
+        vpxorq %xmm26, %xmm7, %xmm7
+        vpxorq %xmm27, %xmm13, %xmm13
+        vpxorq %xmm28, %xmm19, %xmm19
+        vpxorq %xmm30, %xmm20, %xmm20
         vprolq $0x1, %xmm1, %xmm1
         vprolq $0x6, %xmm7, %xmm7
         vprolq $0x19, %xmm13, %xmm13
         vprolq $0x8, %xmm19, %xmm19
         vprolq $0x12, %xmm20, %xmm20
-        vmovdqa64 %xmm1, %xmm30
+        vmovdqa64 %xmm1, %xmm29
         vmovdqa64 %xmm7, %xmm31
         vpternlogq $0xd2, %xmm13, %xmm7, %xmm1 # xmm1 = xmm1 ^ (xmm13 & ~xmm7)
         vpternlogq $0xd2, %xmm19, %xmm13, %xmm7 # xmm7 = xmm7 ^ (xmm19 & ~xmm13)
         vpternlogq $0xd2, %xmm20, %xmm19, %xmm13 # xmm13 = xmm13 ^ (xmm20 & ~xmm19)
-        vpternlogq $0xd2, %xmm30, %xmm20, %xmm19 # xmm19 = xmm19 ^ (xmm30 & ~xmm20)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm20 # xmm20 = xmm20 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm20, %xmm19 # xmm19 = xmm19 ^ (xmm29 & ~xmm20)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm20 # xmm20 = xmm20 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm28, %xmm4, %xmm4
+        vpxorq %xmm30, %xmm5, %xmm5
+        vpxorq %xmm25, %xmm11, %xmm11
+        vpxorq %xmm26, %xmm17, %xmm17
+        vpxorq %xmm27, %xmm23, %xmm23
         vprolq $0x1b, %xmm4, %xmm4
         vprolq $0x24, %xmm5, %xmm5
         vprolq $0xa, %xmm11, %xmm11
         vprolq $0xf, %xmm17, %xmm17
         vprolq $0x38, %xmm23, %xmm23
-        vmovdqa64 %xmm4, %xmm30
+        vmovdqa64 %xmm4, %xmm29
         vmovdqa64 %xmm5, %xmm31
         vpternlogq $0xd2, %xmm11, %xmm5, %xmm4 # xmm4 = xmm4 ^ (xmm11 & ~xmm5)
         vpternlogq $0xd2, %xmm17, %xmm11, %xmm5 # xmm5 = xmm5 ^ (xmm17 & ~xmm11)
         vpternlogq $0xd2, %xmm23, %xmm17, %xmm11 # xmm11 = xmm11 ^ (xmm23 & ~xmm17)
-        vpternlogq $0xd2, %xmm30, %xmm23, %xmm17 # xmm17 = xmm17 ^ (xmm30 & ~xmm23)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm23 # xmm23 = xmm23 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm23, %xmm17 # xmm17 = xmm17 ^ (xmm29 & ~xmm23)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm23 # xmm23 = xmm23 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm26, %xmm2, %xmm2
+        vpxorq %xmm27, %xmm8, %xmm8
+        vpxorq %xmm28, %xmm14, %xmm14
+        vpxorq %xmm30, %xmm15, %xmm15
+        vpxorq %xmm25, %xmm21, %xmm21
         vprolq $0x3e, %xmm2, %xmm2
         vprolq $0x37, %xmm8, %xmm8
         vprolq $0x27, %xmm14, %xmm14
         vprolq $0x29, %xmm15, %xmm15
         vprolq $0x2, %xmm21, %xmm21
-        vmovdqa64 %xmm2, %xmm30
+        vmovdqa64 %xmm2, %xmm29
         vmovdqa64 %xmm8, %xmm31
         vpternlogq $0xd2, %xmm14, %xmm8, %xmm2 # xmm2 = xmm2 ^ (xmm14 & ~xmm8)
         vpternlogq $0xd2, %xmm15, %xmm14, %xmm8 # xmm8 = xmm8 ^ (xmm15 & ~xmm14)
         vpternlogq $0xd2, %xmm21, %xmm15, %xmm14 # xmm14 = xmm14 ^ (xmm21 & ~xmm15)
-        vpternlogq $0xd2, %xmm30, %xmm21, %xmm15 # xmm15 = xmm15 ^ (xmm30 & ~xmm21)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm21 # xmm21 = xmm21 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm21, %xmm15 # xmm15 = xmm15 ^ (xmm29 & ~xmm21)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm21 # xmm21 = xmm21 ^ (xmm31 & ~xmm29)
         vmovdqa64 %xmm0, %xmm25
         vpternlogq $0x96, %xmm1, %xmm3, %xmm25 # xmm25 = xmm25 ^ xmm3 ^ xmm1
         vpternlogq $0x96, %xmm2, %xmm4, %xmm25 # xmm25 = xmm25 ^ xmm4 ^ xmm2
@@ -203,96 +208,101 @@ Lmlk_keccak_f1600_x1_avx512_loop:
         vmovdqa64 %xmm24, %xmm29
         vpternlogq $0x96, %xmm20, %xmm22, %xmm29 # xmm29 = xmm29 ^ xmm22 ^ xmm20
         vpternlogq $0x96, %xmm21, %xmm23, %xmm29 # xmm29 = xmm29 ^ xmm23 ^ xmm21
-        vprolq $0x1, %xmm26, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm0 # xmm0 = xmm0 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm3 # xmm3 = xmm3 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm1 # xmm1 = xmm1 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm4 # xmm4 = xmm4 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm2 # xmm2 = xmm2 ^ xmm29 ^ xmm30
-        vprolq $0x1, %xmm27, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm6 # xmm6 = xmm6 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm9 # xmm9 = xmm9 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm7 # xmm7 = xmm7 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm5 # xmm5 = xmm5 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm8 # xmm8 = xmm8 ^ xmm25 ^ xmm30
-        vprolq $0x1, %xmm28, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm12 # xmm12 = xmm12 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm10 # xmm10 = xmm10 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm13 # xmm13 = xmm13 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm11 # xmm11 = xmm11 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm14 # xmm14 = xmm14 ^ xmm26 ^ xmm30
-        vprolq $0x1, %xmm29, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm18 # xmm18 = xmm18 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm16 # xmm16 = xmm16 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm19 # xmm19 = xmm19 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm17 # xmm17 = xmm17 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm15 # xmm15 = xmm15 ^ xmm27 ^ xmm30
-        vprolq $0x1, %xmm25, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm24 # xmm24 = xmm24 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm22 # xmm22 = xmm22 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm20 # xmm20 = xmm20 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm23 # xmm23 = xmm23 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm21 # xmm21 = xmm21 ^ xmm28 ^ xmm30
+        vprolq $0x1, %xmm26, %xmm31
+        vpxorq %xmm31, %xmm29, %xmm30
+        vprolq $0x1, %xmm28, %xmm31
+        vpxorq %xmm31, %xmm26, %xmm26
+        vprolq $0x1, %xmm25, %xmm31
+        vpxorq %xmm31, %xmm28, %xmm28
+        vprolq $0x1, %xmm27, %xmm31
+        vpxorq %xmm31, %xmm25, %xmm25
+        vprolq $0x1, %xmm29, %xmm31
+        vpxorq %xmm31, %xmm27, %xmm27
+        vpxorq %xmm30, %xmm0, %xmm0
+        vpxorq %xmm25, %xmm9, %xmm9
+        vpxorq %xmm26, %xmm13, %xmm13
+        vpxorq %xmm27, %xmm17, %xmm17
+        vpxorq %xmm28, %xmm21, %xmm21
         vprolq $0x2c, %xmm9, %xmm9
         vprolq $0x2b, %xmm13, %xmm13
         vprolq $0x15, %xmm17, %xmm17
         vprolq $0xe, %xmm21, %xmm21
-        vmovdqa64 %xmm0, %xmm30
+        vmovdqa64 %xmm0, %xmm29
         vmovdqa64 %xmm9, %xmm31
         vpternlogq $0xd2, %xmm13, %xmm9, %xmm0 # xmm0 = xmm0 ^ (xmm13 & ~xmm9)
         vpxorq 0x8(%rsi){1to2}, %xmm0, %xmm0
         vpternlogq $0xd2, %xmm17, %xmm13, %xmm9 # xmm9 = xmm9 ^ (xmm17 & ~xmm13)
         vpternlogq $0xd2, %xmm21, %xmm17, %xmm13 # xmm13 = xmm13 ^ (xmm21 & ~xmm17)
-        vpternlogq $0xd2, %xmm30, %xmm21, %xmm17 # xmm17 = xmm17 ^ (xmm30 & ~xmm21)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm21 # xmm21 = xmm21 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm21, %xmm17 # xmm17 = xmm17 ^ (xmm29 & ~xmm21)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm21 # xmm21 = xmm21 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm27, %xmm18, %xmm18
+        vpxorq %xmm28, %xmm22, %xmm22
+        vpxorq %xmm30, %xmm1, %xmm1
+        vpxorq %xmm25, %xmm5, %xmm5
+        vpxorq %xmm26, %xmm14, %xmm14
         vprolq $0x1c, %xmm18, %xmm18
         vprolq $0x14, %xmm22, %xmm22
         vprolq $0x3, %xmm1, %xmm1
         vprolq $0x2d, %xmm5, %xmm5
         vprolq $0x3d, %xmm14, %xmm14
-        vmovdqa64 %xmm18, %xmm30
+        vmovdqa64 %xmm18, %xmm29
         vmovdqa64 %xmm22, %xmm31
         vpternlogq $0xd2, %xmm1, %xmm22, %xmm18 # xmm18 = xmm18 ^ (xmm1 & ~xmm22)
         vpternlogq $0xd2, %xmm5, %xmm1, %xmm22 # xmm22 = xmm22 ^ (xmm5 & ~xmm1)
         vpternlogq $0xd2, %xmm14, %xmm5, %xmm1 # xmm1 = xmm1 ^ (xmm14 & ~xmm5)
-        vpternlogq $0xd2, %xmm30, %xmm14, %xmm5 # xmm5 = xmm5 ^ (xmm30 & ~xmm14)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm14 # xmm14 = xmm14 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm14, %xmm5 # xmm5 = xmm5 ^ (xmm29 & ~xmm14)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm14 # xmm14 = xmm14 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm25, %xmm6, %xmm6
+        vpxorq %xmm26, %xmm10, %xmm10
+        vpxorq %xmm27, %xmm19, %xmm19
+        vpxorq %xmm28, %xmm23, %xmm23
+        vpxorq %xmm30, %xmm2, %xmm2
         vprolq $0x1, %xmm6, %xmm6
         vprolq $0x6, %xmm10, %xmm10
         vprolq $0x19, %xmm19, %xmm19
         vprolq $0x8, %xmm23, %xmm23
         vprolq $0x12, %xmm2, %xmm2
-        vmovdqa64 %xmm6, %xmm30
+        vmovdqa64 %xmm6, %xmm29
         vmovdqa64 %xmm10, %xmm31
         vpternlogq $0xd2, %xmm19, %xmm10, %xmm6 # xmm6 = xmm6 ^ (xmm19 & ~xmm10)
         vpternlogq $0xd2, %xmm23, %xmm19, %xmm10 # xmm10 = xmm10 ^ (xmm23 & ~xmm19)
         vpternlogq $0xd2, %xmm2, %xmm23, %xmm19 # xmm19 = xmm19 ^ (xmm2 & ~xmm23)
-        vpternlogq $0xd2, %xmm30, %xmm2, %xmm23 # xmm23 = xmm23 ^ (xmm30 & ~xmm2)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm2 # xmm2 = xmm2 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm2, %xmm23 # xmm23 = xmm23 ^ (xmm29 & ~xmm2)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm2 # xmm2 = xmm2 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm28, %xmm24, %xmm24
+        vpxorq %xmm30, %xmm3, %xmm3
+        vpxorq %xmm25, %xmm7, %xmm7
+        vpxorq %xmm26, %xmm11, %xmm11
+        vpxorq %xmm27, %xmm15, %xmm15
         vprolq $0x1b, %xmm24, %xmm24
         vprolq $0x24, %xmm3, %xmm3
         vprolq $0xa, %xmm7, %xmm7
         vprolq $0xf, %xmm11, %xmm11
         vprolq $0x38, %xmm15, %xmm15
-        vmovdqa64 %xmm24, %xmm30
+        vmovdqa64 %xmm24, %xmm29
         vmovdqa64 %xmm3, %xmm31
         vpternlogq $0xd2, %xmm7, %xmm3, %xmm24 # xmm24 = xmm24 ^ (xmm7 & ~xmm3)
         vpternlogq $0xd2, %xmm11, %xmm7, %xmm3 # xmm3 = xmm3 ^ (xmm11 & ~xmm7)
         vpternlogq $0xd2, %xmm15, %xmm11, %xmm7 # xmm7 = xmm7 ^ (xmm15 & ~xmm11)
-        vpternlogq $0xd2, %xmm30, %xmm15, %xmm11 # xmm11 = xmm11 ^ (xmm30 & ~xmm15)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm15 # xmm15 = xmm15 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm15, %xmm11 # xmm11 = xmm11 ^ (xmm29 & ~xmm15)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm15 # xmm15 = xmm15 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm26, %xmm12, %xmm12
+        vpxorq %xmm27, %xmm16, %xmm16
+        vpxorq %xmm28, %xmm20, %xmm20
+        vpxorq %xmm30, %xmm4, %xmm4
+        vpxorq %xmm25, %xmm8, %xmm8
         vprolq $0x3e, %xmm12, %xmm12
         vprolq $0x37, %xmm16, %xmm16
         vprolq $0x27, %xmm20, %xmm20
         vprolq $0x29, %xmm4, %xmm4
         vprolq $0x2, %xmm8, %xmm8
-        vmovdqa64 %xmm12, %xmm30
+        vmovdqa64 %xmm12, %xmm29
         vmovdqa64 %xmm16, %xmm31
         vpternlogq $0xd2, %xmm20, %xmm16, %xmm12 # xmm12 = xmm12 ^ (xmm20 & ~xmm16)
         vpternlogq $0xd2, %xmm4, %xmm20, %xmm16 # xmm16 = xmm16 ^ (xmm4 & ~xmm20)
         vpternlogq $0xd2, %xmm8, %xmm4, %xmm20 # xmm20 = xmm20 ^ (xmm8 & ~xmm4)
-        vpternlogq $0xd2, %xmm30, %xmm8, %xmm4 # xmm4 = xmm4 ^ (xmm30 & ~xmm8)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm8 # xmm8 = xmm8 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm8, %xmm4 # xmm4 = xmm4 ^ (xmm29 & ~xmm8)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm8 # xmm8 = xmm8 ^ (xmm31 & ~xmm29)
         vmovdqa64 %xmm0, %xmm25
         vpternlogq $0x96, %xmm6, %xmm18, %xmm25 # xmm25 = xmm25 ^ xmm18 ^ xmm6
         vpternlogq $0x96, %xmm12, %xmm24, %xmm25 # xmm25 = xmm25 ^ xmm24 ^ xmm12
@@ -308,96 +318,101 @@ Lmlk_keccak_f1600_x1_avx512_loop:
         vmovdqa64 %xmm21, %xmm29
         vpternlogq $0x96, %xmm2, %xmm14, %xmm29 # xmm29 = xmm29 ^ xmm14 ^ xmm2
         vpternlogq $0x96, %xmm8, %xmm15, %xmm29 # xmm29 = xmm29 ^ xmm15 ^ xmm8
-        vprolq $0x1, %xmm26, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm0 # xmm0 = xmm0 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm18 # xmm18 = xmm18 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm6 # xmm6 = xmm6 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm24 # xmm24 = xmm24 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm12 # xmm12 = xmm12 ^ xmm29 ^ xmm30
-        vprolq $0x1, %xmm27, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm9 # xmm9 = xmm9 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm22 # xmm22 = xmm22 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm10 # xmm10 = xmm10 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm3 # xmm3 = xmm3 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm16 # xmm16 = xmm16 ^ xmm25 ^ xmm30
-        vprolq $0x1, %xmm28, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm13 # xmm13 = xmm13 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm1 # xmm1 = xmm1 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm19 # xmm19 = xmm19 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm7 # xmm7 = xmm7 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm20 # xmm20 = xmm20 ^ xmm26 ^ xmm30
-        vprolq $0x1, %xmm29, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm17 # xmm17 = xmm17 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm5 # xmm5 = xmm5 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm23 # xmm23 = xmm23 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm11 # xmm11 = xmm11 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm4 # xmm4 = xmm4 ^ xmm27 ^ xmm30
-        vprolq $0x1, %xmm25, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm21 # xmm21 = xmm21 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm14 # xmm14 = xmm14 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm2 # xmm2 = xmm2 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm15 # xmm15 = xmm15 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm8 # xmm8 = xmm8 ^ xmm28 ^ xmm30
+        vprolq $0x1, %xmm26, %xmm31
+        vpxorq %xmm31, %xmm29, %xmm30
+        vprolq $0x1, %xmm28, %xmm31
+        vpxorq %xmm31, %xmm26, %xmm26
+        vprolq $0x1, %xmm25, %xmm31
+        vpxorq %xmm31, %xmm28, %xmm28
+        vprolq $0x1, %xmm27, %xmm31
+        vpxorq %xmm31, %xmm25, %xmm25
+        vprolq $0x1, %xmm29, %xmm31
+        vpxorq %xmm31, %xmm27, %xmm27
+        vpxorq %xmm30, %xmm0, %xmm0
+        vpxorq %xmm25, %xmm22, %xmm22
+        vpxorq %xmm26, %xmm19, %xmm19
+        vpxorq %xmm27, %xmm11, %xmm11
+        vpxorq %xmm28, %xmm8, %xmm8
         vprolq $0x2c, %xmm22, %xmm22
         vprolq $0x2b, %xmm19, %xmm19
         vprolq $0x15, %xmm11, %xmm11
         vprolq $0xe, %xmm8, %xmm8
-        vmovdqa64 %xmm0, %xmm30
+        vmovdqa64 %xmm0, %xmm29
         vmovdqa64 %xmm22, %xmm31
         vpternlogq $0xd2, %xmm19, %xmm22, %xmm0 # xmm0 = xmm0 ^ (xmm19 & ~xmm22)
         vpxorq 0x10(%rsi){1to2}, %xmm0, %xmm0
         vpternlogq $0xd2, %xmm11, %xmm19, %xmm22 # xmm22 = xmm22 ^ (xmm11 & ~xmm19)
         vpternlogq $0xd2, %xmm8, %xmm11, %xmm19 # xmm19 = xmm19 ^ (xmm8 & ~xmm11)
-        vpternlogq $0xd2, %xmm30, %xmm8, %xmm11 # xmm11 = xmm11 ^ (xmm30 & ~xmm8)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm8 # xmm8 = xmm8 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm8, %xmm11 # xmm11 = xmm11 ^ (xmm29 & ~xmm8)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm8 # xmm8 = xmm8 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm27, %xmm17, %xmm17
+        vpxorq %xmm28, %xmm14, %xmm14
+        vpxorq %xmm30, %xmm6, %xmm6
+        vpxorq %xmm25, %xmm3, %xmm3
+        vpxorq %xmm26, %xmm20, %xmm20
         vprolq $0x1c, %xmm17, %xmm17
         vprolq $0x14, %xmm14, %xmm14
         vprolq $0x3, %xmm6, %xmm6
         vprolq $0x2d, %xmm3, %xmm3
         vprolq $0x3d, %xmm20, %xmm20
-        vmovdqa64 %xmm17, %xmm30
+        vmovdqa64 %xmm17, %xmm29
         vmovdqa64 %xmm14, %xmm31
         vpternlogq $0xd2, %xmm6, %xmm14, %xmm17 # xmm17 = xmm17 ^ (xmm6 & ~xmm14)
         vpternlogq $0xd2, %xmm3, %xmm6, %xmm14 # xmm14 = xmm14 ^ (xmm3 & ~xmm6)
         vpternlogq $0xd2, %xmm20, %xmm3, %xmm6 # xmm6 = xmm6 ^ (xmm20 & ~xmm3)
-        vpternlogq $0xd2, %xmm30, %xmm20, %xmm3 # xmm3 = xmm3 ^ (xmm30 & ~xmm20)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm20 # xmm20 = xmm20 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm20, %xmm3 # xmm3 = xmm3 ^ (xmm29 & ~xmm20)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm20 # xmm20 = xmm20 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm25, %xmm9, %xmm9
+        vpxorq %xmm26, %xmm1, %xmm1
+        vpxorq %xmm27, %xmm23, %xmm23
+        vpxorq %xmm28, %xmm15, %xmm15
+        vpxorq %xmm30, %xmm12, %xmm12
         vprolq $0x1, %xmm9, %xmm9
         vprolq $0x6, %xmm1, %xmm1
         vprolq $0x19, %xmm23, %xmm23
         vprolq $0x8, %xmm15, %xmm15
         vprolq $0x12, %xmm12, %xmm12
-        vmovdqa64 %xmm9, %xmm30
+        vmovdqa64 %xmm9, %xmm29
         vmovdqa64 %xmm1, %xmm31
         vpternlogq $0xd2, %xmm23, %xmm1, %xmm9 # xmm9 = xmm9 ^ (xmm23 & ~xmm1)
         vpternlogq $0xd2, %xmm15, %xmm23, %xmm1 # xmm1 = xmm1 ^ (xmm15 & ~xmm23)
         vpternlogq $0xd2, %xmm12, %xmm15, %xmm23 # xmm23 = xmm23 ^ (xmm12 & ~xmm15)
-        vpternlogq $0xd2, %xmm30, %xmm12, %xmm15 # xmm15 = xmm15 ^ (xmm30 & ~xmm12)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm12 # xmm12 = xmm12 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm12, %xmm15 # xmm15 = xmm15 ^ (xmm29 & ~xmm12)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm12 # xmm12 = xmm12 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm28, %xmm21, %xmm21
+        vpxorq %xmm30, %xmm18, %xmm18
+        vpxorq %xmm25, %xmm10, %xmm10
+        vpxorq %xmm26, %xmm7, %xmm7
+        vpxorq %xmm27, %xmm4, %xmm4
         vprolq $0x1b, %xmm21, %xmm21
         vprolq $0x24, %xmm18, %xmm18
         vprolq $0xa, %xmm10, %xmm10
         vprolq $0xf, %xmm7, %xmm7
         vprolq $0x38, %xmm4, %xmm4
-        vmovdqa64 %xmm21, %xmm30
+        vmovdqa64 %xmm21, %xmm29
         vmovdqa64 %xmm18, %xmm31
         vpternlogq $0xd2, %xmm10, %xmm18, %xmm21 # xmm21 = xmm21 ^ (xmm10 & ~xmm18)
         vpternlogq $0xd2, %xmm7, %xmm10, %xmm18 # xmm18 = xmm18 ^ (xmm7 & ~xmm10)
         vpternlogq $0xd2, %xmm4, %xmm7, %xmm10 # xmm10 = xmm10 ^ (xmm4 & ~xmm7)
-        vpternlogq $0xd2, %xmm30, %xmm4, %xmm7 # xmm7 = xmm7 ^ (xmm30 & ~xmm4)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm4 # xmm4 = xmm4 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm4, %xmm7 # xmm7 = xmm7 ^ (xmm29 & ~xmm4)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm4 # xmm4 = xmm4 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm26, %xmm13, %xmm13
+        vpxorq %xmm27, %xmm5, %xmm5
+        vpxorq %xmm28, %xmm2, %xmm2
+        vpxorq %xmm30, %xmm24, %xmm24
+        vpxorq %xmm25, %xmm16, %xmm16
         vprolq $0x3e, %xmm13, %xmm13
         vprolq $0x37, %xmm5, %xmm5
         vprolq $0x27, %xmm2, %xmm2
         vprolq $0x29, %xmm24, %xmm24
         vprolq $0x2, %xmm16, %xmm16
-        vmovdqa64 %xmm13, %xmm30
+        vmovdqa64 %xmm13, %xmm29
         vmovdqa64 %xmm5, %xmm31
         vpternlogq $0xd2, %xmm2, %xmm5, %xmm13 # xmm13 = xmm13 ^ (xmm2 & ~xmm5)
         vpternlogq $0xd2, %xmm24, %xmm2, %xmm5 # xmm5 = xmm5 ^ (xmm24 & ~xmm2)
         vpternlogq $0xd2, %xmm16, %xmm24, %xmm2 # xmm2 = xmm2 ^ (xmm16 & ~xmm24)
-        vpternlogq $0xd2, %xmm30, %xmm16, %xmm24 # xmm24 = xmm24 ^ (xmm30 & ~xmm16)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm16 # xmm16 = xmm16 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm16, %xmm24 # xmm24 = xmm24 ^ (xmm29 & ~xmm16)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm16 # xmm16 = xmm16 ^ (xmm31 & ~xmm29)
         vmovdqa64 %xmm0, %xmm25
         vpternlogq $0x96, %xmm9, %xmm17, %xmm25 # xmm25 = xmm25 ^ xmm17 ^ xmm9
         vpternlogq $0x96, %xmm13, %xmm21, %xmm25 # xmm25 = xmm25 ^ xmm21 ^ xmm13
@@ -413,96 +428,101 @@ Lmlk_keccak_f1600_x1_avx512_loop:
         vmovdqa64 %xmm8, %xmm29
         vpternlogq $0x96, %xmm12, %xmm20, %xmm29 # xmm29 = xmm29 ^ xmm20 ^ xmm12
         vpternlogq $0x96, %xmm16, %xmm4, %xmm29 # xmm29 = xmm29 ^ xmm4 ^ xmm16
-        vprolq $0x1, %xmm26, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm0 # xmm0 = xmm0 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm17 # xmm17 = xmm17 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm9 # xmm9 = xmm9 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm21 # xmm21 = xmm21 ^ xmm29 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm29, %xmm13 # xmm13 = xmm13 ^ xmm29 ^ xmm30
-        vprolq $0x1, %xmm27, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm22 # xmm22 = xmm22 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm14 # xmm14 = xmm14 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm1 # xmm1 = xmm1 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm18 # xmm18 = xmm18 ^ xmm25 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm25, %xmm5 # xmm5 = xmm5 ^ xmm25 ^ xmm30
-        vprolq $0x1, %xmm28, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm19 # xmm19 = xmm19 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm6 # xmm6 = xmm6 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm23 # xmm23 = xmm23 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm10 # xmm10 = xmm10 ^ xmm26 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm26, %xmm2 # xmm2 = xmm2 ^ xmm26 ^ xmm30
-        vprolq $0x1, %xmm29, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm11 # xmm11 = xmm11 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm3 # xmm3 = xmm3 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm15 # xmm15 = xmm15 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm7 # xmm7 = xmm7 ^ xmm27 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm27, %xmm24 # xmm24 = xmm24 ^ xmm27 ^ xmm30
-        vprolq $0x1, %xmm25, %xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm8 # xmm8 = xmm8 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm20 # xmm20 = xmm20 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm12 # xmm12 = xmm12 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm4 # xmm4 = xmm4 ^ xmm28 ^ xmm30
-        vpternlogq $0x96, %xmm30, %xmm28, %xmm16 # xmm16 = xmm16 ^ xmm28 ^ xmm30
+        vprolq $0x1, %xmm26, %xmm31
+        vpxorq %xmm31, %xmm29, %xmm30
+        vprolq $0x1, %xmm28, %xmm31
+        vpxorq %xmm31, %xmm26, %xmm26
+        vprolq $0x1, %xmm25, %xmm31
+        vpxorq %xmm31, %xmm28, %xmm28
+        vprolq $0x1, %xmm27, %xmm31
+        vpxorq %xmm31, %xmm25, %xmm25
+        vprolq $0x1, %xmm29, %xmm31
+        vpxorq %xmm31, %xmm27, %xmm27
+        vpxorq %xmm30, %xmm0, %xmm0
+        vpxorq %xmm25, %xmm14, %xmm14
+        vpxorq %xmm26, %xmm23, %xmm23
+        vpxorq %xmm27, %xmm7, %xmm7
+        vpxorq %xmm28, %xmm16, %xmm16
         vprolq $0x2c, %xmm14, %xmm14
         vprolq $0x2b, %xmm23, %xmm23
         vprolq $0x15, %xmm7, %xmm7
         vprolq $0xe, %xmm16, %xmm16
-        vmovdqa64 %xmm0, %xmm30
+        vmovdqa64 %xmm0, %xmm29
         vmovdqa64 %xmm14, %xmm31
         vpternlogq $0xd2, %xmm23, %xmm14, %xmm0 # xmm0 = xmm0 ^ (xmm23 & ~xmm14)
         vpxorq 0x18(%rsi){1to2}, %xmm0, %xmm0
         vpternlogq $0xd2, %xmm7, %xmm23, %xmm14 # xmm14 = xmm14 ^ (xmm7 & ~xmm23)
         vpternlogq $0xd2, %xmm16, %xmm7, %xmm23 # xmm23 = xmm23 ^ (xmm16 & ~xmm7)
-        vpternlogq $0xd2, %xmm30, %xmm16, %xmm7 # xmm7 = xmm7 ^ (xmm30 & ~xmm16)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm16 # xmm16 = xmm16 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm16, %xmm7 # xmm7 = xmm7 ^ (xmm29 & ~xmm16)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm16 # xmm16 = xmm16 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm27, %xmm11, %xmm11
+        vpxorq %xmm28, %xmm20, %xmm20
+        vpxorq %xmm30, %xmm9, %xmm9
+        vpxorq %xmm25, %xmm18, %xmm18
+        vpxorq %xmm26, %xmm2, %xmm2
         vprolq $0x1c, %xmm11, %xmm11
         vprolq $0x14, %xmm20, %xmm20
         vprolq $0x3, %xmm9, %xmm9
         vprolq $0x2d, %xmm18, %xmm18
         vprolq $0x3d, %xmm2, %xmm2
-        vmovdqa64 %xmm11, %xmm30
+        vmovdqa64 %xmm11, %xmm29
         vmovdqa64 %xmm20, %xmm31
         vpternlogq $0xd2, %xmm9, %xmm20, %xmm11 # xmm11 = xmm11 ^ (xmm9 & ~xmm20)
         vpternlogq $0xd2, %xmm18, %xmm9, %xmm20 # xmm20 = xmm20 ^ (xmm18 & ~xmm9)
         vpternlogq $0xd2, %xmm2, %xmm18, %xmm9 # xmm9 = xmm9 ^ (xmm2 & ~xmm18)
-        vpternlogq $0xd2, %xmm30, %xmm2, %xmm18 # xmm18 = xmm18 ^ (xmm30 & ~xmm2)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm2 # xmm2 = xmm2 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm2, %xmm18 # xmm18 = xmm18 ^ (xmm29 & ~xmm2)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm2 # xmm2 = xmm2 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm25, %xmm22, %xmm22
+        vpxorq %xmm26, %xmm6, %xmm6
+        vpxorq %xmm27, %xmm15, %xmm15
+        vpxorq %xmm28, %xmm4, %xmm4
+        vpxorq %xmm30, %xmm13, %xmm13
         vprolq $0x1, %xmm22, %xmm22
         vprolq $0x6, %xmm6, %xmm6
         vprolq $0x19, %xmm15, %xmm15
         vprolq $0x8, %xmm4, %xmm4
         vprolq $0x12, %xmm13, %xmm13
-        vmovdqa64 %xmm22, %xmm30
+        vmovdqa64 %xmm22, %xmm29
         vmovdqa64 %xmm6, %xmm31
         vpternlogq $0xd2, %xmm15, %xmm6, %xmm22 # xmm22 = xmm22 ^ (xmm15 & ~xmm6)
         vpternlogq $0xd2, %xmm4, %xmm15, %xmm6 # xmm6 = xmm6 ^ (xmm4 & ~xmm15)
         vpternlogq $0xd2, %xmm13, %xmm4, %xmm15 # xmm15 = xmm15 ^ (xmm13 & ~xmm4)
-        vpternlogq $0xd2, %xmm30, %xmm13, %xmm4 # xmm4 = xmm4 ^ (xmm30 & ~xmm13)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm13 # xmm13 = xmm13 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm13, %xmm4 # xmm4 = xmm4 ^ (xmm29 & ~xmm13)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm13 # xmm13 = xmm13 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm28, %xmm8, %xmm8
+        vpxorq %xmm30, %xmm17, %xmm17
+        vpxorq %xmm25, %xmm1, %xmm1
+        vpxorq %xmm26, %xmm10, %xmm10
+        vpxorq %xmm27, %xmm24, %xmm24
         vprolq $0x1b, %xmm8, %xmm8
         vprolq $0x24, %xmm17, %xmm17
         vprolq $0xa, %xmm1, %xmm1
         vprolq $0xf, %xmm10, %xmm10
         vprolq $0x38, %xmm24, %xmm24
-        vmovdqa64 %xmm8, %xmm30
+        vmovdqa64 %xmm8, %xmm29
         vmovdqa64 %xmm17, %xmm31
         vpternlogq $0xd2, %xmm1, %xmm17, %xmm8 # xmm8 = xmm8 ^ (xmm1 & ~xmm17)
         vpternlogq $0xd2, %xmm10, %xmm1, %xmm17 # xmm17 = xmm17 ^ (xmm10 & ~xmm1)
         vpternlogq $0xd2, %xmm24, %xmm10, %xmm1 # xmm1 = xmm1 ^ (xmm24 & ~xmm10)
-        vpternlogq $0xd2, %xmm30, %xmm24, %xmm10 # xmm10 = xmm10 ^ (xmm30 & ~xmm24)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm24 # xmm24 = xmm24 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm24, %xmm10 # xmm10 = xmm10 ^ (xmm29 & ~xmm24)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm24 # xmm24 = xmm24 ^ (xmm31 & ~xmm29)
+        vpxorq %xmm26, %xmm19, %xmm19
+        vpxorq %xmm27, %xmm3, %xmm3
+        vpxorq %xmm28, %xmm12, %xmm12
+        vpxorq %xmm30, %xmm21, %xmm21
+        vpxorq %xmm25, %xmm5, %xmm5
         vprolq $0x3e, %xmm19, %xmm19
         vprolq $0x37, %xmm3, %xmm3
         vprolq $0x27, %xmm12, %xmm12
         vprolq $0x29, %xmm21, %xmm21
         vprolq $0x2, %xmm5, %xmm5
-        vmovdqa64 %xmm19, %xmm30
+        vmovdqa64 %xmm19, %xmm29
         vmovdqa64 %xmm3, %xmm31
         vpternlogq $0xd2, %xmm12, %xmm3, %xmm19 # xmm19 = xmm19 ^ (xmm12 & ~xmm3)
         vpternlogq $0xd2, %xmm21, %xmm12, %xmm3 # xmm3 = xmm3 ^ (xmm21 & ~xmm12)
         vpternlogq $0xd2, %xmm5, %xmm21, %xmm12 # xmm12 = xmm12 ^ (xmm5 & ~xmm21)
-        vpternlogq $0xd2, %xmm30, %xmm5, %xmm21 # xmm21 = xmm21 ^ (xmm30 & ~xmm5)
-        vpternlogq $0xd2, %xmm31, %xmm30, %xmm5 # xmm5 = xmm5 ^ (xmm31 & ~xmm30)
+        vpternlogq $0xd2, %xmm29, %xmm5, %xmm21 # xmm21 = xmm21 ^ (xmm29 & ~xmm5)
+        vpternlogq $0xd2, %xmm31, %xmm29, %xmm5 # xmm5 = xmm5 ^ (xmm31 & ~xmm29)
         vmovdqa64 %xmm1, %xmm30
         vmovdqa %xmm14, %xmm1
         vmovdqa %xmm13, %xmm14
