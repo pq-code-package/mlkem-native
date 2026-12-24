@@ -228,7 +228,7 @@ __contract__(
  *              one matrix entry a time.
  *
  * Not static for benchmarking */
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
 #define mlk_gen_matrix_with_prefix MLK_ADD_PARAM_SET(mlk_gen_matrix_with_prefix)
 MLK_MUST_CHECK_RETURN_VALUE
 static int mlk_gen_matrix_with_prefix(mlk_polymat *a,
@@ -243,14 +243,14 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
 {
   unsigned i, j;
   int ret = 0;
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
   const unsigned batched_entries =
       prefixes == NULL ? (MLKEM_K * MLKEM_K / 4) * 4
                        : MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT;
 #endif
   MLK_ALIGN uint8_t seed_ext[4][MLK_ALIGN_UP(MLKEM_SYMBYTES + 2)];
 
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
   mlk_assert(prefixes == NULL || transposed);
   mlk_assert(batched_entries % 4 == 0);
 #endif
@@ -261,7 +261,7 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
 
 #if !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY)
   /* Sample 4 matrix entries a time. */
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
   for (i = 0; i < batched_entries; i += 4)
 #else
   for (i = 0; i < (MLKEM_K * MLKEM_K / 4) * 4; i += 4)
@@ -317,7 +317,7 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
       seed_ext[0][MLKEM_SYMBYTES + 1] = x;
     }
 
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
     /* Prefixes are supplied only for the transposed matrix in decapsulation.
      * If public rejection sampling exhausts a prefix, regenerate normally. */
     if (prefixes != NULL &&
@@ -349,7 +349,7 @@ cleanup:
   return ret;
 }
 
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
 MLK_INTERNAL_API
 int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
                    int transposed)
@@ -603,7 +603,7 @@ cleanup:
  *            - We include buffer zeroization.
  */
 #if !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
 MLK_INTERNAL_API
 int mlk_indcpa_enc_with_prefix(uint8_t c[MLKEM_INDCPA_BYTES],
                                const uint8_t m[MLKEM_INDCPA_MSGBYTES],
@@ -649,7 +649,7 @@ int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
    */
   MLK_CT_TESTING_DECLASSIFY(seed, MLKEM_SYMBYTES);
 
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
   MLK_CHECK(mlk_gen_matrix_with_prefix(at, seed, 1, inputs->prefixes));
   MLK_CHECK(mlk_enc_getnoise_eta1_eta2(sp, ep, epp, inputs->coins));
 #else
@@ -690,7 +690,7 @@ cleanup:
   MLK_FREE(seed, uint8_t, MLKEM_SYMBYTES, context);
   return ret;
 }
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
 MLK_INTERNAL_API
 int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
                    const uint8_t m[MLKEM_INDCPA_MSGBYTES],

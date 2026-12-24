@@ -19,15 +19,15 @@
 #include "common.h"
 #include "poly_k.h"
 
-#if defined(MLK_CONFIG_EXPERIMENTAL_HJ_MATRIX) && \
-    defined(MLK_CONFIG_EXPERIMENTAL_HJ) && \
+#if defined(MLK_CONFIG_DECAPS_MATRIX_PREFIXES) && \
+    defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) && \
     !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
     !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
     !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
     !defined(MLK_CONFIG_NO_DECAPS_API) && \
     !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) && \
     !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
-#define MLK_EXPERIMENTAL_HJ_MATRIX
+#define MLK_DECAPS_MATRIX_PREFIXES
 /* SHAKE128 emits 168 bytes per block. Prefixes retain three blocks. */
 #define MLK_HJ_PREFIX_NBLOCKS 3
 #define MLK_HJ_PREFIX_BYTES (MLK_HJ_PREFIX_NBLOCKS * 168)
@@ -165,7 +165,7 @@ __contract__(
 );
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
 
-#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
 #define mlk_indcpa_enc_with_prefix \
   MLK_NAMESPACE_K(indcpa_enc_with_prefix) MLK_CONTEXT_PARAMETERS_4
 MLK_INTERNAL_API

@@ -95,8 +95,8 @@ __contract__(
   ensures(return_value == 0 ==> array_bound(vec3->coeffs, 0, MLKEM_N, 0, MLKEM_Q)));
 #endif /* !MLK_CONFIG_SERIAL_FIPS202_ONLY */
 
-#if defined(MLK_CONFIG_EXPERIMENTAL_HJ_MATRIX) && \
-    defined(MLK_CONFIG_EXPERIMENTAL_HJ) && \
+#if defined(MLK_CONFIG_DECAPS_MATRIX_PREFIXES) && \
+    defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) && \
     !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
     !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
     !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
