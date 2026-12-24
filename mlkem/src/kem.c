@@ -24,16 +24,20 @@
  */
 
 #include "kem.h"
-#if defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) && \
-    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
-    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
+#if defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) &&   \
+    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) &&     \
+    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) &&   \
     !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
-    !defined(MLK_CONFIG_NO_DECAPS_API) && \
-    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) && \
+    !defined(MLK_CONFIG_NO_DECAPS_API) &&           \
+    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) &&  \
     !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
 #include "fips202/keccakf1600.h"
 #define MLK_DECAPS_KECCAK_BATCHING
-#endif
+#endif /* MLK_CONFIG_DECAPS_KECCAK_BATCHING && !MLK_CONFIG_SERIAL_FIPS202_ONLY \
+          && !MLK_CONFIG_FIPS202_CUSTOM_HEADER &&                              \
+          !MLK_CONFIG_FIPS202X4_CUSTOM_HEADER && !MLK_CONFIG_NO_DECAPS_API &&  \
+          !MLK_CONFIG_MULTILEVEL_WITH_SHARED &&                                \
+          !MLK_CONFIG_MULTILEVEL_NO_SHARED */
 #include "indcpa.h"
 #include "randombytes.h"
 #include "symmetric.h"
@@ -414,16 +418,15 @@ static void mlk_hj_seed_lane(uint8_t *lane, const uint8_t *seed, unsigned entry)
  * After each prefix, recycle the spare lanes for the next two entries.
  * Scratch lanes 0/1 contain H/J state; clear them before XORing the
  * matrix-state deltas so that H/J are unchanged. */
-static void mlk_hj_collect(uint64_t *state, uint8_t *prefixes,
-                           uint8_t *scratch, const uint8_t *seed,
-                           unsigned perm)
+static void mlk_hj_collect(uint64_t *state, uint8_t *prefixes, uint8_t *scratch,
+                           const uint8_t *seed, unsigned perm)
 {
   const unsigned wave = perm / MLK_HJ_PREFIX_NBLOCKS;
   const unsigned block = perm % MLK_HJ_PREFIX_NBLOCKS;
   const unsigned entry = wave * 2;
   const unsigned first = MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT;
-  const int recycle = block == MLK_HJ_PREFIX_NBLOCKS - 1 &&
-                      entry + 2 < MLK_HJ_PREFIX_COUNT;
+  const int recycle =
+      block == MLK_HJ_PREFIX_NBLOCKS - 1 && entry + 2 < MLK_HJ_PREFIX_COUNT;
   uint8_t *lane0 = scratch;
   uint8_t *lane1 = scratch + MLK_HJ_STATE_BYTES;
   uint8_t *lane2 = scratch + 2 * MLK_HJ_STATE_BYTES;
@@ -439,9 +442,9 @@ static void mlk_hj_collect(uint64_t *state, uint8_t *prefixes,
              lane2, SHAKE128_RATE);
   if (entry + 1 < MLK_HJ_PREFIX_COUNT)
   {
-    mlk_memcpy(prefixes + (entry + 1) * MLK_HJ_PREFIX_BYTES +
-                   block * SHAKE128_RATE,
-               lane3, SHAKE128_RATE);
+    mlk_memcpy(
+        prefixes + (entry + 1) * MLK_HJ_PREFIX_BYTES + block * SHAKE128_RATE,
+        lane3, SHAKE128_RATE);
   }
   if (recycle)
   {
@@ -455,27 +458,26 @@ static void mlk_hj_collect(uint64_t *state, uint8_t *prefixes,
                                 MLK_HJ_STATE_BYTES);
   }
 }
-#else
+#else /* MLK_DECAPS_MATRIX_PREFIXES */
 #define MLK_HJ_REJ_BYTES MLKEM_SYMBYTES
-#endif
+#endif /* !MLK_DECAPS_MATRIX_PREFIXES */
 /* H = SHA3-256(ek) and J = SHAKE256(z || c, 32) share a 136-byte
  * rate and equal numbers of permutations for each ML-KEM parameter set.
  * Co-schedule them in two lanes of the existing x4 backend. */
 MLK_MUST_CHECK_RETURN_VALUE
-static int mlk_hash_hj(uint8_t h[MLKEM_SYMBYTES],
-                       uint8_t j[MLK_HJ_REJ_BYTES],
-                       const uint8_t pk[MLKEM_INDCCA_PUBLICKEYBYTES],
-                       const uint8_t zjct[MLKEM_SYMBYTES +
-                                          MLKEM_INDCCA_CIPHERTEXTBYTES],
-                       MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
+static int mlk_hash_hj(
+    uint8_t h[MLKEM_SYMBYTES], uint8_t j[MLK_HJ_REJ_BYTES],
+    const uint8_t pk[MLKEM_INDCCA_PUBLICKEYBYTES],
+    const uint8_t zjct[MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES],
+    MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
 {
   int ret = 0;
   unsigned i;
   const unsigned blocks = MLKEM_INDCCA_PUBLICKEYBYTES / SHA3_256_RATE;
   const unsigned hrem = MLKEM_INDCCA_PUBLICKEYBYTES % SHA3_256_RATE;
-  const unsigned jrem = (MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES) %
-                        SHAKE256_RATE;
-  MLK_ALLOC(state, uint64_t, MLK_KECCAK_LANES * MLK_KECCAK_WAY, context);
+  const unsigned jrem =
+      (MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES) % SHAKE256_RATE;
+  MLK_ALLOC(state, uint64_t, MLK_KECCAK_LANES *MLK_KECCAK_WAY, context);
   MLK_ALLOC(pad, uint8_t, 4 * SHA3_256_RATE, context);
 #if defined(MLK_DECAPS_MATRIX_PREFIXES)
   const uint8_t *seed = pk + MLKEM_INDCCA_PUBLICKEYBYTES - MLKEM_SYMBYTES;
@@ -485,7 +487,7 @@ static int mlk_hash_hj(uint8_t h[MLKEM_SYMBYTES],
     ret = MLK_ERR_OUT_OF_MEMORY;
     goto cleanup;
   }
-#endif
+#endif /* MLK_DECAPS_MATRIX_PREFIXES */
 
   if (state == NULL || pad == NULL)
   {
@@ -494,30 +496,27 @@ static int mlk_hash_hj(uint8_t h[MLKEM_SYMBYTES],
   }
 
   mlk_assert(SHA3_256_RATE == SHAKE256_RATE);
-  mlk_assert(blocks == (MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES) /
-                           SHAKE256_RATE);
+  mlk_assert(blocks ==
+             (MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES) / SHAKE256_RATE);
   mlk_memset(state, 0, MLK_KECCAK_LANES * MLK_KECCAK_WAY * sizeof(uint64_t));
   mlk_memset(pad, 0, 4 * SHA3_256_RATE);
 #if defined(MLK_DECAPS_MATRIX_PREFIXES)
-  mlk_assert(MLK_HJ_PREFIX_BYTES ==
-             MLK_HJ_PREFIX_NBLOCKS * SHAKE128_RATE);
+  mlk_assert(MLK_HJ_PREFIX_BYTES == MLK_HJ_PREFIX_NBLOCKS * SHAKE128_RATE);
   mlk_memset(scratch, 0, 4 * MLK_HJ_STATE_BYTES);
   mlk_hj_seed_lane(scratch + 2 * MLK_HJ_STATE_BYTES, seed,
                    MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT);
   mlk_hj_seed_lane(scratch + 3 * MLK_HJ_STATE_BYTES, seed,
                    MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT + 1);
-  mlk_keccakf1600x4_xor_bytes(state, scratch,
-                              scratch + MLK_HJ_STATE_BYTES,
+  mlk_keccakf1600x4_xor_bytes(state, scratch, scratch + MLK_HJ_STATE_BYTES,
                               scratch + 2 * MLK_HJ_STATE_BYTES,
                               scratch + 3 * MLK_HJ_STATE_BYTES, 0,
                               MLK_HJ_STATE_BYTES);
-#endif
+#endif /* MLK_DECAPS_MATRIX_PREFIXES */
   for (i = 0; i < blocks; i++)
   {
-    mlk_keccakf1600x4_xor_bytes(state, pk + i * SHA3_256_RATE,
-                                zjct + i * SHAKE256_RATE,
-                                pad + 2 * SHA3_256_RATE,
-                                pad + 3 * SHA3_256_RATE, 0, SHA3_256_RATE);
+    mlk_keccakf1600x4_xor_bytes(
+        state, pk + i * SHA3_256_RATE, zjct + i * SHAKE256_RATE,
+        pad + 2 * SHA3_256_RATE, pad + 3 * SHA3_256_RATE, 0, SHA3_256_RATE);
     mlk_keccakf1600x4_permute(state);
 #if defined(MLK_DECAPS_MATRIX_PREFIXES)
     mlk_hj_collect(state, j + MLKEM_SYMBYTES, scratch, seed, i);
@@ -532,8 +531,8 @@ static int mlk_hash_hj(uint8_t h[MLKEM_SYMBYTES],
   pad[SHA3_256_RATE - 1] |= 0x80;
   pad[2 * SHA3_256_RATE - 1] |= 0x80;
   mlk_keccakf1600x4_xor_bytes(state, pad, pad + SHA3_256_RATE,
-                              pad + 2 * SHA3_256_RATE,
-                              pad + 3 * SHA3_256_RATE, 0, SHA3_256_RATE);
+                              pad + 2 * SHA3_256_RATE, pad + 3 * SHA3_256_RATE,
+                              0, SHA3_256_RATE);
   mlk_keccakf1600x4_permute(state);
 #if defined(MLK_DECAPS_MATRIX_PREFIXES)
   mlk_hj_collect(state, j + MLKEM_SYMBYTES, scratch, seed, blocks);
@@ -546,7 +545,7 @@ cleanup:
   MLK_FREE(scratch, uint8_t, 4 * MLK_HJ_STATE_BYTES, context);
 #endif
   MLK_FREE(pad, uint8_t, 4 * SHA3_256_RATE, context);
-  MLK_FREE(state, uint64_t, MLK_KECCAK_LANES * MLK_KECCAK_WAY, context);
+  MLK_FREE(state, uint64_t, MLK_KECCAK_LANES *MLK_KECCAK_WAY, context);
   return ret;
 }
 #endif /* MLK_DECAPS_KECCAK_BATCHING */
@@ -574,7 +573,7 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
 #if defined(MLK_DECAPS_MATRIX_PREFIXES)
   mlk_hj_inputs inputs;
 #endif
-#endif
+#endif /* MLK_DECAPS_KECCAK_BATCHING */
 
   if (buf == NULL || kr == NULL || tmp == NULL)
   {
@@ -599,16 +598,16 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
   MLK_CHECK(mlk_hash_hj(buf, rej, pk, tmp, context));
 
   /* Specification: Implements @[FIPS203, Section 7.3, Hash check] */
-  if (mlk_ct_memcmp(sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES,
-                    buf, MLKEM_SYMBYTES))
+  if (mlk_ct_memcmp(sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES, buf,
+                    MLKEM_SYMBYTES))
   {
     ret = MLK_ERR_INVALID_SK;
     goto cleanup;
   }
-#else
+#else  /* MLK_DECAPS_KECCAK_BATCHING */
   /* Specification: Implements @[FIPS203, Section 7.3, Hash check] */
   MLK_CHECK(mlk_kem_check_sk(sk, context));
-#endif
+#endif /* !MLK_DECAPS_KECCAK_BATCHING */
 
   MLK_CHECK(mlk_indcpa_dec(buf, ct, sk, context));
 
@@ -639,7 +638,7 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
   mlk_memcpy(tmp + MLKEM_SYMBYTES, ct, MLKEM_INDCCA_CIPHERTEXTBYTES);
   MLK_CHECK(
       mlk_hash_j(buf, tmp, MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES));
-#endif
+#endif /* !MLK_DECAPS_KECCAK_BATCHING */
 
   /* Replace rejection key by true key if fail is 0 */
   mlk_ct_cmov_zero(buf, kr, MLKEM_SYMBYTES, fail);
@@ -664,10 +663,11 @@ cleanup:
 
 /* To facilitate single-compilation-unit (SCU) builds, undefine all macros.
  * Don't modify by hand -- this is auto-generated by scripts/autogen. */
+#undef MLK_DECAPS_KECCAK_BATCHING
 #undef mlk_check_pct
 #undef mlk_hash_hj
-#undef MLK_DECAPS_KECCAK_BATCHING
 #undef MLK_HJ_STATE_BYTES
 #undef MLK_HJ_REJ_BYTES
 #undef mlk_hj_seed_lane
 #undef mlk_hj_collect
+#undef MLK_HJ_REJ_BYTES

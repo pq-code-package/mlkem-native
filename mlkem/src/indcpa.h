@@ -19,13 +19,13 @@
 #include "common.h"
 #include "poly_k.h"
 
-#if defined(MLK_CONFIG_DECAPS_MATRIX_PREFIXES) && \
-    defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) && \
-    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
-    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
+#if defined(MLK_CONFIG_DECAPS_MATRIX_PREFIXES) &&   \
+    defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) &&   \
+    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) &&     \
+    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) &&   \
     !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
-    !defined(MLK_CONFIG_NO_DECAPS_API) && \
-    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) && \
+    !defined(MLK_CONFIG_NO_DECAPS_API) &&           \
+    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) &&  \
     !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
 #define MLK_DECAPS_MATRIX_PREFIXES
 /* SHAKE128 emits 168 bytes per block. Prefixes retain three blocks. */
@@ -39,7 +39,12 @@ typedef struct
   const uint8_t *coins;
   const uint8_t *prefixes; /* NULL for ordinary encapsulation. */
 } mlk_hj_inputs;
-#endif
+#endif /* MLK_CONFIG_DECAPS_MATRIX_PREFIXES &&                                 \
+          MLK_CONFIG_DECAPS_KECCAK_BATCHING && !MLK_CONFIG_SERIAL_FIPS202_ONLY \
+          && !MLK_CONFIG_FIPS202_CUSTOM_HEADER &&                              \
+          !MLK_CONFIG_FIPS202X4_CUSTOM_HEADER && !MLK_CONFIG_NO_DECAPS_API &&  \
+          !MLK_CONFIG_MULTILEVEL_WITH_SHARED &&                                \
+          !MLK_CONFIG_MULTILEVEL_NO_SHARED */
 
 #define mlk_gen_matrix MLK_NAMESPACE_K(gen_matrix)
 /**
@@ -175,7 +180,7 @@ int mlk_indcpa_enc_with_prefix(uint8_t c[MLKEM_INDCPA_BYTES],
                                const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
                                const mlk_hj_inputs *inputs,
                                MLK_CONFIG_CONTEXT_PARAMETER_TYPE context);
-#endif
+#endif /* MLK_DECAPS_MATRIX_PREFIXES */
 
 #if !defined(MLK_CONFIG_NO_DECAPS_API)
 #define mlk_indcpa_dec MLK_NAMESPACE_K(indcpa_dec) MLK_CONTEXT_PARAMETERS_3

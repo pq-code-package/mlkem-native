@@ -233,13 +233,12 @@ __contract__(
 MLK_MUST_CHECK_RETURN_VALUE
 static int mlk_gen_matrix_with_prefix(mlk_polymat *a,
                                       const uint8_t seed[MLKEM_SYMBYTES],
-                                      int transposed,
-                                      const uint8_t *prefixes)
-#else
+                                      int transposed, const uint8_t *prefixes)
+#else  /* MLK_DECAPS_MATRIX_PREFIXES */
 MLK_INTERNAL_API
 int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
                    int transposed)
-#endif
+#endif /* !MLK_DECAPS_MATRIX_PREFIXES */
 {
   unsigned i, j;
   int ret = 0;
@@ -328,7 +327,7 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
     {
       continue;
     }
-#endif
+#endif /* MLK_DECAPS_MATRIX_PREFIXES */
 
     MLK_CHECK(mlk_poly_rej_uniform(&a->vec[i / MLKEM_K].vec[i % MLKEM_K],
                                    seed_ext[0]));
@@ -356,7 +355,7 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
 {
   return mlk_gen_matrix_with_prefix(a, seed, transposed, NULL);
 }
-#endif
+#endif /* MLK_DECAPS_MATRIX_PREFIXES */
 
 /**
  * Compute matrix-vector product in NTT domain, via Montgomery multiplication.
@@ -610,14 +609,14 @@ int mlk_indcpa_enc_with_prefix(uint8_t c[MLKEM_INDCPA_BYTES],
                                const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
                                const mlk_hj_inputs *inputs,
                                MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
-#else
+#else  /* MLK_DECAPS_MATRIX_PREFIXES */
 MLK_INTERNAL_API
 int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
                    const uint8_t m[MLKEM_INDCPA_MSGBYTES],
                    const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
                    const uint8_t coins[MLKEM_SYMBYTES],
                    MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
-#endif
+#endif /* !MLK_DECAPS_MATRIX_PREFIXES */
 {
   int ret = 0;
   MLK_ALLOC(seed, uint8_t, MLKEM_SYMBYTES, context);
@@ -703,7 +702,7 @@ int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
   inputs.prefixes = NULL;
   return mlk_indcpa_enc_with_prefix(c, m, pk, &inputs, context);
 }
-#endif
+#endif /* MLK_DECAPS_MATRIX_PREFIXES */
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
 
 /* Reference: `indcpa_dec()` in the reference implementation @[REF].
