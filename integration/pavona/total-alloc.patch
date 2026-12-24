@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+diff --git a/sw/device/lib/crypto/include/mlkem.h b/sw/device/lib/crypto/include/mlkem.h
+--- a/sw/device/lib/crypto/include/mlkem.h
++++ b/sw/device/lib/crypto/include/mlkem.h
+@@ -98,16 +98,16 @@ enum {
+   kOtcryptoMlkem1024WorkBufferDecapsWords = 0,
+ #else
+   kOtcryptoMlkem512WorkBufferKeypairWords = 5824 / sizeof(uint32_t),
+-  kOtcryptoMlkem512WorkBufferEncapsWords = 8384 / sizeof(uint32_t),
+-  kOtcryptoMlkem512WorkBufferDecapsWords = 9152 / sizeof(uint32_t),
++  kOtcryptoMlkem512WorkBufferEncapsWords = 8352 / sizeof(uint32_t),
++  kOtcryptoMlkem512WorkBufferDecapsWords = 9120 / sizeof(uint32_t),
+ 
+   kOtcryptoMlkem768WorkBufferKeypairWords = 10176 / sizeof(uint32_t),
+-  kOtcryptoMlkem768WorkBufferEncapsWords = 13248 / sizeof(uint32_t),
+-  kOtcryptoMlkem768WorkBufferDecapsWords = 14336 / sizeof(uint32_t),
++  kOtcryptoMlkem768WorkBufferEncapsWords = 13216 / sizeof(uint32_t),
++  kOtcryptoMlkem768WorkBufferDecapsWords = 14304 / sizeof(uint32_t),
+ 
+   kOtcryptoMlkem1024WorkBufferKeypairWords = 15552 / sizeof(uint32_t),
+-  kOtcryptoMlkem1024WorkBufferEncapsWords = 19136 / sizeof(uint32_t),
+-  kOtcryptoMlkem1024WorkBufferDecapsWords = 20704 / sizeof(uint32_t),
++  kOtcryptoMlkem1024WorkBufferEncapsWords = 19104 / sizeof(uint32_t),
++  kOtcryptoMlkem1024WorkBufferDecapsWords = 20672 / sizeof(uint32_t),
+ #endif
+ };
+ 

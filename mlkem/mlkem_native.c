@@ -222,6 +222,7 @@
 /* mlkem/src/indcpa.h */
 #undef MLK_INDCPA_H
 #undef mlk_gen_matrix
+#undef mlk_gen_matrix_hash_pk
 #undef mlk_indcpa_dec
 #undef mlk_indcpa_enc
 #undef mlk_indcpa_keypair_derand
@@ -262,6 +263,7 @@
 #undef MLKEM_SSBYTES
 #undef MLKEM_SYMBYTES
 #undef MLKEM_UINT12_LIMIT
+#undef MLK_GEN_MATRIX_NBLOCKS
 #undef MLK_PARAMS_H
 /* mlkem/src/poly_k.h */
 #undef MLK_POLY_K_H
@@ -315,6 +317,7 @@
 #undef MLK_CONTEXT_PARAMETERS_2
 #undef MLK_CONTEXT_PARAMETERS_3
 #undef MLK_CONTEXT_PARAMETERS_4
+#undef MLK_CONTEXT_PARAMETERS_5
 #undef MLK_CONTEXT_UNUSED
 /* mlkem/src/debug.h */
 #undef MLK_DEBUG_H
@@ -344,9 +347,11 @@
 #undef mlk_poly_cbd3
 #undef mlk_poly_rej_uniform
 #undef mlk_poly_rej_uniform_x4
+#undef mlk_rej_uniform
 /* mlkem/src/symmetric.h */
 #undef MLK_FIPS202X4_CALL
 #undef MLK_FIPS202_CALL
+#undef MLK_HASH_PK_WITH_MATRIX
 #undef MLK_SYMMETRIC_H
 #undef MLK_XOF_RATE
 #undef mlk_hash_g
@@ -403,6 +408,8 @@
 #undef mlk_shake128x4_squeezeblocks
 #undef mlk_shake256x4
 /* mlkem/src/fips202/keccakf1600.h */
+#undef MLK_FIPS202X4_HAS_KECCAK
+#undef MLK_FIPS202_HAS_KECCAK
 #undef MLK_FIPS202_KECCAKF1600_H
 #undef MLK_KECCAK_LANES
 #undef MLK_KECCAK_WAY

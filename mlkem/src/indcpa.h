@@ -18,7 +18,13 @@
 #include "cbmc.h"
 #include "common.h"
 #include "poly_k.h"
+#include "symmetric.h"
 
+/* mlk_gen_matrix is only used
+ * - in key generation,
+ * - in encapsulation and decapsulation, unless the public key is hashed while
+ *   the matrix is sampled. */
+#if !defined(MLK_CONFIG_NO_KEYPAIR_API) || !defined(MLK_HASH_PK_WITH_MATRIX)
 #define mlk_gen_matrix MLK_NAMESPACE_K(gen_matrix)
 /**
  * Deterministically generate matrix A (or the transpose of A) from a seed.
@@ -49,6 +55,7 @@ __contract__(
   ensures(return_value == 0 ==> forall(x, 0, MLKEM_K, forall(y, 0, MLKEM_K,
   array_bound(a->vec[x].vec[y].coeffs, 0, MLKEM_N, 0, MLKEM_Q))))
 );
+#endif /* !MLK_CONFIG_NO_KEYPAIR_API || !MLK_HASH_PK_WITH_MATRIX */
 
 #if !defined(MLK_CONFIG_NO_KEYPAIR_API)
 #define mlk_indcpa_keypair_derand \
@@ -98,17 +105,60 @@ __contract__(
 #endif /* !MLK_CONFIG_NO_KEYPAIR_API */
 
 #if !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
-#define mlk_indcpa_enc MLK_NAMESPACE_K(indcpa_enc) MLK_CONTEXT_PARAMETERS_4
+#define mlk_gen_matrix_hash_pk \
+  MLK_NAMESPACE_K(gen_matrix_hash_pk) MLK_CONTEXT_PARAMETERS_3
+/**
+ * Generate the transpose of the matrix A from the seed in a public key, and
+ * compute the hash H(pk) of the public key.
+ *
+ * @spec{Implements @[FIPS203, Algorithm 14 (K-PKE.Encrypt), L3-8], and H(ek)
+ * in @[FIPS203, Algorithm 17 (ML-KEM.Encaps_Internal), L1].}
+ *
+ * @param[out] at      Output matrix A^T.
+ * @param[out] h       Output hash H(pk) (length MLKEM_SYMBYTES bytes).
+ * @param[in]  pk      Input public key
+ *                     (length MLKEM_INDCPA_PUBLICKEYBYTES bytes).
+ * @param      context Application context. Only present when
+ *                     MLK_CONFIG_CONTEXT_PARAMETER is defined; type set by
+ *                     MLK_CONFIG_CONTEXT_PARAMETER_TYPE.
+ *
+ * @retval 0                     Success.
+ * @retval MLK_ERR_OUT_OF_MEMORY MLK_CONFIG_CUSTOM_ALLOC_FREE was used and
+ *                               MLK_CUSTOM_ALLOC returned NULL.
+ * @retval MLK_ERR_FIPS202_FAIL  MLK_CONFIG_FIPS202_CAN_FAIL was used and
+ *                               the custom FIPS202 implementation
+ *                               reported a failure.
+ */
+MLK_INTERNAL_API
+MLK_MUST_CHECK_RETURN_VALUE
+int mlk_gen_matrix_hash_pk(mlk_polymat *at, uint8_t h[MLKEM_SYMBYTES],
+                           const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
+                           MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
+__contract__(
+  requires(memory_no_alias(at, sizeof(mlk_polymat)))
+  requires(memory_no_alias(h, MLKEM_SYMBYTES))
+  requires(memory_no_alias(pk, MLKEM_INDCPA_PUBLICKEYBYTES))
+  assigns(memory_slice(at, sizeof(mlk_polymat)))
+  assigns(memory_slice(h, MLKEM_SYMBYTES))
+  ensures(return_value == 0 || return_value == MLK_ERR_OUT_OF_MEMORY ||
+          return_value == MLK_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> forall(x, 0, MLKEM_K, forall(y, 0, MLKEM_K,
+    array_bound(at->vec[x].vec[y].coeffs, 0, MLKEM_N, 0, MLKEM_Q))))
+);
+
+#define mlk_indcpa_enc MLK_NAMESPACE_K(indcpa_enc) MLK_CONTEXT_PARAMETERS_5
 /**
  * Encryption function of the CPA-secure public-key encryption scheme
  * underlying ML-KEM.
  *
- * @spec{Implements @[FIPS203, Algorithm 14 (K-PKE.Encrypt)].}
+ * @spec{Implements @[FIPS203, Algorithm 14 (K-PKE.Encrypt)], except for the
+ * generation of the matrix in L3-8.}
  *
  * @param[out] c       Output ciphertext (length MLKEM_INDCPA_BYTES bytes).
  * @param[in]  m       Input message (length MLKEM_INDCPA_MSGBYTES bytes).
  * @param[in]  pk      Input public key
  *                     (length MLKEM_INDCPA_PUBLICKEYBYTES bytes).
+ * @param[in]  at      Input matrix A^T, generated from the seed in @p pk.
  * @param[in]  coins   Input random coins used as seed (length MLKEM_SYMBYTES
  *                     bytes) to deterministically generate all randomness.
  * @param      context Application context. Only present when
@@ -127,16 +177,21 @@ MLK_MUST_CHECK_RETURN_VALUE
 int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
                    const uint8_t m[MLKEM_INDCPA_MSGBYTES],
                    const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
-                   const uint8_t coins[MLKEM_SYMBYTES],
+                   const mlk_polymat *at, const uint8_t coins[MLKEM_SYMBYTES],
                    MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
 __contract__(
   requires(memory_no_alias(c, MLKEM_INDCPA_BYTES))
   requires(memory_no_alias(m, MLKEM_INDCPA_MSGBYTES))
   requires(memory_no_alias(pk, MLKEM_INDCPA_PUBLICKEYBYTES))
+  requires(memory_no_alias(at, sizeof(mlk_polymat)))
   requires(memory_no_alias(coins, MLKEM_SYMBYTES))
+  requires(forall(x, 0, MLKEM_K, forall(y, 0, MLKEM_K,
+    array_bound(at->vec[x].vec[y].coeffs, 0, MLKEM_N, 0, MLKEM_Q))))
   assigns(memory_slice(c, MLKEM_INDCPA_BYTES))
   ensures(return_value == 0 || return_value == MLK_ERR_OUT_OF_MEMORY ||
           return_value == MLK_ERR_FIPS202_FAIL)
+  /* Redundant, but speeds up the proof of mlk_kem_dec() */
+  ensures(c != NULL)
   /* Output buffers on error, per API-CONVENTIONS.md */
   ensures(return_value != 0 ==>
           array_unchanged_or_zeroized_u8(c, MLKEM_INDCPA_BYTES))

@@ -23,6 +23,16 @@
 #include MLK_FIPS202X4_HEADER_FILE
 #endif
 
+/* MLK_HASH_PK_WITH_MATRIX is set if the public key is hashed while the matrix
+ * is sampled, see mlk_gen_matrix_hash_pk(). This needs
+ * - FIPS202 headers which provide the low-level Keccak API, see FIPS202.md,
+ * - three blocks per entry of the matrix, as the public key has three blocks
+ *   per row. */
+#if defined(MLK_FIPS202_HAS_KECCAK) && defined(MLK_FIPS202X4_HAS_KECCAK) && \
+    MLK_GEN_MATRIX_NBLOCKS == 3
+#define MLK_HASH_PK_WITH_MATRIX
+#endif
+
 /*
  * MLK_FIPS202_CALL and MLK_FIPS202X4_CALL return 0 if the FIPS202 call
  * succeeded and MLK_ERR_FIPS202_FAIL if it failed.

@@ -7,6 +7,7 @@
 void harness(void)
 {
   uint8_t *a, *b, *c, *d;
-  mlk_indcpa_enc(a, b, c, d,
+  mlk_polymat *at;
+  mlk_indcpa_enc(a, b, c, at, d,
                  NULL /* context will be dropped by preprocessor */);
 }
