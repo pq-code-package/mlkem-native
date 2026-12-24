@@ -262,6 +262,7 @@
 #undef MLKEM_SSBYTES
 #undef MLKEM_SYMBYTES
 #undef MLKEM_UINT12_LIMIT
+#undef MLK_GEN_MATRIX_NBLOCKS
 #undef MLK_PARAMS_H
 /* mlkem/src/poly_k.h */
 #undef MLK_POLY_K_H
