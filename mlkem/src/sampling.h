@@ -95,6 +95,39 @@ __contract__(
   ensures(return_value == 0 ==> array_bound(vec3->coeffs, 0, MLKEM_N, 0, MLKEM_Q)));
 #endif /* !MLK_CONFIG_SERIAL_FIPS202_ONLY */
 
+#if defined(MLK_CONFIG_DECAPS_MATRIX_PREFIXES) &&   \
+    defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) &&   \
+    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) &&     \
+    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) &&   \
+    !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
+    !defined(MLK_CONFIG_NO_DECAPS_API) &&           \
+    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) &&  \
+    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
+#define mlk_poly_rej_uniform_prefix MLK_NAMESPACE(poly_rej_uniform_prefix)
+/**
+ * Sample one matrix polynomial from a public SHAKE128 prefix.
+ * Return 1 if all coefficients were sampled, or 0 if the caller must
+ * regenerate the entry from its seed. The buffer may be partially written
+ * on return 0. The prefix length must be a multiple of three and <= 4096.
+ */
+MLK_INTERNAL_API
+MLK_MUST_CHECK_RETURN_VALUE
+int mlk_poly_rej_uniform_prefix(mlk_poly *entry, const uint8_t *prefix,
+                                unsigned prefix_len)
+__contract__(
+  requires(prefix_len <= 4096 && prefix_len % 3 == 0)
+  requires(memory_no_alias(entry, sizeof(mlk_poly)))
+  requires(memory_no_alias(prefix, prefix_len))
+  assigns(memory_slice(entry, sizeof(mlk_poly)))
+  ensures(return_value == 0 || return_value == 1)
+  ensures(return_value == 1 ==> array_bound(entry->coeffs, 0, MLKEM_N, 0, MLKEM_Q)));
+#endif /* MLK_CONFIG_DECAPS_MATRIX_PREFIXES &&                                 \
+          MLK_CONFIG_DECAPS_KECCAK_BATCHING && !MLK_CONFIG_SERIAL_FIPS202_ONLY \
+          && !MLK_CONFIG_FIPS202_CUSTOM_HEADER &&                              \
+          !MLK_CONFIG_FIPS202X4_CUSTOM_HEADER && !MLK_CONFIG_NO_DECAPS_API &&  \
+          !MLK_CONFIG_MULTILEVEL_WITH_SHARED &&                                \
+          !MLK_CONFIG_MULTILEVEL_NO_SHARED */
+
 #define mlk_poly_rej_uniform MLK_NAMESPACE(poly_rej_uniform)
 /**
  * Generate a polynomial using rejection sampling on (pseudo-)uniformly

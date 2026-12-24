@@ -719,6 +719,33 @@ static MLK_INLINE void *mlk_memcpy(void *dest, const void *src, size_t n)
  */
 /* #define MLK_CONFIG_SERIAL_FIPS202_ONLY */
 
+/**
+ * MLK_CONFIG_DECAPS_KECCAK_BATCHING
+ *
+ * Set this option to batch the encapsulation-key hash and implicit-rejection
+ * computations during decapsulation using the existing multi-state Keccak
+ * implementation.
+ *
+ * This option is experimental and disabled by default. It has no effect
+ * in serial-only, custom FIPS202/FIPS202X4, or multilevel configurations,
+ * or when the decapsulation API is disabled.
+ */
+/* #define MLK_CONFIG_DECAPS_KECCAK_BATCHING */
+
+/**
+ * MLK_CONFIG_DECAPS_MATRIX_PREFIXES
+ *
+ * Set this option to generate bounded public matrix prefixes in spare Keccak
+ * states during decapsulation. Use the ordinary sampler when a prefix does
+ * not contain enough accepted coefficients.
+ *
+ * This option requires MLK_CONFIG_DECAPS_KECCAK_BATCHING and has no effect
+ * if that option is unset. The same compatibility restrictions apply.
+ *
+ * @note This option uses additional temporary memory.
+ */
+/* #define MLK_CONFIG_DECAPS_MATRIX_PREFIXES */
+
 /*************************  Config internals  ********************************/
 
 /* Default namespace

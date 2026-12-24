@@ -225,6 +225,23 @@ cleanup:
 }
 #endif /* !MLK_CONFIG_SERIAL_FIPS202_ONLY */
 
+#if defined(MLK_CONFIG_DECAPS_MATRIX_PREFIXES) && \
+    defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) && \
+    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
+    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
+    !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
+    !defined(MLK_CONFIG_NO_DECAPS_API) && \
+    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) && \
+    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
+MLK_INTERNAL_API
+int mlk_poly_rej_uniform_prefix(mlk_poly *entry, const uint8_t *prefix,
+                                unsigned prefix_len)
+{
+  return mlk_rej_uniform(entry->coeffs, MLKEM_N, 0, prefix, prefix_len) ==
+         MLKEM_N;
+}
+#endif /* MLK_CONFIG_DECAPS_MATRIX_PREFIXES && MLK_CONFIG_DECAPS_KECCAK_BATCHING && !MLK_CONFIG_SERIAL_FIPS202_ONLY && !MLK_CONFIG_FIPS202_CUSTOM_HEADER && !MLK_CONFIG_FIPS202X4_CUSTOM_HEADER && !MLK_CONFIG_NO_DECAPS_API && !MLK_CONFIG_MULTILEVEL_WITH_SHARED && !MLK_CONFIG_MULTILEVEL_NO_SHARED */
+
 MLK_INTERNAL_API
 int mlk_poly_rej_uniform(mlk_poly *entry, uint8_t seed[MLKEM_SYMBYTES + 2])
 {

@@ -19,6 +19,33 @@
 #include "common.h"
 #include "poly_k.h"
 
+#if defined(MLK_CONFIG_DECAPS_MATRIX_PREFIXES) &&   \
+    defined(MLK_CONFIG_DECAPS_KECCAK_BATCHING) &&   \
+    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) &&     \
+    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) &&   \
+    !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
+    !defined(MLK_CONFIG_NO_DECAPS_API) &&           \
+    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) &&  \
+    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
+#define MLK_DECAPS_MATRIX_PREFIXES
+/* SHAKE128 emits 168 bytes per block. Prefixes retain three blocks. */
+#define MLK_HJ_PREFIX_NBLOCKS 3
+#define MLK_HJ_PREFIX_BYTES (MLK_HJ_PREFIX_NBLOCKS * 168)
+/* Leave a multiple of four uncached entries for the ordinary x4 path. */
+#define MLK_HJ_PREFIX_COUNT ((MLKEM_K == 2) ? 4 : ((MLKEM_K == 3) ? 5 : 8))
+#define mlk_hj_inputs MLK_ADD_PARAM_SET(mlk_hj_inputs)
+typedef struct
+{
+  const uint8_t *coins;
+  const uint8_t *prefixes; /* NULL for ordinary encapsulation. */
+} mlk_hj_inputs;
+#endif /* MLK_CONFIG_DECAPS_MATRIX_PREFIXES &&                                 \
+          MLK_CONFIG_DECAPS_KECCAK_BATCHING && !MLK_CONFIG_SERIAL_FIPS202_ONLY \
+          && !MLK_CONFIG_FIPS202_CUSTOM_HEADER &&                              \
+          !MLK_CONFIG_FIPS202X4_CUSTOM_HEADER && !MLK_CONFIG_NO_DECAPS_API &&  \
+          !MLK_CONFIG_MULTILEVEL_WITH_SHARED &&                                \
+          !MLK_CONFIG_MULTILEVEL_NO_SHARED */
+
 #define mlk_gen_matrix MLK_NAMESPACE_K(gen_matrix)
 /**
  * Deterministically generate matrix A (or the transpose of A) from a seed.
@@ -142,6 +169,18 @@ __contract__(
           array_unchanged_or_zeroized_u8(c, MLKEM_INDCPA_BYTES))
 );
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
+
+#if defined(MLK_DECAPS_MATRIX_PREFIXES)
+#define mlk_indcpa_enc_with_prefix \
+  MLK_NAMESPACE_K(indcpa_enc_with_prefix) MLK_CONTEXT_PARAMETERS_4
+MLK_INTERNAL_API
+MLK_MUST_CHECK_RETURN_VALUE
+int mlk_indcpa_enc_with_prefix(uint8_t c[MLKEM_INDCPA_BYTES],
+                               const uint8_t m[MLKEM_INDCPA_MSGBYTES],
+                               const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
+                               const mlk_hj_inputs *inputs,
+                               MLK_CONFIG_CONTEXT_PARAMETER_TYPE context);
+#endif /* MLK_DECAPS_MATRIX_PREFIXES */
 
 #if !defined(MLK_CONFIG_NO_DECAPS_API)
 #define mlk_indcpa_dec MLK_NAMESPACE_K(indcpa_dec) MLK_CONTEXT_PARAMETERS_3
