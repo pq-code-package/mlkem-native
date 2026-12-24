@@ -9,5 +9,6 @@ void harness(void)
   uint8_t *h;
   const uint8_t *pk;
   int r;
-  r = mlk_gen_matrix_hash_pk(at, h, pk);
+  r = mlk_gen_matrix_hash_pk(
+      at, h, pk, NULL /* context will be dropped by preprocessor */);
 }

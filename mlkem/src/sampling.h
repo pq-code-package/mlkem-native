@@ -18,6 +18,7 @@
 #include "cbmc.h"
 #include "common.h"
 #include "poly.h"
+#include "symmetric.h"
 
 #if defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) || MLKEM_ETA1 == 2 || \
     !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
@@ -54,6 +55,14 @@ void mlk_poly_cbd2(mlk_poly *r, const uint8_t buf[2 * MLKEM_N / 4]);
 MLK_INTERNAL_API
 void mlk_poly_cbd3(mlk_poly *r, const uint8_t buf[3 * MLKEM_N / 4]);
 #endif /* MLK_CONFIG_MULTILEVEL_WITH_SHARED || MLKEM_ETA1 == 3 */
+
+#if defined(MLK_HASH_PK_WITH_MATRIX)
+#define mlk_rej_uniform MLK_NAMESPACE(rej_uniform)
+/* Only exposed for mlk_gen_matrix_hash_pk(); documented in sampling.c. */
+MLK_INTERNAL_API
+unsigned mlk_rej_uniform(int16_t *r, unsigned target, unsigned offset,
+                         const uint8_t *buf, unsigned buflen);
+#endif /* MLK_HASH_PK_WITH_MATRIX */
 
 #if !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY)
 #define mlk_poly_rej_uniform_x4 MLK_NAMESPACE(poly_rej_uniform_x4)
