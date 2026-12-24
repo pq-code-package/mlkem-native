@@ -228,12 +228,24 @@ __contract__(
  *              one matrix entry a time.
  *
  * Not static for benchmarking */
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+#define mlk_gen_matrix_with_prefix MLK_ADD_PARAM_SET(mlk_gen_matrix_with_prefix)
+static int mlk_gen_matrix_with_prefix(mlk_polymat *a,
+                                       const uint8_t seed[MLKEM_SYMBYTES],
+                                       int transposed,
+                                       const uint8_t *prefixes)
+#else
 MLK_INTERNAL_API
 int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
                    int transposed)
+#endif
 {
   unsigned i, j;
   int ret = 0;
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+  const unsigned remaining = prefixes == NULL ? (MLKEM_K * MLKEM_K / 4) * 4 :
+                             MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT;
+#endif
   MLK_ALIGN uint8_t seed_ext[4][MLK_ALIGN_UP(MLKEM_SYMBYTES + 2)];
 
   for (j = 0; j < 4; j++)
@@ -243,7 +255,11 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
 
 #if !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY)
   /* Sample 4 matrix entries a time. */
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+  for (i = 0; i < remaining; i += 4)
+#else
   for (i = 0; i < (MLKEM_K * MLKEM_K / 4) * 4; i += 4)
+#endif
   {
     for (j = 0; j < 4; j++)
     {
@@ -295,6 +311,18 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
       seed_ext[0][MLKEM_SYMBYTES + 1] = x;
     }
 
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+    /* Prefixes are supplied only for the transposed matrix in decapsulation.
+     * If public rejection sampling exhausts a prefix, regenerate normally. */
+    if (prefixes != NULL &&
+        mlk_poly_rej_uniform_prefix(&a->vec[x].vec[y],
+            prefixes + (i - remaining) * MLK_HJ_PREFIX_BYTES,
+            MLK_HJ_PREFIX_BYTES))
+    {
+      continue;
+    }
+#endif
+
     MLK_CHECK(mlk_poly_rej_uniform(&a->vec[i / MLKEM_K].vec[i % MLKEM_K],
                                    seed_ext[0]));
   }
@@ -313,6 +341,15 @@ cleanup:
   mlk_zeroize(seed_ext, sizeof(seed_ext));
   return ret;
 }
+
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+MLK_INTERNAL_API
+int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
+                   int transposed)
+{
+  return mlk_gen_matrix_with_prefix(a, seed, transposed, NULL);
+}
+#endif
 
 /**
  * Compute matrix-vector product in NTT domain, via Montgomery multiplication.
@@ -559,12 +596,21 @@ cleanup:
  *            - We include buffer zeroization.
  */
 #if !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+MLK_INTERNAL_API
+int mlk_indcpa_enc_with_prefix(uint8_t c[MLKEM_INDCPA_BYTES],
+                               const uint8_t m[MLKEM_INDCPA_MSGBYTES],
+                               const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
+                               const mlk_hj_inputs *inputs,
+                               MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
+#else
 MLK_INTERNAL_API
 int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
                    const uint8_t m[MLKEM_INDCPA_MSGBYTES],
                    const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
                    const uint8_t coins[MLKEM_SYMBYTES],
                    MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
+#endif
 {
   int ret = 0;
   MLK_ALLOC(seed, uint8_t, MLKEM_SYMBYTES, context);
@@ -596,9 +642,13 @@ int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
    */
   MLK_CT_TESTING_DECLASSIFY(seed, MLKEM_SYMBYTES);
 
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+  MLK_CHECK(mlk_gen_matrix_with_prefix(at, seed, 1, inputs->prefixes));
+  MLK_CHECK(mlk_enc_getnoise_eta1_eta2(sp, ep, epp, inputs->coins));
+#else
   MLK_CHECK(mlk_gen_matrix(at, seed, 1 /* transpose */));
-
   MLK_CHECK(mlk_enc_getnoise_eta1_eta2(sp, ep, epp, coins));
+#endif
 
   mlk_polyvec_ntt(sp);
 
@@ -633,6 +683,20 @@ cleanup:
   MLK_FREE(seed, uint8_t, MLKEM_SYMBYTES, context);
   return ret;
 }
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+MLK_INTERNAL_API
+int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
+                   const uint8_t m[MLKEM_INDCPA_MSGBYTES],
+                   const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
+                   const uint8_t coins[MLKEM_SYMBYTES],
+                   MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
+{
+  mlk_hj_inputs inputs;
+  inputs.coins = coins;
+  inputs.prefixes = NULL;
+  return mlk_indcpa_enc_with_prefix(c, m, pk, &inputs, context);
+}
+#endif
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
 
 /* Reference: `indcpa_dec()` in the reference implementation @[REF].
@@ -696,3 +760,5 @@ cleanup:
 #undef mlk_polymat_permute_bitrev_to_custom
 #undef mlk_keypair_getnoise_eta1
 #undef mlk_enc_getnoise_eta1_eta2
+
+#undef mlk_gen_matrix_with_prefix

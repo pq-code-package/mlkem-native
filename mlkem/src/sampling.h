@@ -95,6 +95,14 @@ __contract__(
   ensures(return_value == 0 ==> array_bound(vec3->coeffs, 0, MLKEM_N, 0, MLKEM_Q)));
 #endif /* !MLK_CONFIG_SERIAL_FIPS202_ONLY */
 
+#if defined(MLK_CONFIG_EXPERIMENTAL_HJ_MATRIX)
+#define mlk_poly_rej_uniform_prefix MLK_NAMESPACE(poly_rej_uniform_prefix)
+MLK_INTERNAL_API
+MLK_MUST_CHECK_RETURN_VALUE
+int mlk_poly_rej_uniform_prefix(mlk_poly *entry, const uint8_t *prefix,
+                                unsigned prefix_len);
+#endif
+
 #define mlk_poly_rej_uniform MLK_NAMESPACE(poly_rej_uniform)
 /**
  * Generate a polynomial using rejection sampling on (pseudo-)uniformly
