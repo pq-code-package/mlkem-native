@@ -58,6 +58,11 @@ These constants and functions must have exactly the API of
 [`mlkem/src/fips202/keccakf1600.h`](mlkem/src/fips202/keccakf1600.h), including the layout of the state described there.
 In particular, the functions return `void` and must not fail, even if `MLK_CONFIG_FIPS202_CAN_FAIL` is set.
 
+If both flags are defined, mlkem-native hashes the public key while it samples the matrix, which also needs
+`SHA3_256_RATE` from `fips202.h`. This speeds up ML-KEM-768 and ML-KEM-1024 if the 4x-batched permutation takes less
+time than four single ones, and ML-KEM-512 if it takes less time than two. Do not define `MLK_FIPS202X4_HAS_KECCAK` if
+your implementation does not batch: encapsulation and decapsulation could then become slower.
+
 ## Example
 
 See [`examples/bring_your_own_fips202/`](examples/bring_your_own_fips202/) for an example how to use a custom FIPS-202

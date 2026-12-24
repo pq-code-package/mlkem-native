@@ -384,9 +384,11 @@
 #undef mlk_poly_cbd3
 #undef mlk_poly_rej_uniform
 #undef mlk_poly_rej_uniform_x4
+#undef mlk_rej_uniform
 /* mlkem/src/symmetric.h */
 #undef MLK_FIPS202X4_CALL
 #undef MLK_FIPS202_CALL
+#undef MLK_HASH_PK_WITH_MATRIX
 #undef MLK_SYMMETRIC_H
 #undef MLK_XOF_RATE
 #undef mlk_hash_g

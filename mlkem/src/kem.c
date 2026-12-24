@@ -321,7 +321,7 @@ int mlk_kem_enc_derand(uint8_t ct[MLKEM_INDCCA_CIPHERTEXTBYTES],
   MLK_CHECK(mlk_kem_check_pk(pk, context));
 
   mlk_memcpy(buf, coins, MLKEM_SYMBYTES);
-  MLK_CHECK(mlk_gen_matrix_hash_pk(at, buf + MLKEM_SYMBYTES, pk));
+  MLK_CHECK(mlk_gen_matrix_hash_pk(at, buf + MLKEM_SYMBYTES, pk, context));
 
   /* Multitarget countermeasure for coins + contributory KEM */
   MLK_CHECK(mlk_hash_g(kr, buf, 2 * MLKEM_SYMBYTES));
@@ -406,7 +406,7 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
   /* Declassify the public key and its hash, which are part of the secret key */
   MLK_CT_TESTING_DECLASSIFY(pk, MLKEM_INDCCA_PUBLICKEYBYTES + MLKEM_SYMBYTES);
 
-  MLK_CHECK(mlk_gen_matrix_hash_pk(at, buf + MLKEM_SYMBYTES, pk));
+  MLK_CHECK(mlk_gen_matrix_hash_pk(at, buf + MLKEM_SYMBYTES, pk, context));
 
   /* Specification: Implements @[FIPS203, Section 7.3, Hash check].
    * Same check as in mlk_kem_check_sk(), using the H(pk) computed above. */

@@ -39,6 +39,7 @@
   MLK_ADD_PARAM_SET(mlk_polyvec_permute_bitrev_to_custom)
 #define mlk_polymat_permute_bitrev_to_custom \
   MLK_ADD_PARAM_SET(mlk_polymat_permute_bitrev_to_custom)
+#define mlk_gen_matrix_hash_pk_x4 MLK_ADD_PARAM_SET(mlk_gen_matrix_hash_pk_x4)
 #define mlk_keypair_getnoise_eta1 MLK_ADD_PARAM_SET(mlk_keypair_getnoise_eta1)
 #define mlk_enc_getnoise_eta1_eta2 MLK_ADD_PARAM_SET(mlk_enc_getnoise_eta1_eta2)
 /* End of parameter set namespacing */
@@ -218,6 +219,7 @@ __contract__(
   }
 }
 
+#if !defined(MLK_CONFIG_NO_KEYPAIR_API) || !defined(MLK_HASH_PK_WITH_MATRIX)
 /* Reference: `gen_matrix()` in the reference implementation @[REF].
  *            - We use a special subroutine to generate 4 polynomials
  *              at a time, to be able to leverage batched Keccak-f1600
@@ -310,14 +312,20 @@ cleanup:
   mlk_zeroize(seed_ext, sizeof(seed_ext));
   return ret;
 }
+#endif /* !MLK_CONFIG_NO_KEYPAIR_API || !MLK_HASH_PK_WITH_MATRIX */
 
-/* Reference: Does not exist in the reference implementation @[REF]. */
 #if !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
+#if !defined(MLK_HASH_PK_WITH_MATRIX)
+/* Reference: Does not exist in the reference implementation @[REF].
+ *
+ * Sample the matrix, then hash pk. */
 MLK_INTERNAL_API
 int mlk_gen_matrix_hash_pk(mlk_polymat *at, uint8_t h[MLKEM_SYMBYTES],
-                           const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES])
+                           const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
+                           MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
 {
   int ret;
+  MLK_CONTEXT_UNUSED(context);
 
   MLK_CHECK(mlk_gen_matrix(at, pk + MLKEM_POLYVECBYTES, 1 /* transpose */));
   MLK_CHECK(mlk_hash_h(h, pk, MLKEM_INDCPA_PUBLICKEYBYTES));
@@ -325,6 +333,207 @@ int mlk_gen_matrix_hash_pk(mlk_polymat *at, uint8_t h[MLKEM_SYMBYTES],
 cleanup:
   return ret;
 }
+#endif /* !MLK_HASH_PK_WITH_MATRIX */
+
+#if defined(MLK_HASH_PK_WITH_MATRIX)
+/* SHA3-256 appends the bits 0, 1 to its input, and SHAKE128 the bits
+ * 1, 1, 1, 1. Both then append the padding 1, 0, ..., 0, 1 up to the end of
+ * the block. As bytes start with their lowest bit, this gives the following
+ * first and last bytes. */
+#define MLK_SHA3_PAD_FIRST 0x06  /* 0b00000110 */
+#define MLK_SHAKE_PAD_FIRST 0x1F /* 0b00011111 */
+#define MLK_KECCAK_PAD_LAST 0x80 /* 0b10000000 */
+
+/* Workspace of mlk_gen_matrix_hash_pk_x4() */
+/* Length of pk with its padding for SHA3-256 */
+#define MLK_PADDED_PK_BYTES (MLKEM_K * MLK_GEN_MATRIX_NBLOCKS * SHA3_256_RATE)
+
+/* Reference: Does not exist in the reference implementation @[REF].
+ *
+ * Hash pk while sampling the matrix.
+ *
+ * An entry of the matrix takes MLK_GEN_MATRIX_NBLOCKS == 3 SHAKE128 blocks,
+ * and rarely more. With its padding, pk has 3 * MLKEM_K SHA3-256 blocks. One
+ * way of x4-batched Keccak-f1600 can therefore hash three blocks of pk per row
+ * of the matrix, while the other ways sample the first entries of this row.
+ *
+ * In the diagrams below, each box is a call of mlk_keccakf1600x4_permute(). In
+ * each way, it generates a SHAKE128 block (■) of an entry Aij = A^T[i][j], or
+ * absorbs a SHA3-256 block (●) of pk. After the last one, H = H(pk) is ready.
+ *
+ * ML-KEM-512 (way 2 is idle)
+ * call  1   2   3      4   5   6
+ * way  ╭─╮ ╭─╮ ╭─╮    ╭─╮ ╭─╮ ╭─╮
+ * 0 A00│■├─┤■├─┤■│ A10│■├─┤■├─┤■│
+ * 1 A01│■├─┤■├─┤■│ A11│■├─┤■├─┤■│
+ * 2    │ │ │ │ │ │    │ │ │ │ │ │
+ * 3 H  │●├─┤●├─┤●├────┤●├─┤●├─┤●│
+ *      ╰─╯ ╰─╯ ╰─╯    ╰─╯ ╰─╯ ╰─╯
+ *
+ * ML-KEM-768
+ * call  1   2   3      4   5   6      7   8   9
+ * way  ╭─╮ ╭─╮ ╭─╮    ╭─╮ ╭─╮ ╭─╮    ╭─╮ ╭─╮ ╭─╮
+ * 0 A00│■├─┤■├─┤■│ A10│■├─┤■├─┤■│ A20│■├─┤■├─┤■│
+ * 1 A01│■├─┤■├─┤■│ A11│■├─┤■├─┤■│ A21│■├─┤■├─┤■│
+ * 2 A02│■├─┤■├─┤■│ A12│■├─┤■├─┤■│ A22│■├─┤■├─┤■│
+ * 3 H  │●├─┤●├─┤●├────┤●├─┤●├─┤●├────┤●├─┤●├─┤●│
+ *      ╰─╯ ╰─╯ ╰─╯    ╰─╯ ╰─╯ ╰─╯    ╰─╯ ╰─╯ ╰─╯
+ *
+ * ML-KEM-1024
+ * call  1   2   3      4   5   6      7   8   9      10  11  12     13  14  15
+ * way  ╭─╮ ╭─╮ ╭─╮    ╭─╮ ╭─╮ ╭─╮    ╭─╮ ╭─╮ ╭─╮    ╭─╮ ╭─╮ ╭─╮    ╭─╮ ╭─╮ ╭─╮
+ * 0 A00│■├─┤■├─┤■│ A10│■├─┤■├─┤■│ A20│■├─┤■├─┤■│ A30│■├─┤■├─┤■│ A03│■├─┤■├─┤■│
+ * 1 A01│■├─┤■├─┤■│ A11│■├─┤■├─┤■│ A21│■├─┤■├─┤■│ A31│■├─┤■├─┤■│ A13│■├─┤■├─┤■│
+ * 2 A02│■├─┤■├─┤■│ A12│■├─┤■├─┤■│ A22│■├─┤■├─┤■│ A32│■├─┤■├─┤■│ A23│■├─┤■├─┤■│
+ * 3 H  │●├─┤●├─┤●├────┤●├─┤●├─┤●├────┤●├─┤●├─┤●├────┤●├─┤●├─┤●│ A33│■├─┤■├─┤■│
+ *      ╰─╯ ╰─╯ ╰─╯    ╰─╯ ╰─╯ ╰─╯    ╰─╯ ╰─╯ ╰─╯    ╰─╯ ╰─╯ ╰─╯    ╰─╯ ╰─╯ ╰─╯
+ *
+ * This is not inlined into mlk_gen_matrix_hash_pk(), which allocates the
+ * buffers, as the CBMC proof gets slow if the allocation can fail. */
+MLK_MUST_CHECK_RETURN_VALUE
+static int mlk_gen_matrix_hash_pk_x4(
+    mlk_polymat *at, uint8_t h[MLKEM_SYMBYTES],
+    const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
+    uint64_t state[MLK_KECCAK_WAY][MLK_KECCAK_LANES],
+    uint8_t buf[3][MLK_ALIGN_UP(MLK_GEN_MATRIX_NBLOCKS * MLK_XOF_RATE)],
+    uint8_t padded_pk[MLK_PADDED_PK_BYTES])
+__contract__(
+  requires(memory_no_alias(at, sizeof(mlk_polymat)))
+  requires(memory_no_alias(h, MLKEM_SYMBYTES))
+  requires(memory_no_alias(pk, MLKEM_INDCPA_PUBLICKEYBYTES))
+  requires(memory_no_alias(state, MLK_KECCAK_WAY * sizeof(*state)))
+  requires(memory_no_alias(buf, 3 * sizeof(*buf)))
+  requires(memory_no_alias(padded_pk, MLK_PADDED_PK_BYTES))
+  assigns(memory_slice(at, sizeof(mlk_polymat)))
+  assigns(memory_slice(h, MLKEM_SYMBYTES))
+  assigns(memory_slice(state, MLK_KECCAK_WAY * sizeof(*state)))
+  assigns(memory_slice(buf, 3 * sizeof(*buf)))
+  assigns(memory_slice(padded_pk, MLK_PADDED_PK_BYTES))
+  ensures(return_value == 0 || return_value == MLK_ERR_FIPS202_FAIL)
+  ensures(return_value == 0 ==> forall(x, 0, MLKEM_K, forall(y, 0, MLKEM_K,
+    array_bound(at->vec[x].vec[y].coeffs, 0, MLKEM_N, 0, MLKEM_Q))))
+)
+{
+  /* Number of entries per row which are sampled while hashing pk */
+  const unsigned cols = MLKEM_K == 2 ? 2 : 3;
+  const uint8_t pad_first = MLK_SHAKE_PAD_FIRST;
+  const uint8_t pad_last = MLK_KECCAK_PAD_LAST;
+  const uint8_t *pk_block = padded_pk;
+  /* seed[3] is only used for the last column of ML-KEM-1024 */
+  MLK_ALIGN uint8_t seed[4][MLK_ALIGN_UP(MLKEM_SYMBYTES + 2)];
+  unsigned i, j, k;
+  int ret = 0;
+
+  /* Pad pk for SHA3-256. The padding takes 16, 40 or 64 bytes, depending on
+   * MLKEM_K, so its first and last byte never coincide. */
+  mlk_memset(padded_pk, 0, MLK_PADDED_PK_BYTES);
+  mlk_memcpy(padded_pk, pk, MLKEM_INDCPA_PUBLICKEYBYTES);
+  padded_pk[MLKEM_INDCPA_PUBLICKEYBYTES] = MLK_SHA3_PAD_FIRST;
+  padded_pk[MLK_PADDED_PK_BYTES - 1] = MLK_KECCAK_PAD_LAST;
+
+  for (j = 0; j < 4; j++)
+  {
+    mlk_memcpy(seed[j], pk + MLKEM_POLYVECBYTES, MLKEM_SYMBYTES);
+  }
+
+  /* Clear state[3], and state[2] if it is idle. The others follow below. */
+  mlk_memset(state, 0, MLK_KECCAK_WAY * sizeof(*state));
+  for (i = 0; i < MLKEM_K; i++)
+  {
+    /* Start sampling the next entries: Absorb the seed in pk, i and j, with
+     * padding. As A^T[i][j] = A[j][i], i comes before j. */
+    for (j = 0; j < cols; j++)
+    {
+      seed[j][MLKEM_SYMBYTES + 0] = (uint8_t)i;
+      seed[j][MLKEM_SYMBYTES + 1] = (uint8_t)j;
+      mlk_memset(state[j], 0, sizeof(state[j]));
+      mlk_keccakf1600_xor_bytes(state[j], seed[j], 0, MLKEM_SYMBYTES + 2);
+      mlk_keccakf1600_xor_bytes(state[j], &pad_first, MLKEM_SYMBYTES + 2, 1);
+      mlk_keccakf1600_xor_bytes(state[j], &pad_last, MLK_XOF_RATE - 1, 1);
+    }
+
+    /* Squeeze the blocks of these entries while absorbing blocks of pk */
+    for (k = 0; k < MLK_GEN_MATRIX_NBLOCKS; k++)
+    {
+      mlk_keccakf1600_xor_bytes(state[3], pk_block, 0, SHA3_256_RATE);
+      pk_block += SHA3_256_RATE;
+      mlk_keccakf1600x4_permute((uint64_t *)state);
+      for (j = 0; j < cols; j++)
+      {
+        mlk_keccakf1600_extract_bytes(state[j], buf[j] + k * MLK_XOF_RATE, 0,
+                                      MLK_XOF_RATE);
+      }
+    }
+
+    for (j = 0; j < cols; j++)
+    {
+      mlk_poly *entry = &at->vec[i].vec[j];
+      if (mlk_rej_uniform(entry->coeffs, MLKEM_N, 0, buf[j],
+                          MLK_GEN_MATRIX_NBLOCKS * MLK_XOF_RATE) < MLKEM_N)
+      {
+        /* In the rare case that the blocks are not enough, start over */
+        MLK_CHECK(mlk_poly_rej_uniform(entry, seed[j]));
+      }
+    }
+  }
+
+  mlk_keccakf1600_extract_bytes(state[3], h, 0, MLKEM_SYMBYTES);
+
+  if (MLKEM_K == 4)
+  {
+    /* Sample the last column */
+    for (j = 0; j < 4; j++)
+    {
+      seed[j][MLKEM_SYMBYTES + 0] = (uint8_t)j;
+      seed[j][MLKEM_SYMBYTES + 1] = 3;
+    }
+    MLK_CHECK(mlk_poly_rej_uniform_x4(&at->vec[0].vec[3], &at->vec[1].vec[3],
+                                      &at->vec[2].vec[3], &at->vec[3].vec[3],
+                                      seed));
+  }
+
+  /* As in mlk_gen_matrix(), adapt the order of the coefficients */
+  mlk_polymat_permute_bitrev_to_custom(at);
+
+cleanup:
+  /* Specification: Partially implements
+   * @[FIPS203, Section 3.3, Destruction of intermediate values] */
+  mlk_zeroize(seed, sizeof(seed));
+  return ret;
+}
+
+/* Reference: Does not exist in the reference implementation @[REF]. */
+MLK_INTERNAL_API
+int mlk_gen_matrix_hash_pk(mlk_polymat *at, uint8_t h[MLKEM_SYMBYTES],
+                           const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
+                           MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
+{
+  typedef uint64_t keccak_state[MLK_KECCAK_LANES];
+  typedef uint8_t
+      entry_blocks[MLK_ALIGN_UP(MLK_GEN_MATRIX_NBLOCKS * MLK_XOF_RATE)];
+  int ret;
+  /* state[0], state[1], state[2] sample entries, and state[3] hashes pk */
+  MLK_ALLOC(state, keccak_state, MLK_KECCAK_WAY, context);
+  MLK_ALLOC(buf, entry_blocks, 3, context);
+  MLK_ALLOC(padded_pk, uint8_t, MLK_PADDED_PK_BYTES, context);
+
+  if (state == NULL || buf == NULL || padded_pk == NULL)
+  {
+    ret = MLK_ERR_OUT_OF_MEMORY;
+    goto cleanup;
+  }
+
+  ret = mlk_gen_matrix_hash_pk_x4(at, h, pk, state, buf, padded_pk);
+
+cleanup:
+  /* Specification: Partially implements
+   * @[FIPS203, Section 3.3, Destruction of intermediate values] */
+  MLK_FREE(padded_pk, uint8_t, MLK_PADDED_PK_BYTES, context);
+  MLK_FREE(buf, entry_blocks, 3, context);
+  MLK_FREE(state, keccak_state, MLK_KECCAK_WAY, context);
+  return ret;
+}
+#endif /* MLK_HASH_PK_WITH_MATRIX */
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
 
 /**
@@ -692,5 +901,10 @@ cleanup:
 #undef mlk_matvec_mul
 #undef mlk_polyvec_permute_bitrev_to_custom
 #undef mlk_polymat_permute_bitrev_to_custom
+#undef mlk_gen_matrix_hash_pk_x4
 #undef mlk_keypair_getnoise_eta1
 #undef mlk_enc_getnoise_eta1_eta2
+#undef MLK_SHA3_PAD_FIRST
+#undef MLK_SHAKE_PAD_FIRST
+#undef MLK_KECCAK_PAD_LAST
+#undef MLK_PADDED_PK_BYTES
