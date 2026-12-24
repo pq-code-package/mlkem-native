@@ -44,6 +44,20 @@ call in whatever state the last call left the context, and must free all its res
 The FIPS-202 implementation shipped with mlkem-native never fails. In the next major version (v3), custom
 implementations are planned to always return `int`, and `MLK_CONFIG_FIPS202_CAN_FAIL` will be removed.
 
+## Low-level Keccak API (optional)
+
+The FIPS-202 implementation shipped with mlkem-native also gives direct access to Keccak-f1600 and its 4x-batched
+version. A custom FIPS-202 implementation can do the same, and announce it through the following flags:
+
+  * `MLK_FIPS202_HAS_KECCAK`, defined by the replacement for `fips202.h`: The header also provides `MLK_KECCAK_LANES`,
+    `mlk_keccakf1600_permute()`, `mlk_keccakf1600_xor_bytes()` and `mlk_keccakf1600_extract_bytes()`.
+  * `MLK_FIPS202X4_HAS_KECCAK`, defined by the replacement for `fips202x4.h`: The header also provides `MLK_KECCAK_WAY`,
+    `mlk_keccakf1600x4_permute()`, `mlk_keccakf1600x4_xor_bytes()` and `mlk_keccakf1600x4_extract_bytes()`.
+
+These constants and functions must have exactly the API of
+[`mlkem/src/fips202/keccakf1600.h`](mlkem/src/fips202/keccakf1600.h), including the layout of the state described there.
+In particular, the functions return `void` and must not fail, even if `MLK_CONFIG_FIPS202_CAN_FAIL` is set.
+
 ## Example
 
 See [`examples/bring_your_own_fips202/`](examples/bring_your_own_fips202/) for an example how to use a custom FIPS-202

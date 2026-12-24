@@ -1467,6 +1467,7 @@ gen_matrix_serial/512:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
   - mlkem/src/params.h
@@ -1499,6 +1500,7 @@ gen_matrix_serial/768:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
   - mlkem/src/params.h
@@ -1531,6 +1533,7 @@ gen_matrix_serial/1024:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/indcpa.c
   - mlkem/src/indcpa.h
   - mlkem/src/params.h
@@ -10328,6 +10331,7 @@ poly_getnoise_eta1122_4x_serial/512:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -10358,6 +10362,7 @@ poly_getnoise_eta1122_4x_serial/768:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -10388,6 +10393,7 @@ poly_getnoise_eta1122_4x_serial/1024:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -10514,6 +10520,7 @@ poly_getnoise_eta1_4x_serial/512:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -10544,6 +10551,7 @@ poly_getnoise_eta1_4x_serial/768:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c
@@ -10574,6 +10582,7 @@ poly_getnoise_eta1_4x_serial/1024:
   - mlkem/src/context.h
   - mlkem/src/debug.h
   - mlkem/src/fips202/fips202.h
+  - mlkem/src/fips202/keccakf1600.h
   - mlkem/src/params.h
   - mlkem/src/poly.h
   - mlkem/src/poly_k.c

@@ -7,6 +7,7 @@
 
 #include "../cbmc.h"
 #include "../common.h"
+#include "keccakf1600.h"
 
 /*
  * All functions in this header and in fips202x4.h return 0 on success and a

@@ -11,11 +11,31 @@
 #define MLK_KECCAK_WAY 4
 
 /*
- * WARNING:
- * The contents of this structure, including the placement
- * and interleaving of Keccak lanes, are IMPLEMENTATION-DEFINED.
- * The struct is only exposed here to allow its construction on the stack.
+ * Low-level Keccak API
+ *
+ * The functions below can also be used outside of the FIPS202 implementation:
+ * - those for a single state if MLK_FIPS202_HAS_KECCAK is set,
+ * - those for an x4-batched state if MLK_FIPS202X4_HAS_KECCAK is set.
+ * Custom FIPS202 implementations can provide the same API, see FIPS202.md.
+ *
+ * A state consists of MLK_KECCAK_LANES lanes, which the caller initializes to
+ * zero. Offsets count its bytes in the order of FIPS202: lane by lane, starting
+ * with the lowest byte of each lane.
+ *
+ * An x4-batched state consists of MLK_KECCAK_WAY states. If
+ * MLK_FIPS202X4_HAS_KECCAK is set, they are stored one after the other, and
+ * the functions for a single state can be used on each of them. Otherwise,
+ * their layout is implementation-defined.
  */
+#define MLK_FIPS202_HAS_KECCAK
+
+/* Without a native backend, there is no benefit from batching. A backend with
+ * its own function to XOR bytes into the state can use a different layout. */
+#if !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
+    defined(MLK_USE_NATIVE_FIPS202_X4) &&       \
+    !defined(MLK_USE_NATIVE_FIPS202_X4_XOR_BYTES)
+#define MLK_FIPS202X4_HAS_KECCAK
+#endif
 
 #define mlk_keccakf1600_extract_bytes MLK_NAMESPACE(keccakf1600_extract_bytes)
 MLK_INTERNAL_API
