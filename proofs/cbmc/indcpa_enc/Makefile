@@ -21,7 +21,6 @@ PROJECT_SOURCES += $(SRCDIR)/mlkem/src/indcpa.c
 
 CHECK_FUNCTION_CONTRACTS=mlk_indcpa_enc
 USE_FUNCTION_CONTRACTS = mlk_poly_frommsg
-USE_FUNCTION_CONTRACTS += mlk_gen_matrix
 USE_FUNCTION_CONTRACTS += mlk_enc_getnoise_eta1_eta2
 
 USE_FUNCTION_CONTRACTS += mlk_polyvec_ntt

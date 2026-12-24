@@ -259,6 +259,7 @@
 /* mlkem/src/indcpa.h */
 #undef MLK_INDCPA_H
 #undef mlk_gen_matrix
+#undef mlk_gen_matrix_hash_pk
 #undef mlk_indcpa_dec
 #undef mlk_indcpa_enc
 #undef mlk_indcpa_keypair_derand
@@ -353,6 +354,7 @@
 #undef MLK_CONTEXT_PARAMETERS_2
 #undef MLK_CONTEXT_PARAMETERS_3
 #undef MLK_CONTEXT_PARAMETERS_4
+#undef MLK_CONTEXT_PARAMETERS_5
 #undef MLK_CONTEXT_UNUSED
 /* mlkem/src/debug.h */
 #undef MLK_DEBUG_H

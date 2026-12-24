@@ -21,8 +21,8 @@ PROJECT_SOURCES += $(SRCDIR)/mlkem/src/kem.c
 
 CHECK_FUNCTION_CONTRACTS=mlk_enc_derand
 USE_FUNCTION_CONTRACTS = mlk_check_pk
-USE_FUNCTION_CONTRACTS += mlk_sha3_256
 USE_FUNCTION_CONTRACTS += mlk_sha3_512
+USE_FUNCTION_CONTRACTS += mlk_gen_matrix_hash_pk
 USE_FUNCTION_CONTRACTS += mlk_indcpa_enc
 USE_FUNCTION_CONTRACTS += mlk_polyvec_frombytes
 USE_FUNCTION_CONTRACTS += mlk_polyvec_reduce
@@ -35,7 +35,7 @@ USE_DYNAMIC_FRAMES=1
 CBMC_SUPPORTED_CONFIGS = \
   LP64:z3 \
   LP64:cadical \
-  ILP32:z3
+  ILP32:cadical
 CBMC_DEFAULT_CONFIG = LP64:z3
 
 FUNCTION_NAME = mlk_enc_derand

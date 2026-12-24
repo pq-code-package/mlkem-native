@@ -66,22 +66,19 @@ static void mlk_pack_pk(uint8_t r[MLKEM_INDCPA_PUBLICKEYBYTES],
 #endif /* !MLK_CONFIG_NO_KEYPAIR_API */
 
 /**
- * De-serialize public key from a byte array; approximate inverse of
- * mlk_pack_pk.
+ * De-serialize the polynomial vector of a public key from a byte array.
  *
- * @spec{Implements @[FIPS203, Algorithm 14 (K-PKE.Encrypt), L2-3].}
+ * @spec{Implements @[FIPS203, Algorithm 14 (K-PKE.Encrypt), L2].}
  *
  * @param[out] pk       Output public-key polynomial vector. Coefficients
  *                      will be normalized to [0,1,..,MLKEM_Q-1].
- * @param[out] seed     Output seed to generate matrix A.
  * @param[in]  packedpk Input serialized public key.
  */
 #if !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
-static void mlk_unpack_pk(mlk_polyvec *pk, uint8_t seed[MLKEM_SYMBYTES],
+static void mlk_unpack_pk(mlk_polyvec *pk,
                           const uint8_t packedpk[MLKEM_INDCPA_PUBLICKEYBYTES])
 {
   mlk_polyvec_frombytes(pk, packedpk);
-  mlk_memcpy(seed, packedpk + MLKEM_POLYVECBYTES, MLKEM_SYMBYTES);
 
   /* NOTE: If a modulus check was conducted on the PK, we know at this
    * point that the coefficients of `pk` are unsigned canonical. The
@@ -313,6 +310,22 @@ cleanup:
   mlk_zeroize(seed_ext, sizeof(seed_ext));
   return ret;
 }
+
+/* Reference: Does not exist in the reference implementation @[REF]. */
+#if !defined(MLK_CONFIG_NO_ENCAPS_API) || !defined(MLK_CONFIG_NO_DECAPS_API)
+MLK_INTERNAL_API
+int mlk_gen_matrix_hash_pk(mlk_polymat *at, uint8_t h[MLKEM_SYMBYTES],
+                           const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES])
+{
+  int ret;
+
+  MLK_CHECK(mlk_gen_matrix(at, pk + MLKEM_POLYVECBYTES, 1 /* transpose */));
+  MLK_CHECK(mlk_hash_h(h, pk, MLKEM_INDCPA_PUBLICKEYBYTES));
+
+cleanup:
+  return ret;
+}
+#endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */
 
 /**
  * Compute matrix-vector product in NTT domain, via Montgomery multiplication.
@@ -551,10 +564,9 @@ cleanup:
 #endif /* !MLK_CONFIG_NO_KEYPAIR_API */
 
 /* Reference: `indcpa_enc()` in the reference implementation @[REF].
+ *            - The matrix is an input, see `mlk_gen_matrix_hash_pk()` above.
  *            - We use x4-batched versions of `poly_getnoise` to leverage
  *              batched x4-batched Keccak-f1600.
- *            - We use a different implementation of `gen_matrix()` which
- *              uses x4-batched Keccak-f1600 (see `mlk_gen_matrix()` above).
  *            - We use a mulcache to speed up matrix-vector multiplication.
  *            - We include buffer zeroization.
  */
@@ -563,12 +575,10 @@ MLK_INTERNAL_API
 int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
                    const uint8_t m[MLKEM_INDCPA_MSGBYTES],
                    const uint8_t pk[MLKEM_INDCPA_PUBLICKEYBYTES],
-                   const uint8_t coins[MLKEM_SYMBYTES],
+                   const mlk_polymat *at, const uint8_t coins[MLKEM_SYMBYTES],
                    MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
 {
   int ret = 0;
-  MLK_ALLOC(seed, uint8_t, MLKEM_SYMBYTES, context);
-  MLK_ALLOC(at, mlk_polymat, 1, context);
   MLK_ALLOC(sp, mlk_polyvec, 1, context);
   MLK_ALLOC(pkpv, mlk_polyvec, 1, context);
   MLK_ALLOC(ep, mlk_polyvec, 1, context);
@@ -578,25 +588,15 @@ int mlk_indcpa_enc(uint8_t c[MLKEM_INDCPA_BYTES],
   MLK_ALLOC(epp, mlk_poly, 1, context);
   MLK_ALLOC(sp_cache, mlk_polyvec_mulcache, 1, context);
 
-  if (seed == NULL || at == NULL || sp == NULL || pkpv == NULL || ep == NULL ||
-      b == NULL || v == NULL || k == NULL || epp == NULL || sp_cache == NULL)
+  if (sp == NULL || pkpv == NULL || ep == NULL || b == NULL || v == NULL ||
+      k == NULL || epp == NULL || sp_cache == NULL)
   {
     ret = MLK_ERR_OUT_OF_MEMORY;
     goto cleanup;
   }
 
-  mlk_unpack_pk(pkpv, seed, pk);
+  mlk_unpack_pk(pkpv, pk);
   mlk_poly_frommsg(k, m);
-
-  /*
-   * Declassify the public seed.
-   * Required to use it in conditional-branches in rejection sampling.
-   * This is needed because in re-encryption the publicseed originated from sk
-   * which is marked undefined.
-   */
-  MLK_CT_TESTING_DECLASSIFY(seed, MLKEM_SYMBYTES);
-
-  MLK_CHECK(mlk_gen_matrix(at, seed, 1 /* transpose */));
 
   MLK_CHECK(mlk_enc_getnoise_eta1_eta2(sp, ep, epp, coins));
 
@@ -629,8 +629,6 @@ cleanup:
   MLK_FREE(ep, mlk_polyvec, 1, context);
   MLK_FREE(pkpv, mlk_polyvec, 1, context);
   MLK_FREE(sp, mlk_polyvec, 1, context);
-  MLK_FREE(at, mlk_polymat, 1, context);
-  MLK_FREE(seed, uint8_t, MLKEM_SYMBYTES, context);
   return ret;
 }
 #endif /* !MLK_CONFIG_NO_ENCAPS_API || !MLK_CONFIG_NO_DECAPS_API */

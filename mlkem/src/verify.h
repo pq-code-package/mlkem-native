@@ -341,6 +341,9 @@ __contract__(
   requires(len <= UINT16_MAX)
   requires(memory_no_alias(a, len))
   requires(memory_no_alias(b, len))
+  /* Redundant, but speeds up the proofs of mlk_kem_dec() and
+   * mlk_kem_check_pk() */
+  ensures(b != NULL)
   ensures((return_value == 0) || (return_value == 0xFF))
   ensures((return_value == 0) == forall(i, 0, len, (a[i] == b[i]))))
 {
