@@ -443,6 +443,8 @@
 #undef mlk_shake128x4_squeezeblocks
 #undef mlk_shake256x4
 /* mlkem/src/fips202/keccakf1600.h */
+#undef MLK_FIPS202X4_HAS_KECCAK
+#undef MLK_FIPS202_HAS_KECCAK
 #undef MLK_FIPS202_KECCAKF1600_H
 #undef MLK_KECCAK_LANES
 #undef MLK_KECCAK_WAY
