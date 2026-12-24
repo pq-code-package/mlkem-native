@@ -24,6 +24,13 @@
  */
 
 #include "kem.h"
+#if defined(MLK_CONFIG_EXPERIMENTAL_HJ) && \
+    !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
+    !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
+    !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER)
+#include "fips202/keccakf1600.h"
+#define MLK_EXPERIMENTAL_HJ
+#endif
 #include "indcpa.h"
 #include "randombytes.h"
 #include "symmetric.h"
@@ -34,6 +41,7 @@
  * of mlkem-native (e.g. with varying security levels)
  * within a single compilation unit. */
 #define mlk_check_pct MLK_ADD_PARAM_SET(mlk_check_pct) MLK_CONTEXT_PARAMETERS_2
+#define mlk_hash_hj MLK_ADD_PARAM_SET(mlk_hash_hj) MLK_CONTEXT_PARAMETERS_4
 /* End of parameter set namespacing */
 
 #if !defined(MLK_CONFIG_NO_ENCAPS_API)
@@ -375,6 +383,68 @@ cleanup:
 #endif /* !MLK_CONFIG_NO_ENCAPS_API */
 
 #if !defined(MLK_CONFIG_NO_DECAPS_API)
+#if defined(MLK_EXPERIMENTAL_HJ)
+/* H = SHA3-256(ek) and J = SHAKE256(z || c, 32) share a 136-byte
+ * rate and equal numbers of permutations for each ML-KEM parameter set.
+ * Co-schedule them in two lanes of the existing x4 backend. */
+MLK_MUST_CHECK_RETURN_VALUE
+static int mlk_hash_hj(uint8_t h[MLKEM_SYMBYTES],
+                       uint8_t j[MLKEM_SYMBYTES],
+                       const uint8_t pk[MLKEM_INDCCA_PUBLICKEYBYTES],
+                       const uint8_t zjct[MLKEM_SYMBYTES +
+                                          MLKEM_INDCCA_CIPHERTEXTBYTES],
+                       MLK_CONFIG_CONTEXT_PARAMETER_TYPE context)
+{
+  int ret = 0;
+  unsigned i;
+  const unsigned blocks = MLKEM_INDCCA_PUBLICKEYBYTES / SHA3_256_RATE;
+  const unsigned hrem = MLKEM_INDCCA_PUBLICKEYBYTES % SHA3_256_RATE;
+  const unsigned jrem = (MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES) %
+                        SHAKE256_RATE;
+  MLK_ALLOC(state, uint64_t, MLK_KECCAK_LANES * MLK_KECCAK_WAY, context);
+  MLK_ALLOC(pad, uint8_t, 4 * SHA3_256_RATE, context);
+
+  if (state == NULL || pad == NULL)
+  {
+    ret = MLK_ERR_OUT_OF_MEMORY;
+    goto cleanup;
+  }
+
+  mlk_assert(SHA3_256_RATE == SHAKE256_RATE);
+  mlk_assert(blocks == (MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES) /
+                           SHAKE256_RATE);
+  mlk_memset(state, 0, MLK_KECCAK_LANES * MLK_KECCAK_WAY * sizeof(uint64_t));
+  mlk_memset(pad, 0, 4 * SHA3_256_RATE);
+  for (i = 0; i < blocks; i++)
+  {
+    mlk_keccakf1600x4_xor_bytes(state, pk + i * SHA3_256_RATE,
+                                zjct + i * SHAKE256_RATE,
+                                pad + 2 * SHA3_256_RATE,
+                                pad + 3 * SHA3_256_RATE, 0, SHA3_256_RATE);
+    mlk_keccakf1600x4_permute(state);
+  }
+
+  /* Absorb the final partial blocks with their distinct domain suffixes. */
+  mlk_memcpy(pad, pk + blocks * SHA3_256_RATE, hrem);
+  mlk_memcpy(pad + SHA3_256_RATE, zjct + blocks * SHAKE256_RATE, jrem);
+  pad[hrem] = 0x06;
+  pad[SHA3_256_RATE + jrem] = 0x1f;
+  pad[SHA3_256_RATE - 1] |= 0x80;
+  pad[2 * SHA3_256_RATE - 1] |= 0x80;
+  mlk_keccakf1600x4_xor_bytes(state, pad, pad + SHA3_256_RATE,
+                              pad + 2 * SHA3_256_RATE,
+                              pad + 3 * SHA3_256_RATE, 0, SHA3_256_RATE);
+  mlk_keccakf1600x4_permute(state);
+  mlk_keccakf1600x4_extract_bytes(state, h, j, pad + 2 * SHA3_256_RATE,
+                                  pad + 3 * SHA3_256_RATE, 0, MLKEM_SYMBYTES);
+
+cleanup:
+  MLK_FREE(pad, uint8_t, 4 * SHA3_256_RATE, context);
+  MLK_FREE(state, uint64_t, MLK_KECCAK_LANES * MLK_KECCAK_WAY, context);
+  return ret;
+}
+#endif /* MLK_EXPERIMENTAL_HJ */
+
 /* Reference: `crypto_kem_dec()` in the reference implementation @[REF]
  *            - We include secret key check
  *            - We include stack buffer zeroization */
@@ -391,6 +461,9 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
   MLK_ALLOC(kr, uint8_t, 2 * MLKEM_SYMBYTES, context);
   MLK_ALLOC(tmp, uint8_t, MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES,
             context);
+#if defined(MLK_EXPERIMENTAL_HJ)
+  MLK_ALLOC(rej, uint8_t, MLKEM_SYMBYTES, context);
+#endif
 
   if (buf == NULL || kr == NULL || tmp == NULL)
   {
@@ -398,8 +471,33 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
     goto cleanup;
   }
 
+#if defined(MLK_EXPERIMENTAL_HJ)
+  if (rej == NULL)
+  {
+    ret = MLK_ERR_OUT_OF_MEMORY;
+    goto cleanup;
+  }
+  /* As in mlk_kem_check_sk(), these fields of the decapsulation key
+   * are public. Declassify before computing the hash/check. */
+  MLK_CT_TESTING_DECLASSIFY(pk, MLKEM_INDCCA_PUBLICKEYBYTES);
+  MLK_CT_TESTING_DECLASSIFY(
+      sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES, MLKEM_SYMBYTES);
+  mlk_memcpy(tmp, sk + MLKEM_INDCCA_SECRETKEYBYTES - MLKEM_SYMBYTES,
+             MLKEM_SYMBYTES);
+  mlk_memcpy(tmp + MLKEM_SYMBYTES, ct, MLKEM_INDCCA_CIPHERTEXTBYTES);
+  MLK_CHECK(mlk_hash_hj(buf, rej, pk, tmp, context));
+
+  /* Specification: Implements @[FIPS203, Section 7.3, Hash check] */
+  if (mlk_ct_memcmp(sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES,
+                    buf, MLKEM_SYMBYTES))
+  {
+    ret = MLK_ERR_INVALID_SK;
+    goto cleanup;
+  }
+#else
   /* Specification: Implements @[FIPS203, Section 7.3, Hash check] */
   MLK_CHECK(mlk_kem_check_sk(sk, context));
+#endif
 
   MLK_CHECK(mlk_indcpa_dec(buf, ct, sk, context));
 
@@ -415,12 +513,16 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
 
   fail = mlk_ct_memcmp(ct, tmp, MLKEM_INDCCA_CIPHERTEXTBYTES);
 
+#if defined(MLK_EXPERIMENTAL_HJ)
+  mlk_memcpy(buf, rej, MLKEM_SYMBYTES);
+#else
   /* Compute rejection key */
   mlk_memcpy(tmp, sk + MLKEM_INDCCA_SECRETKEYBYTES - MLKEM_SYMBYTES,
              MLKEM_SYMBYTES);
   mlk_memcpy(tmp + MLKEM_SYMBYTES, ct, MLKEM_INDCCA_CIPHERTEXTBYTES);
   MLK_CHECK(
       mlk_hash_j(buf, tmp, MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES));
+#endif
 
   /* Replace rejection key by true key if fail is 0 */
   mlk_ct_cmov_zero(buf, kr, MLKEM_SYMBYTES, fail);
@@ -431,6 +533,9 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
 cleanup:
   /* Specification: Partially implements
    * @[FIPS203, Section 3.3, Destruction of intermediate values] */
+#if defined(MLK_EXPERIMENTAL_HJ)
+  MLK_FREE(rej, uint8_t, MLKEM_SYMBYTES, context);
+#endif
   MLK_FREE(tmp, uint8_t, MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES,
            context);
   MLK_FREE(kr, uint8_t, 2 * MLKEM_SYMBYTES, context);
@@ -443,3 +548,5 @@ cleanup:
 /* To facilitate single-compilation-unit (SCU) builds, undefine all macros.
  * Don't modify by hand -- this is auto-generated by scripts/autogen. */
 #undef mlk_check_pct
+#undef mlk_hash_hj
+#undef MLK_EXPERIMENTAL_HJ
