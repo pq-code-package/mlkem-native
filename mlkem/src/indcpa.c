@@ -230,10 +230,11 @@ __contract__(
  * Not static for benchmarking */
 #if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
 #define mlk_gen_matrix_with_prefix MLK_ADD_PARAM_SET(mlk_gen_matrix_with_prefix)
+MLK_MUST_CHECK_RETURN_VALUE
 static int mlk_gen_matrix_with_prefix(mlk_polymat *a,
-                                       const uint8_t seed[MLKEM_SYMBYTES],
-                                       int transposed,
-                                       const uint8_t *prefixes)
+                                      const uint8_t seed[MLKEM_SYMBYTES],
+                                      int transposed,
+                                      const uint8_t *prefixes)
 #else
 MLK_INTERNAL_API
 int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
@@ -243,11 +244,16 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
   unsigned i, j;
   int ret = 0;
 #if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
-  const unsigned remaining = prefixes == NULL ? (MLKEM_K * MLKEM_K / 4) * 4 :
-                             MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT;
+  const unsigned batched_entries =
+      prefixes == NULL ? (MLKEM_K * MLKEM_K / 4) * 4
+                       : MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT;
 #endif
   MLK_ALIGN uint8_t seed_ext[4][MLK_ALIGN_UP(MLKEM_SYMBYTES + 2)];
 
+#if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+  mlk_assert(prefixes == NULL || transposed);
+  mlk_assert(batched_entries % 4 == 0);
+#endif
   for (j = 0; j < 4; j++)
   {
     mlk_memcpy(seed_ext[j], seed, MLKEM_SYMBYTES);
@@ -256,7 +262,7 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
 #if !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY)
   /* Sample 4 matrix entries a time. */
 #if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
-  for (i = 0; i < remaining; i += 4)
+  for (i = 0; i < batched_entries; i += 4)
 #else
   for (i = 0; i < (MLKEM_K * MLKEM_K / 4) * 4; i += 4)
 #endif
@@ -290,9 +296,9 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
   i = 0;
 #endif /* MLK_CONFIG_SERIAL_FIPS202_ONLY */
 
-  /* For MLKEM_K == 3, sample the last entry individually.
-   * When MLK_CONFIG_SERIAL_FIPS202_ONLY is set, sample all entries
-   * individually. */
+  /* Without prefixes, sample leftover entries individually (all entries
+   * with serial FIPS202). With prefixes, consume each cached entry and
+   * fall back to the ordinary scalar sampler if its prefix is exhausted. */
   for (; i < MLKEM_K * MLKEM_K; i++)
   {
     uint8_t x, y;
@@ -315,8 +321,9 @@ int mlk_gen_matrix(mlk_polymat *a, const uint8_t seed[MLKEM_SYMBYTES],
     /* Prefixes are supplied only for the transposed matrix in decapsulation.
      * If public rejection sampling exhausts a prefix, regenerate normally. */
     if (prefixes != NULL &&
-        mlk_poly_rej_uniform_prefix(&a->vec[x].vec[y],
-            prefixes + (i - remaining) * MLK_HJ_PREFIX_BYTES,
+        mlk_poly_rej_uniform_prefix(
+            &a->vec[x].vec[y],
+            prefixes + (i - batched_entries) * MLK_HJ_PREFIX_BYTES,
             MLK_HJ_PREFIX_BYTES))
     {
       continue;
@@ -760,5 +767,4 @@ cleanup:
 #undef mlk_polymat_permute_bitrev_to_custom
 #undef mlk_keypair_getnoise_eta1
 #undef mlk_enc_getnoise_eta1_eta2
-
 #undef mlk_gen_matrix_with_prefix

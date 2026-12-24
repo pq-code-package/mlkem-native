@@ -24,15 +24,20 @@
     !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
     !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
     !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
-    !defined(MLK_CONFIG_NO_DECAPS_API)
+    !defined(MLK_CONFIG_NO_DECAPS_API) && \
+    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) && \
+    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
 #define MLK_EXPERIMENTAL_HJ_MATRIX
-#define MLK_HJ_PREFIX_BYTES (3 * 168)
+/* SHAKE128 emits 168 bytes per block. Prefixes retain three blocks. */
+#define MLK_HJ_PREFIX_NBLOCKS 3
+#define MLK_HJ_PREFIX_BYTES (MLK_HJ_PREFIX_NBLOCKS * 168)
+/* Leave a multiple of four uncached entries for the ordinary x4 path. */
 #define MLK_HJ_PREFIX_COUNT ((MLKEM_K == 2) ? 4 : ((MLKEM_K == 3) ? 5 : 8))
 #define mlk_hj_inputs MLK_ADD_PARAM_SET(mlk_hj_inputs)
 typedef struct
 {
   const uint8_t *coins;
-  const uint8_t *prefixes;
+  const uint8_t *prefixes; /* NULL for ordinary encapsulation. */
 } mlk_hj_inputs;
 #endif
 

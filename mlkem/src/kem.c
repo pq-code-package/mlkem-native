@@ -27,7 +27,10 @@
 #if defined(MLK_CONFIG_EXPERIMENTAL_HJ) && \
     !defined(MLK_CONFIG_SERIAL_FIPS202_ONLY) && \
     !defined(MLK_CONFIG_FIPS202_CUSTOM_HEADER) && \
-    !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER)
+    !defined(MLK_CONFIG_FIPS202X4_CUSTOM_HEADER) && \
+    !defined(MLK_CONFIG_NO_DECAPS_API) && \
+    !defined(MLK_CONFIG_MULTILEVEL_WITH_SHARED) && \
+    !defined(MLK_CONFIG_MULTILEVEL_NO_SHARED)
 #include "fips202/keccakf1600.h"
 #define MLK_EXPERIMENTAL_HJ
 #endif
@@ -386,7 +389,8 @@ cleanup:
 #if defined(MLK_EXPERIMENTAL_HJ)
 #if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
 #define MLK_HJ_STATE_BYTES (MLK_KECCAK_LANES * sizeof(uint64_t))
-#define MLK_HJ_REJ_BYTES (MLKEM_SYMBYTES + MLK_HJ_PREFIX_COUNT * MLK_HJ_PREFIX_BYTES)
+#define MLK_HJ_REJ_BYTES \
+  (MLKEM_SYMBYTES + MLK_HJ_PREFIX_COUNT * MLK_HJ_PREFIX_BYTES)
 #define mlk_hj_seed_lane MLK_ADD_PARAM_SET(mlk_hj_seed_lane)
 #define mlk_hj_collect MLK_ADD_PARAM_SET(mlk_hj_collect)
 
@@ -406,17 +410,20 @@ static void mlk_hj_seed_lane(uint8_t *lane, const uint8_t *seed, unsigned entry)
   lane[SHAKE128_RATE - 1] ^= 0x80;
 }
 
-/* Extract two SHAKE128 streams; every three permutations recycle the
- * spare lanes for the next two entries. Scratch lanes 0/1 are secret or
- * public H/J state and are cleared before changing either matrix lane. */
-static void mlk_hj_collect(uint64_t *state, uint8_t *prefixes, uint8_t *scratch,
-                           const uint8_t *seed, unsigned perm)
+/* Extract the public matrix prefixes in row-major transposed order.
+ * After each prefix, recycle the spare lanes for the next two entries.
+ * Scratch lanes 0/1 contain H/J state; clear them before XORing the
+ * matrix-state deltas so that H/J are unchanged. */
+static void mlk_hj_collect(uint64_t *state, uint8_t *prefixes,
+                           uint8_t *scratch, const uint8_t *seed,
+                           unsigned perm)
 {
-  const unsigned wave = perm / 3;
-  const unsigned block = perm % 3;
+  const unsigned wave = perm / MLK_HJ_PREFIX_NBLOCKS;
+  const unsigned block = perm % MLK_HJ_PREFIX_NBLOCKS;
   const unsigned entry = wave * 2;
   const unsigned first = MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT;
-  const int recycle = block == 2 && entry + 2 < MLK_HJ_PREFIX_COUNT;
+  const int recycle = block == MLK_HJ_PREFIX_NBLOCKS - 1 &&
+                      entry + 2 < MLK_HJ_PREFIX_COUNT;
   uint8_t *lane0 = scratch;
   uint8_t *lane1 = scratch + MLK_HJ_STATE_BYTES;
   uint8_t *lane2 = scratch + 2 * MLK_HJ_STATE_BYTES;
@@ -432,7 +439,8 @@ static void mlk_hj_collect(uint64_t *state, uint8_t *prefixes, uint8_t *scratch,
              lane2, SHAKE128_RATE);
   if (entry + 1 < MLK_HJ_PREFIX_COUNT)
   {
-    mlk_memcpy(prefixes + (entry + 1) * MLK_HJ_PREFIX_BYTES + block * SHAKE128_RATE,
+    mlk_memcpy(prefixes + (entry + 1) * MLK_HJ_PREFIX_BYTES +
+                   block * SHAKE128_RATE,
                lane3, SHAKE128_RATE);
   }
   if (recycle)
@@ -491,6 +499,8 @@ static int mlk_hash_hj(uint8_t h[MLKEM_SYMBYTES],
   mlk_memset(state, 0, MLK_KECCAK_LANES * MLK_KECCAK_WAY * sizeof(uint64_t));
   mlk_memset(pad, 0, 4 * SHA3_256_RATE);
 #if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
+  mlk_assert(MLK_HJ_PREFIX_BYTES ==
+             MLK_HJ_PREFIX_NBLOCKS * SHAKE128_RATE);
   mlk_memset(scratch, 0, 4 * MLK_HJ_STATE_BYTES);
   mlk_hj_seed_lane(scratch + 2 * MLK_HJ_STATE_BYTES, seed,
                    MLKEM_K * MLKEM_K - MLK_HJ_PREFIX_COUNT);
@@ -558,6 +568,8 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
   MLK_ALLOC(tmp, uint8_t, MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES,
             context);
 #if defined(MLK_EXPERIMENTAL_HJ)
+  /* First MLKEM_SYMBYTES: secret rejection key. Any remaining bytes
+   * hold public matrix prefixes; the entire buffer is zeroized on exit. */
   MLK_ALLOC(rej, uint8_t, MLK_HJ_REJ_BYTES, context);
 #if defined(MLK_EXPERIMENTAL_HJ_MATRIX)
   mlk_hj_inputs inputs;
@@ -655,7 +667,6 @@ cleanup:
 #undef mlk_check_pct
 #undef mlk_hash_hj
 #undef MLK_EXPERIMENTAL_HJ
-
 #undef MLK_HJ_STATE_BYTES
 #undef MLK_HJ_REJ_BYTES
 #undef mlk_hj_seed_lane
