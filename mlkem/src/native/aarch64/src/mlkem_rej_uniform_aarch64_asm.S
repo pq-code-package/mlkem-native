@@ -27,7 +27,7 @@
       type: scalar
       c_parameter: uint64_t buflen
       description: Length of input buffer (must be multiple of 24)
-      test_with: 504  # MLKEM_GEN_MATRIX_NBLOCKS * MLK_XOF_RATE
+      test_with: 504  # MLK_GEN_MATRIX_NBLOCKS * MLK_XOF_RATE
     x3:
       type: buffer
       size_bytes: 4096

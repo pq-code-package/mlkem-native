@@ -73,4 +73,13 @@
    2 * MLKEM_SYMBYTES)
 #define MLKEM_INDCCA_CIPHERTEXTBYTES (MLKEM_INDCPA_BYTES)
 
+/* Number of SHAKE128 blocks which are squeezed at once to sample an entry of
+ * the matrix; more are only squeezed if needed. Three blocks have 336
+ * candidates of 12 bits. On average, 273 of them are smaller than MLKEM_Q and
+ * therefore accepted, and MLKEM_N == 256 are needed. They are not enough for
+ * about one in 120 entries. */
+#if !defined(MLK_GEN_MATRIX_NBLOCKS)
+#define MLK_GEN_MATRIX_NBLOCKS 3
+#endif
+
 #endif /* !MLK_PARAMS_H */
