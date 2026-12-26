@@ -40,6 +40,34 @@ backends, compiled as the single C file
 It imports `randombytes`, and depending on the compiler also `memcpy` and
 `memset`. On AArch64, it also imports the stack protector symbols.
 
+## Read the disassembly
+
+Next to each `libmlkem.so`, the build writes `libmlkem.S`, one assembly file
+for the whole library. It assembles to the bytes of the library as loaded at
+address 0, from the ELF header up to the end of the code and read-only data.
+The build reassembles the file and fails if a byte differs.
+
+The code is given as instructions, with labels from the symbol table of the
+library, and everything else as data. An instruction is given as bytes, with
+the disassembly in a comment, in two cases:
+
+- It refers to an address outside of the file, such as the global offset
+  table. On AArch64, this includes every `adrp`.
+- The assembler would choose another encoding, as for many `nop`
+  instructions on x86-64.
+
+To check a file by hand on a machine of the same architecture:
+
+```sh
+gcc -c result/libmlkem.S -o image.o
+objcopy -O binary -j .text image.o image.bin
+cmp -n "$(wc -c < image.bin)" image.bin result/libmlkem.so
+```
+
+This compares with the start of the file `libmlkem.so`, which works for
+`x86_64` and `aarch64`, where these bytes have the same position in the file
+as in memory.
+
 ## Compare machines
 
 `.#repro.clang` contains all Clang builds and `.#repro.all` contains all
