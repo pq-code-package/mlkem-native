@@ -35,6 +35,12 @@ jobs:
       contents: 'read'
       id-token: 'write'
     uses: ./.github/workflows/nix.yml
+  repro:
+    name: Reproducible builds
+    permissions:
+      contents: 'read'
+    needs: [ base ]
+    uses: ./.github/workflows/repro.yml
   riscv:
     name: RISC-V
     permissions:
@@ -139,7 +145,7 @@ jobs:
   ci-summary:
     name: CI Summary
     if: always()
-    needs: [ base, lint-markdown, nix, ci, cbmc, oqs_integration, awslc_integration, ct-test, slothy, baremetal, pavona_integration, zephyr, hol-light, hol-trace, rust-bind ]
+    needs: [ base, lint-markdown, nix, ci, cbmc, oqs_integration, awslc_integration, ct-test, slothy, baremetal, pavona_integration, zephyr, hol-light, hol-trace, rust-bind, repro ]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled

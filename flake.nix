@@ -104,6 +104,10 @@
           packages.toolchain_aarch64_be = util.toolchain_aarch64_be;
           packages.gcc-arm-embedded = pkgs.gcc-arm-embedded;
 
+          # Reproducible builds of libmlkem.so, e.g.
+          # `nix build .#repro.x86_64.clang17.O3`. See nix/repro/README.md.
+          legacyPackages.repro = import ./nix/repro { inherit system; };
+
           devShells.default = (util.mkShell {
             packages = builtins.attrValues
               {
