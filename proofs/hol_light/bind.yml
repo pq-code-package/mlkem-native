@@ -54,8 +54,8 @@ keccak_f1600_x4_avx2_asm:
   arch: x86_64
   function: keccak_f1600_x4_avx2_asm
   sha256:
-    keccak_f1600_x4_avx2_mc: 3148bd9a466cb3bdb88a641928f80e7ac6a0ec9619ef152445decd760c707753
-    keccak_f1600_x4_avx2_tmc: 748d899957e8b2d313aedcb8913bbe898af69b7e3b339d72f721b5182bb206ff
+    keccak_f1600_x4_avx2_mc: 9c06449ede4b8524ff68a3e19628607c646dbe0d0b7af95477e493f3b1c73e6b
+    keccak_f1600_x4_avx2_tmc: 012d3999ac1e09765bc9315ca36e7c81e90d35f17699494884f51adf17fb6897
 keccak_f1600_x4_avx512_asm:
   arch: x86_64
   function: keccak_f1600_x4_avx512_asm
