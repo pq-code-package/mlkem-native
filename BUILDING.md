@@ -141,6 +141,11 @@ Linux profiles remain supported.
 For detailed information on how to use the script, please refer to
 `./scripts/tests --help`.
 
+### Reproducible builds
+
+To build `libmlkem.so` so that every machine produces the same bytes, for example to verify the binary, see
+[nix/repro](nix/repro/README.md).
+
 ### Windows
 
 You can also build **mlkem-native** on Windows using `nmake` and an MSVC compiler.
