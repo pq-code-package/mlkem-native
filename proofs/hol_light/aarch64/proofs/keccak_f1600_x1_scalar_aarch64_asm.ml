@@ -523,8 +523,27 @@ let KECCAK_F1600_X1_SCALAR_SUBROUTINE_CORRECT = prove
 
 needs "s2n_bignum/arm/proofs/consttime.ml";;
 needs "mlkem_native/aarch64/proofs/subroutine_signatures.ml";;
+needs "mlkem_native/common/safety.ml";;
 
-let full_spec,public_vars = mk_safety_spec
+let KECCAK_F1600_X1_SCALAR_SAFE =
+  let core_spec,_ = mk_safety_spec
+      ~keep_maychanges:true
+      (assoc "sha3_keccak_f1600" subroutine_signatures)
+      KECCAK_F1600_X1_SCALAR_CORRECT
+      KECCAK_F1600_X1_SCALAR_EXEC in
+  prove(core_spec,
+    CONV_TAC LENGTH_SIMPLIFY_CONV THEN
+    PROVE_LOOP_SAFETY_TAC (ARM_STEPS_TAC KECCAK_F1600_X1_SCALAR_EXEC)
+      [(123,`23`,`pc + 0x208`,`pc + 0x3cc`,
+        `\i s. read SP s = stackpointer /\
+              read (memory :> bytes64 stackpointer) s = a /\
+              read (memory :> bytes64(word_add stackpointer (word 8))) s = rc /\
+              read (memory :> bytes64(word_add stackpointer (word 16))) s =
+              word(i + 1)`,
+        113)]
+      39);;
+
+let full_spec,_ = mk_safety_spec
     ~keep_maychanges:false
     (assoc "sha3_keccak_f1600" subroutine_signatures)
     KECCAK_F1600_X1_SCALAR_SUBROUTINE_CORRECT
@@ -559,4 +578,10 @@ let KECCAK_F1600_X1_SCALAR_SUBROUTINE_SAFE = time prove
                         [a,200; word_sub stackpointer (word 128),128])
                (\s s'. true)`,
   ASSERT_CONCL_TAC full_spec THEN
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars KECCAK_F1600_X1_SCALAR_EXEC);;
+  SAFE_WITH_FRAME_TAC KECCAK_F1600_X1_SCALAR_SUBROUTINE_CORRECT THEN
+  REWRITE_TAC[fst KECCAK_F1600_X1_SCALAR_EXEC] THEN
+  ARM_ADD_RETURN_STACK_TAC ~pre_post_nsteps:(7,7) KECCAK_F1600_X1_SCALAR_EXEC
+   (REWRITE_RULE[fst KECCAK_F1600_X1_SCALAR_EXEC]
+     (CONV_RULE LENGTH_SIMPLIFY_CONV KECCAK_F1600_X1_SCALAR_SAFE))
+   `[X19; X20; X21; X22; X23; X24; X25; X26; X27; X28; X29; X30]` 128 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;
