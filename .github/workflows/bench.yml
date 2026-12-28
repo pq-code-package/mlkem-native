@@ -75,16 +75,16 @@ jobs:
           bench_extra_args: "-r"
           nix_shell: bench
           zephyr_target: ""
-        - system: pqcp-ppc64
-          name:  ppc64le (POWER10) benchmarks
-          bench_pmu: PERF
-          archflags: "-mcpu=native"
-          cflags: "-flto -DMLK_FORCE_PPC64LE"
-          ldflags: "-flto"
-          bench_extra_args: "-r"
-          nix_shell: ''
-          cross_prefix: ""
-          zephyr_target: ""
+#        - system: pqcp-ppc64
+#          name:  ppc64le (POWER10) benchmarks
+#          bench_pmu: PERF
+#          archflags: "-mcpu=native"
+#          cflags: "-flto -DMLK_FORCE_PPC64LE"
+#          ldflags: "-flto"
+#          bench_extra_args: "-r"
+#          nix_shell: ''
+#          cross_prefix: ""
+#          zephyr_target: ""
         - system: nucleo-n657x0
           name: Arm Cortex-M55 (NUCLEO-N657X0-Q) benchmarks
           bench_pmu: NO

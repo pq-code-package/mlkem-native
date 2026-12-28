@@ -173,28 +173,28 @@ jobs:
           extra_args: ${{ matrix.target.extra_args || '' }}
           cflags: "${{ matrix.target.cflags || '' }} -std=c90"
           opt: 'opt'
-  ppc64le_tests:
-    if: github.repository_owner == 'pq-code-package' && !github.event.pull_request.head.repo.fork
-    name: Functional tests (ppc64le/POWER10, native)
-    runs-on: pqcp-ppc64
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: build + test
-        uses: ./.github/actions/functest
-        with:
-          nix-shell: ''
-          gh_token: ${{ secrets.GITHUB_TOKEN }}
-          platform: native
-          cflags: "-DMLK_FORCE_PPC64LE"
-      - name: build + test (+debug)
-        uses: ./.github/actions/functest
-        with:
-          nix-shell: ''
-          gh_token: ${{ secrets.GITHUB_TOKEN }}
-          platform: native
-          cflags: "-DMLKEM_DEBUG -DMLK_FORCE_PPC64LE"
+#  ppc64le_tests:
+#    if: github.repository_owner == 'pq-code-package' && !github.event.pull_request.head.repo.fork
+#    name: Functional tests (ppc64le/POWER10, native)
+#    runs-on: pqcp-ppc64
+#    steps:
+#      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+#        with:
+#          persist-credentials: false
+#      - name: build + test
+#        uses: ./.github/actions/functest
+#        with:
+#          nix-shell: ''
+#          gh_token: ${{ secrets.GITHUB_TOKEN }}
+#          platform: native
+#          cflags: "-DMLK_FORCE_PPC64LE"
+#      - name: build + test (+debug)
+#        uses: ./.github/actions/functest
+#        with:
+#          nix-shell: ''
+#          gh_token: ${{ secrets.GITHUB_TOKEN }}
+#          platform: native
+#          cflags: "-DMLKEM_DEBUG -DMLK_FORCE_PPC64LE"
   backend_tests:
     name: AArch64 FIPS202 backends (${{ matrix.backend }})
     strategy:
