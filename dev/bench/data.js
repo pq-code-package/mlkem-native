@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798460387015,
+  "lastUpdate": 1798460418854,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -55288,6 +55288,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-KEM-1024 decaps",
             "value": 56500,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "distinct": true,
+          "id": "76547517f484489287d37fa0e5315e1932845d98",
+          "message": "CI: Retry failed test vector downloads in libOQS tests\n\nThe libOQS tests download the ACVP and Wycheproof test vectors from\nraw.githubusercontent.com while they run. When that server is\noverloaded, it answers with an error such as\n\n  503 Server Error: Backend.max_conn reached\n\nlibOQS tries each download only once, so our integration job then fails\nfor a reason unrelated to mlkem-native. It also caches the failed\nresponse, which fails all other tests using the same file.\n\nPatch `cached_requests_get()` in the imported libOQS tree to retry up to\nfive times on such server errors, on rate limiting, and on connection\nfailures, waiting up to 30 seconds in total unless the server asks for\nmore. If all attempts fail, the download raises an exception, which is\nnot cached.\n\nThis is a workaround until libOQS retries downloads itself. If the\npatch no longer applies after an update of libOQS, the job fails.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-28T10:46:01Z",
+          "tree_id": "0e043272871e163f9892b572c3e6f04095e5904d",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/76547517f484489287d37fa0e5315e1932845d98"
+        },
+        "date": 1798460209181,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 17933,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 20038,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 25934,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 29206,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 31271,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 39744,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 42454,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 45577,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 56506,
             "unit": "cycles"
           }
         ]
