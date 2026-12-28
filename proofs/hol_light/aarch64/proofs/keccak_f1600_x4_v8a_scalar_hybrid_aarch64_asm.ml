@@ -1498,8 +1498,53 @@ let KECCAK_F1600_X4_V8A_SCALAR_HYBRID_SUBROUTINE_CORRECT = prove
 
 needs "s2n_bignum/arm/proofs/consttime.ml";;
 needs "mlkem_native/aarch64/proofs/subroutine_signatures.ml";;
+needs "mlkem_native/common/safety.ml";;
 
-let full_spec,public_vars = mk_safety_spec
+let KECCAK_F1600_X4_V8A_SCALAR_HYBRID_SAFE =
+  let core_spec,_ = mk_safety_spec
+      ~keep_maychanges:true
+      (assoc "sha3_keccak4_f1600" subroutine_signatures)
+      KECCAK_F1600_X4_V8A_SCALAR_HYBRID_CORRECT
+      KECCAK_F1600_X4_V8A_SCALAR_HYBRID_EXEC in
+  (* It allows accesses to the 40 bytes at the stack pointer that the frame
+     names. Allow the whole 216 bytes, since the code also uses the slot at
+     208. The frame can't change: the saved registers are in between. *)
+  let core_spec =
+    let f,bod = dest_exists core_spec in
+    let vs,bod = strip_forall bod in
+    mk_exists(f,list_mk_forall(vs,subst
+     [`[a,800; rc,192; stackpointer,216]:(int64#num)list`,
+      `[a,800; rc,192; stackpointer,40]:(int64#num)list`;
+      `[a,800; stackpointer,216]:(int64#num)list`,
+      `[a,800; stackpointer,40]:(int64#num)list`] bod)) in
+  prove(core_spec,
+    CONV_TAC LENGTH_SIMPLIFY_CONV THEN
+    PROVE_LOOP_SAFETY_TAC (ARM_STEPS_TAC KECCAK_F1600_X4_V8A_SCALAR_HYBRID_EXEC)
+      [(443,`11`,`pc + 0x718`,`pc + 0xd24`,
+        `\i s. read SP s = stackpointer /\
+              read (memory :> bytes64 stackpointer) s = a /\
+              read (memory :> bytes64(word_add stackpointer (word 8))) s = rc /\
+              read (memory :> bytes64(word_add stackpointer (word 16))) s =
+              word_add rc (word(8 * (i + 1))) /\
+              read (memory :> bytes64(word_add stackpointer (word 24))) s =
+              word(2 * (i + 1)) /\
+              read (memory :> bytes64(word_add stackpointer (word 32))) s =
+              word 0`,
+        387);
+       (441,`11`,`pc + 0x718`,`pc + 0xd24`,
+        `\i s. read SP s = stackpointer /\
+              read (memory :> bytes64 stackpointer) s = a /\
+              read (memory :> bytes64(word_add stackpointer (word 8))) s = rc /\
+              read (memory :> bytes64(word_add stackpointer (word 16))) s =
+              word_add rc (word(8 * (i + 13))) /\
+              read (memory :> bytes64(word_add stackpointer (word 24))) s =
+              word(2 * (i + 1)) /\
+              read (memory :> bytes64(word_add stackpointer (word 32))) s =
+              word 1`,
+        387)]
+      86);;
+
+let full_spec,_ = mk_safety_spec
     ~keep_maychanges:false
     (assoc "sha3_keccak4_f1600" subroutine_signatures)
     KECCAK_F1600_X4_V8A_SCALAR_HYBRID_SUBROUTINE_CORRECT
@@ -1534,4 +1579,11 @@ let KECCAK_F1600_X4_V8A_SCALAR_HYBRID_SUBROUTINE_SAFE = time prove
                         [a,800; word_sub stackpointer (word 224),224])
                (\s s'. true)`,
   ASSERT_CONCL_TAC full_spec THEN
-  PROVE_SAFETY_SPEC_TAC ~public_vars:public_vars KECCAK_F1600_X4_V8A_SCALAR_HYBRID_EXEC);;
+  SAFE_WITH_FRAME_TAC KECCAK_F1600_X4_V8A_SCALAR_HYBRID_SUBROUTINE_CORRECT THEN
+  REWRITE_TAC[fst KECCAK_F1600_X4_V8A_SCALAR_HYBRID_EXEC] THEN
+  ARM_ADD_RETURN_STACK_TAC ~pre_post_nsteps:(11,11) KECCAK_F1600_X4_V8A_SCALAR_HYBRID_EXEC
+   (REWRITE_RULE[fst KECCAK_F1600_X4_V8A_SCALAR_HYBRID_EXEC]
+     (CONV_RULE LENGTH_SIMPLIFY_CONV KECCAK_F1600_X4_V8A_SCALAR_HYBRID_SAFE))
+   `[D8; D9; D10; D11; D12; D13; D14; D15;
+    X19; X20; X21; X22; X23; X24; X25; X26; X27; X28; X29; X30]` 224 THEN
+  DISCHARGE_SAFETY_PROPERTY_TAC);;

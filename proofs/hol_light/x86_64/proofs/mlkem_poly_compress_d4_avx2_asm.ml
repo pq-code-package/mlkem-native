@@ -12,6 +12,7 @@ needs "s2n_bignum/x86/proofs/base.ml";;
 needs "mlkem_native/x86_64/proofs/mlkem_utils.ml";;
 
 needs "mlkem_native/x86_64/proofs/mlkem_compress_common.ml";;
+needs "mlkem_native/x86_64/proofs/mlkem_compress_rounding.ml";;
 needs "mlkem_native/x86_64/proofs/mlkem_compress_consts.ml";;
 
 (* print_literal_from_elf "x86_64/mlkem/mlkem_poly_compress_d4_avx2_asm.o";; *)
@@ -310,14 +311,11 @@ let WORD_SUBWORD_8_0_16 = WORD_BLAST `!(x : 8 word). word_subword x (0,16) : 16 
 let COMPRESS_D4_CORRECT = prove(
   `!(x : 16 word). val x < 3329 ==>
    compress_d4 x = compress_d4_avx2 x`,
-  let CORE = prove(
-    `!(x : num). x < 3329 ==>
-     compress_d4 (word x) = compress_d4_avx2 (word x)`,
-    REWRITE_TAC[compress_d4; compress_d4_avx2] THEN
-    BRUTE_FORCE_WITH (CONV_TAC(WORD_REDUCE_CONV THENC NUM_REDUCE_CONV) THEN CONV_TAC WORD_BLAST)) in
-  GEN_TAC THEN DISCH_TAC THEN
-  MP_TAC(SPEC `val(x:16 word)` CORE) THEN
-  ASM_REWRITE_TAC[WORD_VAL]);;
+  REPEAT STRIP_TAC THEN REWRITE_TAC[compress_d4; compress_d4_avx2] THEN
+  CONV_TAC SYM_CONV THEN
+  ASM_SIMP_TAC[HIGH_HALF_20159; ARITH_RULE `x < 3329 ==> x < 32768`] THEN
+  COMPRESS_MULHRS_TAC 512
+   `(20159 * val(x:int16) + 2097152) DIV 4194304` `16`);;
 
 (* ------------------------------------------------------------------------- *)
 (* Rewrite compress_d4_avx2 back to compress_d4                              *)

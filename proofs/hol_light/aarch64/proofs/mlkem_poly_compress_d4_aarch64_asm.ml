@@ -12,6 +12,7 @@ needs "s2n_bignum/arm/proofs/base.ml";;
 
 needs "mlkem_native/common/mlkem_specs.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_utils.ml";;
+needs "mlkem_native/aarch64/proofs/mlkem_compress_rounding.ml";;
 
 (**** print_literal_from_elf "aarch64/mlkem/mlkem_poly_compress_d4_aarch64_asm.o";;
  ****)
@@ -111,11 +112,22 @@ let compress_d4_aarch64 = new_definition
            (word 8)`;;
 
 (* Bits 4..7 of compress_d4_aarch64 x are compress_d4 x for all x in
- * [0, 3328]; checked for each of the 3329 values. *)
-let COMPRESS_D4_AARCH64_CORRECT = PROVE_BY_COEFF_ENUMERATION
-  [compress_d4_aarch64; compress_d4]
-  `!x:int16. val x < 3329
-             ==> word_subword (compress_d4_aarch64 x) (4,4) = compress_d4 x`;;
+ * [0, 3328]. *)
+let COMPRESS_D4_AARCH64_CORRECT = prove
+ (`!x:int16. val x < 3329
+             ==> word_subword (compress_d4_aarch64 x) (4,4) = compress_d4 x`,
+  COMPRESS_SQDMULH_TAC [compress_d4_aarch64; compress_d4]
+   `(5040 * val(x:int16) + 524288) DIV 1048576` `16` THEN
+  DISCH_THEN(K ALL_TAC) THEN
+  (* The code rounds after it has divided by 2^16. *)
+  REWRITE_TAC[ARITH_RULE `(5040 * x + 524288) DIV 1048576 =
+                          ((5040 * x) DIV 65536 + 8) DIV 16`] THEN
+  SUBGOAL_THEN `(5040 * val(x:int16)) DIV 65536 < 256` MP_TAC THENL
+   [ASM_ARITH_TAC; ALL_TAC] THEN
+  SPEC_TAC(`(5040 * val(x:int16)) DIV 65536`,`h:num`) THEN
+  SIMP_TAC[MOD_LT; ARITH_RULE `h < 256 ==> h < 65536`; DIV_1; ADD_CLAUSES] THEN
+  REWRITE_TAC[DIV_MOD] THEN CONV_TAC NUM_REDUCE_CONV THEN
+  REWRITE_TAC[MOD_MOD_REFL]);;
 
 (* sri d.16b, n.16b, #4 keeps bits 4..7 of d and puts bits 4..7 of n
  * below them. *)

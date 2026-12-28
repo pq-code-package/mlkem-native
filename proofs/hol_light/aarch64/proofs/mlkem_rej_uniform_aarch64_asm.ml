@@ -14,6 +14,21 @@ needs "mlkem_native/common/mlkem_specs.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_utils.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_rej_uniform_table.ml";;
 
+(* HOL Light's ASM_ARITH_TAC gives every assumption to the decision procedure.
+   Here, most are about memory regions and lists. The procedure splits cases
+   over them, and these splits become part of the proof even if the goal does
+   not need them. So first drop the assumptions, one at a time, without which
+   the goal is still provable, and then prove it from the rest.              *)
+let ASM_ARITH_TAC:tactic =
+  fun (asl,w) ->
+    let provable hs = can ARITH_RULE (itlist (curry mk_imp) hs w) in
+    let rec needed keep = function
+      [] -> rev keep
+    | h::t -> needed (if provable (rev keep @ t) then keep else h::keep) t in
+    let hs = filter (not o is_forall) (map (concl o snd) asl) in
+    let hs = if provable hs then needed [] hs else hs in
+    (MAP_EVERY (fun h -> MP_TAC(ASSUME h)) (rev hs) THEN ARITH_TAC) (asl,w);;
+
 (**** print_literal_from_elf "aarch64/mlkem/mlkem_rej_uniform_aarch64_asm.o";;
  ****)
 

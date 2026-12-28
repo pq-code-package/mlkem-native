@@ -12,6 +12,7 @@ needs "s2n_bignum/arm/proofs/base.ml";;
 
 needs "mlkem_native/common/mlkem_specs.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_utils.ml";;
+needs "mlkem_native/aarch64/proofs/mlkem_compress_rounding.ml";;
 
 (**** print_literal_from_elf "aarch64/mlkem/mlkem_poly_compress_d11_aarch64_asm.o";;
  ****)
@@ -450,14 +451,16 @@ let compress_d11_aarch64 = new_definition
                   &2147483648) div &4294967296)`;;
 
 (* The low 11 bits of compress_d11_aarch64 x are compress_d11 x for all
- * x in [0, 3328]; checked for each of the 3329 values. (In fact
- * compress_d11_aarch64 x is at most 2047 there, but the proof does not need
- * this: the stored bytes only depend on the low 11 bits of each lane.) *)
-let COMPRESS_D11_AARCH64_CORRECT = PROVE_BY_COEFF_ENUMERATION
-  [compress_d11_aarch64; compress_d11]
-  `!x:int16. val x < 3329
+ * x in [0, 3328]. (In fact compress_d11_aarch64 x is at most 2047 there,
+ * but the proof does not need this: the stored bytes only depend on the low
+ * 11 bits of each lane.) *)
+let COMPRESS_D11_AARCH64_CORRECT = prove
+ (`!x:int16. val x < 3329
              ==> word_subword (compress_d11_aarch64 x) (0,11) : 11 word =
-                 compress_d11 x`;;
+                 compress_d11 x`,
+  COMPRESS_SQDMULH_TAC [compress_d11_aarch64; compress_d11]
+   `(2642262848 * val(x:int16) + 2147483648) DIV 4294967296` `2048` THEN
+  SIMP_TAC[DIV_1; MOD_LT; ARITH_RULE `x <= 2048 ==> x < 4294967296`]);;
 
 (* ------------------------------------------------------------------------- *)
 (* pack and pack_cross.                                                      *)

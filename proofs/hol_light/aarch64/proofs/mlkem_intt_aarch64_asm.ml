@@ -11,6 +11,7 @@
 needs "s2n_bignum/arm/proofs/base.ml";;
 
 needs "mlkem_native/common/mlkem_specs.ml";;
+needs "mlkem_native/common/ntt_layers.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_utils.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_zetas.ml";;
 
@@ -596,6 +597,18 @@ let intt_constants = define
                  iword(EL i intt_zetas_layer67))`;;
 
 (* ------------------------------------------------------------------------- *)
+(* The specification as a sum for the layer-by-layer congruence proof.       *)
+(* ------------------------------------------------------------------------- *)
+
+let INVERSE_NTT_SUM = prove
+ (`inverse_ntt f k =
+   ((&512 * &1175 pow (k DIV 2)) *
+    strided_sum (\j. f(2 * bitreverse7 j + k MOD 2)) 128 1 0
+                (&1175 pow (2 * k DIV 2))) rem &3329`,
+  REWRITE_TAC[inverse_ntt; ISUM_INVERSE_STRIDED_SUM] THEN
+  CONV_TAC NUM_REDUCE_CONV);;
+
+(* ------------------------------------------------------------------------- *)
 (* Correctness proof.                                                        *)
 (* ------------------------------------------------------------------------- *)
 
@@ -674,34 +687,21 @@ let MLKEM_INTT_CORRECT = prove
   CONV_TAC(EXPAND_CASES_CONV THENC ONCE_DEPTH_CONV NUM_MULT_CONV) THEN
   ASM_REWRITE_TAC[I_THM; WORD_ADD_0] THEN DISCARD_STATE_TAC "s1153" THEN
 
-  (*** Perform congruence and bound propagation and finish ***)
+  (*** Propagate bounds, and prove the congruences layer by layer ***)
 
   W(fun (asl,w) ->
     let lfn = undefined
     and asms =
       map snd (filter (is_local_definition [barred; barmul] o concl o snd)
               asl) in
-    let lfn' = LOCAL_CONGBOUND_RULE lfn (rev asms) in
+    let step = CONGBOUND_STEP_RULE ASM_CONGBOUND_RULE (num 3329)
+                                   lfn (rev asms) in
 
   REPEAT(W(fun (asl,w) ->
      if length(conjuncts w) > 3 then CONJ_TAC else NO_TAC)) THEN
 
-     W(MP_TAC o ASM_CONGBOUND_RULE lfn' o
-      rand o lhand o rator o lhand o snd) THEN
-   (MATCH_MP_TAC MONO_AND THEN CONJ_TAC THENL
-     [MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ_ALT] INT_CONG_TRANS) THEN
-      CONV_TAC(ONCE_DEPTH_CONV INVERSE_NTT_CONV) THEN
-      REWRITE_TAC[GSYM INT_REM_EQ; o_THM] THEN CONV_TAC INT_REM_DOWN_CONV THEN
-      REWRITE_TAC[INT_REM_EQ] THEN
-      REWRITE_TAC[REAL_INT_CONGRUENCE; INT_OF_NUM_EQ; ARITH_EQ] THEN
-      REWRITE_TAC[GSYM REAL_OF_INT_CLAUSES] THEN
-      CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN
-      (* Integer closure needs no execution assumptions. *)
-      POP_ASSUM_LIST(K REAL_INTEGER_TAC);
-      MATCH_MP_TAC(INT_ARITH
-       `l':int <= l /\ u <= u'
-        ==> l <= x /\ x <= u ==> l' <= x /\ x <= u'`) THEN
-      CONV_TAC INT_REDUCE_CONV])));;
+    LAYERED_TRANSFORM_TAC (num 3329) step
+      INVERSE_NTT_SUM [BITREVERSE7_CLAUSES]));;
 
 (*** Subroutine form, somewhat messy elaboration of the usual wrapper ***)
 

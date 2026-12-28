@@ -14,6 +14,7 @@ aarch64/keccak_f1600_x1_scalar_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/keccak_constants.ml
   - proofs/hol_light/common/keccak_spec.ml
+  - proofs/hol_light/common/safety.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -25,6 +26,7 @@ aarch64/keccak_f1600_x1_v84a_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/keccak_constants.ml
   - proofs/hol_light/common/keccak_spec.ml
+  - proofs/hol_light/common/safety.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -36,6 +38,7 @@ aarch64/keccak_f1600_x2_v84a_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/keccak_constants.ml
   - proofs/hol_light/common/keccak_spec.ml
+  - proofs/hol_light/common/safety.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -47,6 +50,7 @@ aarch64/keccak_f1600_x4_v8a_scalar_hybrid_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/keccak_constants.ml
   - proofs/hol_light/common/keccak_spec.ml
+  - proofs/hol_light/common/safety.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -58,6 +62,7 @@ aarch64/keccak_f1600_x4_v8a_v84a_scalar_hybrid_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/keccak_constants.ml
   - proofs/hol_light/common/keccak_spec.ml
+  - proofs/hol_light/common/safety.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -69,6 +74,7 @@ aarch64/mlkem_intt_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/mlkem_zetas.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -81,6 +87,7 @@ aarch64/mlkem_ntt_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/mlkem_zetas.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -88,10 +95,12 @@ aarch64/mlkem_ntt_aarch64_asm:
 aarch64/mlkem_poly_compress_d10_aarch64_asm:
   files:
   - proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d10_aarch64_asm.S
+  - proofs/hol_light/aarch64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d10_aarch64_asm.ml
   - proofs/hol_light/aarch64/proofs/mlkem_utils.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -99,10 +108,12 @@ aarch64/mlkem_poly_compress_d10_aarch64_asm:
 aarch64/mlkem_poly_compress_d11_aarch64_asm:
   files:
   - proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d11_aarch64_asm.S
+  - proofs/hol_light/aarch64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d11_aarch64_asm.ml
   - proofs/hol_light/aarch64/proofs/mlkem_utils.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -110,10 +121,12 @@ aarch64/mlkem_poly_compress_d11_aarch64_asm:
 aarch64/mlkem_poly_compress_d4_aarch64_asm:
   files:
   - proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d4_aarch64_asm.S
+  - proofs/hol_light/aarch64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d4_aarch64_asm.ml
   - proofs/hol_light/aarch64/proofs/mlkem_utils.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -122,10 +135,12 @@ aarch64/mlkem_poly_compress_d5_aarch64_asm:
   files:
   - proofs/hol_light/aarch64/mlkem/mlkem_poly_compress_d5_aarch64_asm.S
   - proofs/hol_light/aarch64/proofs/mlkem_compress_d5_table.ml
+  - proofs/hol_light/aarch64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d5_aarch64_asm.ml
   - proofs/hol_light/aarch64/proofs/mlkem_utils.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -299,6 +314,7 @@ x86_64/keccak_f1600_x4_avx2_asm:
   files:
   - proofs/hol_light/common/keccak_constants.ml
   - proofs/hol_light/common/keccak_spec.ml
+  - proofs/hol_light/common/safety.ml
   - proofs/hol_light/x86_64/mlkem/keccak_f1600_x4_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/keccak_f1600_x4_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/keccak_f1600_x4_avx2_constants.ml
@@ -324,6 +340,7 @@ x86_64/keccak_f1600_x4_avx512_asm:
 x86_64/mlkem_intt_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_intt_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_intt_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
@@ -336,6 +353,7 @@ x86_64/mlkem_intt_avx2_asm:
 x86_64/mlkem_ntt_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_ntt_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_ntt_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
@@ -381,9 +399,11 @@ x86_64/mlkem_nttunpack_avx2_asm:
 x86_64/mlkem_poly_compress_d10_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d10_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_compress_common.ml
   - proofs/hol_light/x86_64/proofs/mlkem_compress_consts.ml
+  - proofs/hol_light/x86_64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d10_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
   - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
@@ -394,9 +414,11 @@ x86_64/mlkem_poly_compress_d10_avx2_asm:
 x86_64/mlkem_poly_compress_d11_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d11_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_compress_common.ml
   - proofs/hol_light/x86_64/proofs/mlkem_compress_consts.ml
+  - proofs/hol_light/x86_64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d11_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
   - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
@@ -407,9 +429,11 @@ x86_64/mlkem_poly_compress_d11_avx2_asm:
 x86_64/mlkem_poly_compress_d4_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d4_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_compress_common.ml
   - proofs/hol_light/x86_64/proofs/mlkem_compress_consts.ml
+  - proofs/hol_light/x86_64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d4_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
   - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml
@@ -420,9 +444,11 @@ x86_64/mlkem_poly_compress_d4_avx2_asm:
 x86_64/mlkem_poly_compress_d5_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/rounded_division.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d5_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_compress_common.ml
   - proofs/hol_light/x86_64/proofs/mlkem_compress_consts.ml
+  - proofs/hol_light/x86_64/proofs/mlkem_compress_rounding.ml
   - proofs/hol_light/x86_64/proofs/mlkem_poly_compress_d5_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
   - proofs/hol_light/x86_64/proofs/subroutine_signatures.ml

@@ -12,6 +12,7 @@ needs "s2n_bignum/arm/proofs/base.ml";;
 
 needs "mlkem_native/common/mlkem_specs.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_utils.ml";;
+needs "mlkem_native/aarch64/proofs/mlkem_compress_rounding.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_compress_d5_table.ml";;
 
 (**** print_literal_from_elf "aarch64/mlkem/mlkem_poly_compress_d5_aarch64_asm.o";;
@@ -119,12 +120,14 @@ let compress_d5_aarch64 = new_definition
   iword_saturate((&2 * ival x * &315 + &32768) div &65536)`;;
 
 (* The low 5 bits of compress_d5_aarch64 x are compress_d5 x for all
- * x in [0, 3328]; checked for each of the 3329 values. *)
-let COMPRESS_D5_AARCH64_CORRECT = PROVE_BY_COEFF_ENUMERATION
-  [compress_d5_aarch64; compress_d5]
-  `!x:int16. val x < 3329
+ * x in [0, 3328]. *)
+let COMPRESS_D5_AARCH64_CORRECT = prove
+ (`!x:int16. val x < 3329
              ==> word_subword (compress_d5_aarch64 x) (0,5) : 5 word =
-                 compress_d5 x`;;
+                 compress_d5 x`,
+  COMPRESS_SQDMULH_TAC [compress_d5_aarch64; compress_d5]
+   `(630 * val(x:int16) + 32768) DIV 65536` `32` THEN
+  SIMP_TAC[DIV_1; MOD_LT; ARITH_RULE `x <= 32 ==> x < 65536`]);;
 
 (* ------------------------------------------------------------------------- *)
 (* Packing.                                                                  *)
