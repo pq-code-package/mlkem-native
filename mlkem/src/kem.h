@@ -356,7 +356,7 @@ __contract__(
  *
  * @spec{Implements @[FIPS203, Algorithm 21, ML-KEM.Decaps] and performs the
  * decapsulation-key hash check from
- * @[FIPS203, Section 7.3, Decapsulation key check] before using the key.}
+ * @[FIPS203, Section 7.3, Decapsulation key check] before decrypting.}
  *
  * @param[out] ss      Output shared secret (an already allocated array of
  *                     MLKEM_SSBYTES bytes).
