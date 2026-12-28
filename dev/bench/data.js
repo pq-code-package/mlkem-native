@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798468937896,
+  "lastUpdate": 1798468961248,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -24847,6 +24847,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-KEM-1024 decaps",
             "value": 43212,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "matthias@zerorisc.com",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "committer": {
+            "email": "matthias@kannwischer.eu",
+            "name": "Matthias J. Kannwischer",
+            "username": "mkannwischer"
+          },
+          "distinct": false,
+          "id": "5c598ddd909366f76dc34f00e2f63b6b328e605c",
+          "message": "nix: Take HOL Light from nixpkgs-unstable\n\nnixpkgs-unstable has HOL Light 3.2.0, which selects the OCaml 5.4\nupdate_database helper for OCaml 5.5 itself. Take HOL Light from\nnixpkgs-unstable, bump the nixpkgs-unstable lock, and drop the\nchooser.sh override.\n\nThe HOLTrace builds of HOL Light remove bin/, so disable the version\ncheck that nixpkgs-unstable's HOL Light runs on bin/hol_light.\n\nRegenerate the HOLTrace accepted files; only their HOL Light pin\nchanges.\n\nSigned-off-by: Matthias J. Kannwischer <matthias@zerorisc.com>",
+          "timestamp": "2026-12-28T12:43:57Z",
+          "tree_id": "9227a02cafcf477f6386a302aff3dba90f6898e5",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/5c598ddd909366f76dc34f00e2f63b6b328e605c"
+        },
+        "date": 1798468806910,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 13453,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 15097,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 19878,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 22485,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 23929,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 30359,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 31753,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 34469,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 43210,
             "unit": "cycles"
           }
         ]
