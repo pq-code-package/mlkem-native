@@ -1,0 +1,23 @@
+diff --git a/tests/helpers.py b/tests/helpers.py
+index 3a719ea..aa9f530 100644
+--- a/tests/helpers.py
++++ b/tests/helpers.py
+@@ -10,6 +10,8 @@ import sys
+ import json
+ import unittest.mock
+ import requests
++from requests.adapters import HTTPAdapter
++from urllib3.util.retry import Retry
+ 
+ kats = {}
+ kats["kem"] = None
+@@ -267,4 +269,8 @@ def requests_get():
+ 
+ @functools.lru_cache
+ def cached_requests_get(url: str):
+-    return requests.get(url)
++    # Retry with increasing delays if the server is overloaded
++    retry = Retry(total=5, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])
++    with requests.Session() as session:
++        session.mount("https://", HTTPAdapter(max_retries=retry))
++        return session.get(url)
