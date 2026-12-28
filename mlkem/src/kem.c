@@ -95,18 +95,16 @@ int mlk_kem_check_sk(const uint8_t sk[MLKEM_INDCCA_SECRETKEYBYTES],
    */
 
   /* Declassify the public part of the secret key */
-  MLK_CT_TESTING_DECLASSIFY(sk + MLKEM_INDCPA_SECRETKEYBYTES,
+  MLK_CT_TESTING_DECLASSIFY(sk + MLKEM_SK_PK_OFFSET,
                             MLKEM_INDCCA_PUBLICKEYBYTES);
-  MLK_CT_TESTING_DECLASSIFY(
-      sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES, MLKEM_SYMBYTES);
+  MLK_CT_TESTING_DECLASSIFY(sk + MLKEM_SK_HPK_OFFSET, MLKEM_SYMBYTES);
 
-  MLK_CHECK(mlk_hash_h(test, sk + MLKEM_INDCPA_SECRETKEYBYTES,
-                       MLKEM_INDCCA_PUBLICKEYBYTES));
+  MLK_CHECK(
+      mlk_hash_h(test, sk + MLKEM_SK_PK_OFFSET, MLKEM_INDCCA_PUBLICKEYBYTES));
   /* This doesn't have to be a constant-time memcmp, but it's the only place
    * in the library where a normal memcmp would be used otherwise, so for sake
    * of minimizing stdlib dependency, we use our constant-time one anyway. */
-  ret = mlk_ct_memcmp(sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES,
-                      test, MLKEM_SYMBYTES)
+  ret = mlk_ct_memcmp(sk + MLKEM_SK_HPK_OFFSET, test, MLKEM_SYMBYTES)
             ? MLK_ERR_INVALID_SK
             : 0;
 
@@ -232,14 +230,14 @@ int mlk_kem_keypair_derand(uint8_t pk[MLKEM_INDCCA_PUBLICKEYBYTES],
 {
   int ret;
 
-  MLK_CHECK(mlk_indcpa_keypair_derand(pk, sk, coins, context));
+  MLK_CHECK(mlk_indcpa_keypair_derand(pk, sk + MLKEM_SK_INDCPA_SK_OFFSET, coins,
+                                      context));
 
-  mlk_memcpy(sk + MLKEM_INDCPA_SECRETKEYBYTES, pk, MLKEM_INDCCA_PUBLICKEYBYTES);
-  MLK_CHECK(mlk_hash_h(sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES,
-                       pk, MLKEM_INDCCA_PUBLICKEYBYTES));
+  mlk_memcpy(sk + MLKEM_SK_PK_OFFSET, pk, MLKEM_INDCCA_PUBLICKEYBYTES);
+  MLK_CHECK(
+      mlk_hash_h(sk + MLKEM_SK_HPK_OFFSET, pk, MLKEM_INDCCA_PUBLICKEYBYTES));
   /* Value z for pseudo-random output on reject */
-  mlk_memcpy(sk + MLKEM_INDCCA_SECRETKEYBYTES - MLKEM_SYMBYTES,
-             coins + MLKEM_SYMBYTES, MLKEM_SYMBYTES);
+  mlk_memcpy(sk + MLKEM_SK_Z_OFFSET, coins + MLKEM_SYMBYTES, MLKEM_SYMBYTES);
 
   /* Declassify public key */
   MLK_CT_TESTING_DECLASSIFY(pk, MLKEM_INDCCA_PUBLICKEYBYTES);
@@ -386,7 +384,7 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
 {
   int ret = 0;
   uint8_t fail;
-  const uint8_t *pk = sk + MLKEM_INDCPA_SECRETKEYBYTES;
+  const uint8_t *pk = sk + MLKEM_SK_PK_OFFSET;
   MLK_ALLOC(buf, uint8_t, 2 * MLKEM_SYMBYTES, context);
   MLK_ALLOC(kr, uint8_t, 2 * MLKEM_SYMBYTES, context);
   MLK_ALLOC(tmp, uint8_t, MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES,
@@ -401,12 +399,10 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
   /* Specification: Implements @[FIPS203, Section 7.3, Hash check] */
   MLK_CHECK(mlk_kem_check_sk(sk, context));
 
-  MLK_CHECK(mlk_indcpa_dec(buf, ct, sk, context));
+  MLK_CHECK(mlk_indcpa_dec(buf, ct, sk + MLKEM_SK_INDCPA_SK_OFFSET, context));
 
   /* Multitarget countermeasure for coins + contributory KEM */
-  mlk_memcpy(buf + MLKEM_SYMBYTES,
-             sk + MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES,
-             MLKEM_SYMBYTES);
+  mlk_memcpy(buf + MLKEM_SYMBYTES, sk + MLKEM_SK_HPK_OFFSET, MLKEM_SYMBYTES);
   MLK_CHECK(mlk_hash_g(kr, buf, 2 * MLKEM_SYMBYTES));
 
   /* Recompute and compare ciphertext */
@@ -416,8 +412,7 @@ int mlk_kem_dec(uint8_t ss[MLKEM_SSBYTES],
   fail = mlk_ct_memcmp(ct, tmp, MLKEM_INDCCA_CIPHERTEXTBYTES);
 
   /* Compute rejection key */
-  mlk_memcpy(tmp, sk + MLKEM_INDCCA_SECRETKEYBYTES - MLKEM_SYMBYTES,
-             MLKEM_SYMBYTES);
+  mlk_memcpy(tmp, sk + MLKEM_SK_Z_OFFSET, MLKEM_SYMBYTES);
   mlk_memcpy(tmp + MLKEM_SYMBYTES, ct, MLKEM_INDCCA_CIPHERTEXTBYTES);
   MLK_CHECK(
       mlk_hash_j(buf, tmp, MLKEM_SYMBYTES + MLKEM_INDCCA_CIPHERTEXTBYTES));

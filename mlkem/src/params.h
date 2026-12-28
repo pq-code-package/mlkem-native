@@ -67,10 +67,35 @@
   (MLKEM_POLYVECCOMPRESSEDBYTES_DU + MLKEM_POLYCOMPRESSEDBYTES_DV)
 
 #define MLKEM_INDCCA_PUBLICKEYBYTES (MLKEM_INDCPA_PUBLICKEYBYTES)
-/* 32 bytes of additional space to save H(pk) */
-#define MLKEM_INDCCA_SECRETKEYBYTES                            \
-  (MLKEM_INDCPA_SECRETKEYBYTES + MLKEM_INDCPA_PUBLICKEYBYTES + \
-   2 * MLKEM_SYMBYTES)
+
+/* Layout of the packed secret key
+ *  sk[MLKEM_INDCCA_SECRETKEYBYTES] = (indcpa_sk, pk, hpk, z)
+ * where hpk = H(pk):
+ *
+ *   +----------------+----------------+-----------+-----------+
+ *   | indcpa_sk      | pk             | hpk       | z         |
+ *   +----------------+----------------+-----------+-----------+
+ *   | INDCPA_        | INDCCA_        | SYMBYTES  | SYMBYTES  |
+ *   | SECRETKEYBYTES | PUBLICKEYBYTES |           |           |
+ *   +----------------+----------------+-----------+-----------+
+ */
+#define MLKEM_SK_INDCPA_SK_OFFSET 0
+#define MLKEM_SK_INDCPA_SK_BYTES MLKEM_INDCPA_SECRETKEYBYTES
+
+#define MLKEM_SK_PK_OFFSET \
+  (MLKEM_SK_INDCPA_SK_OFFSET + MLKEM_SK_INDCPA_SK_BYTES)
+#define MLKEM_SK_PK_BYTES MLKEM_INDCCA_PUBLICKEYBYTES
+
+#define MLKEM_SK_HPK_OFFSET (MLKEM_SK_PK_OFFSET + MLKEM_SK_PK_BYTES)
+#define MLKEM_SK_HPK_BYTES MLKEM_SYMBYTES
+
+#define MLKEM_SK_Z_OFFSET (MLKEM_SK_HPK_OFFSET + MLKEM_SK_HPK_BYTES)
+#define MLKEM_SK_Z_BYTES MLKEM_SYMBYTES
+
+#define MLKEM_SK_END (MLKEM_SK_Z_OFFSET + MLKEM_SK_Z_BYTES)
+
+#define MLKEM_INDCCA_SECRETKEYBYTES MLKEM_SK_END
+
 #define MLKEM_INDCCA_CIPHERTEXTBYTES (MLKEM_INDCPA_BYTES)
 
 /* Number of SHAKE128 blocks which are squeezed at once to sample an entry of
