@@ -208,6 +208,10 @@ static int example_mlkem512_decaps(void)
 {
   uint8_t ss[MLKEM512_BYTES];
 
+  printf("  Checking secret key... ");
+  CHECK(mlkem512_check_sk(test_vector_sk_512) == 0);
+  printf("DONE\n");
+
   printf("  Decaps... ");
   CHECK(mlkem512_dec(ss, test_vector_ct_512, test_vector_sk_512) == 0);
   CHECK(memcmp(ss, test_vector_ss_512, MLKEM512_BYTES) == 0);
@@ -219,6 +223,10 @@ static int example_mlkem768_decaps(void)
 {
   uint8_t ss[MLKEM768_BYTES];
 
+  printf("  Checking secret key... ");
+  CHECK(mlkem768_check_sk(test_vector_sk_768) == 0);
+  printf("DONE\n");
+
   printf("  Decaps... ");
   CHECK(mlkem768_dec(ss, test_vector_ct_768, test_vector_sk_768) == 0);
   CHECK(memcmp(ss, test_vector_ss_768, MLKEM768_BYTES) == 0);
@@ -229,6 +237,10 @@ static int example_mlkem768_decaps(void)
 static int example_mlkem1024_decaps(void)
 {
   uint8_t ss[MLKEM1024_BYTES];
+
+  printf("  Checking secret key... ");
+  CHECK(mlkem1024_check_sk(test_vector_sk_1024) == 0);
+  printf("DONE\n");
 
   printf("  Decaps... ");
   CHECK(mlkem1024_dec(ss, test_vector_ct_1024, test_vector_sk_1024) == 0);
