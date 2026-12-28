@@ -8,6 +8,7 @@ needs "s2n_bignum/x86/proofs/base.ml";;
 needs "mlkem_native/x86_64/proofs/mlkem_utils.ml";;
 
 needs "mlkem_native/common/mlkem_specs.ml";;
+needs "mlkem_native/common/ntt_layers.ml";;
 needs "mlkem_native/x86_64/proofs/mlkem_zetas.ml";;
 
 (* print_literal_from_elf "x86_64/mlkem/mlkem_ntt_avx2_asm.o";; *)
@@ -1046,6 +1047,20 @@ let ntt_montmul_fold_rules =
     [ntt_montmul_add; ntt_montmul_sub;
      ntt_montmul_add_swap; ntt_montmul_sub_swap]);;
 
+(* ------------------------------------------------------------------------- *)
+(* The specification as a sum for the layer-by-layer congruence proof.       *)
+(* ------------------------------------------------------------------------- *)
+
+let AVX2_FORWARD_NTT_SUM = prove
+ (`avx2_forward_ntt f k =
+   (&1 * strided_sum f 128 2 ((k DIV 16) MOD 2)
+          (&17 pow (2 * avx2_ntt_order (16 * (k DIV 32) + k MOD 16) + 1)))
+   rem &3329`,
+  REWRITE_TAC[avx2_forward_ntt] THEN
+  CONV_TAC(TOP_DEPTH_CONV let_CONV) THEN
+  REWRITE_TAC[INT_MUL_LID; GSYM INT_POW_POW; ISUM_STRIDED_SUM] THEN
+  CONV_TAC NUM_REDUCE_CONV);;
+
 let MLKEM_NTT_CORRECT = prove
   (`!a zetas (zetas_list:int16 list) x pc.
     aligned 32 a /\
@@ -1175,28 +1190,14 @@ let MLKEM_NTT_CORRECT = prove
       (CONJUNCTS(tryfind (CONV_RULE EXPAND_CASES_CONV o snd) asl))
     and asms =
       map snd (filter (is_local_definition [ntt_montmul] o concl o snd) asl) in
-    let lfn' = LOCAL_CONGBOUND_RULE lfn (rev asms) in
+    let step = CONGBOUND_STEP_RULE ASM_CONGBOUND_RULE (num 3329)
+                                   lfn (rev asms) in
 
   REPEAT(GEN_REWRITE_TAC I
    [TAUT `p /\ q /\ r /\ s <=> (p /\ q /\ r) /\ s`] THEN CONJ_TAC) THEN
 
-    W(MP_TAC o ASM_CONGBOUND_RULE lfn' o rand o lhand o rator o lhand o snd) THEN
-   (MATCH_MP_TAC MONO_AND THEN CONJ_TAC THENL
-    [REWRITE_TAC[INVERSE_MOD_CONV `inverse_mod 3329 65536`] THEN
-     MATCH_MP_TAC(REWRITE_RULE[IMP_CONJ_ALT] INT_CONG_TRANS) THEN
-     CONV_TAC(ONCE_DEPTH_CONV AVX2_FORWARD_NTT_CONV) THEN
-     REWRITE_TAC[GSYM INT_REM_EQ; o_THM] THEN CONV_TAC INT_REM_DOWN_CONV THEN
-     REWRITE_TAC[INT_REM_EQ] THEN
-     REWRITE_TAC[REAL_INT_CONGRUENCE; INT_OF_NUM_EQ; ARITH_EQ] THEN
-     REWRITE_TAC[GSYM REAL_OF_INT_CLAUSES] THEN
-     CONV_TAC(RAND_CONV REAL_POLY_CONV) THEN
-     (* Integer closure needs no execution assumptions. *)
-     POP_ASSUM_LIST(K REAL_INTEGER_TAC);
-     MATCH_MP_TAC(INT_ARITH
-      `l':int <= l /\ u <= u'
-       ==> l <= x /\ x <= u ==> l' <= x /\ x <= u'`) THEN
-     CONV_TAC INT_REDUCE_CONV]))
-);;
+    LAYERED_TRANSFORM_TAC (num 3329) step
+      AVX2_FORWARD_NTT_SUM [AVX2_NTT_ORDER_CLAUSES]));;
 
 let MLKEM_NTT_NOIBT_SUBROUTINE_CORRECT  = prove
   (`!a zetas (zetas_list:int16 list) x pc stackpointer returnaddress.

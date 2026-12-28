@@ -69,6 +69,7 @@ aarch64/mlkem_intt_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/mlkem_zetas.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -81,6 +82,7 @@ aarch64/mlkem_ntt_aarch64_asm:
   - proofs/hol_light/aarch64/proofs/mlkem_zetas.ml
   - proofs/hol_light/aarch64/proofs/subroutine_signatures.ml
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   s2n_bignum:
   - arm/proofs/base.ml
   - arm/proofs/consttime.ml
@@ -332,6 +334,7 @@ x86_64/keccak_f1600_x4_avx512_asm:
 x86_64/mlkem_intt_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_intt_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_intt_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
@@ -344,6 +347,7 @@ x86_64/mlkem_intt_avx2_asm:
 x86_64/mlkem_ntt_avx2_asm:
   files:
   - proofs/hol_light/common/mlkem_specs.ml
+  - proofs/hol_light/common/ntt_layers.ml
   - proofs/hol_light/x86_64/mlkem/mlkem_ntt_avx2_asm.S
   - proofs/hol_light/x86_64/proofs/mlkem_ntt_avx2_asm.ml
   - proofs/hol_light/x86_64/proofs/mlkem_utils.ml
