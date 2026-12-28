@@ -12,6 +12,7 @@ needs "s2n_bignum/x86/proofs/base.ml";;
 needs "mlkem_native/x86_64/proofs/mlkem_utils.ml";;
 
 needs "mlkem_native/x86_64/proofs/mlkem_compress_common.ml";;
+needs "mlkem_native/x86_64/proofs/mlkem_compress_rounding.ml";;
 needs "mlkem_native/x86_64/proofs/mlkem_compress_consts.ml";;
 
 (* print_literal_from_elf "x86_64/mlkem/mlkem_poly_compress_d11_avx2_asm.o";; *)
@@ -795,13 +796,20 @@ let DECOMPRESS_MULADD_2048_JOIN = prove(`((word_add:(32)word->(32)word->(32)word
 let WORD_SUBWORD_USHR_HIGH_64 = REWRITE_RULE[DIMINDEX_CONV `dimindex(:64)`]
   (INST_TYPE [`:64`,`:N`] WORD_SUBWORD_USHR_HIGH);;  
 
-let DECOMPRESS_D11_CORRECT = prove(`!(x : 16 word). val x < 3329 ==> compress_d11 x = word_subword (compress_d11_avx2 x) (0,11)`,
-  let CORE = prove(`!(x : num). x < 3329 ==> compress_d11 (word x) = word_subword (compress_d11_avx2 (word x)) (0,11)`,
-    REWRITE_TAC[compress_d11; compress_d11_avx2] THEN
-    BRUTE_FORCE_WITH (CONV_TAC(WORD_REDUCE_CONV THENC NUM_REDUCE_CONV))) in
-  GEN_TAC THEN DISCH_TAC THEN
-  MP_TAC(SPEC `val(x:16 word)` CORE) THEN
-  ASM_REWRITE_TAC[WORD_VAL]);;
+let DECOMPRESS_D11_CORRECT = prove(
+  `!(x : 16 word). val x < 3329 ==>
+   compress_d11 x = word_subword (compress_d11_avx2 x) (0,11)`,
+  REPEAT STRIP_TAC THEN REWRITE_TAC[compress_d11; compress_d11_avx2] THEN
+  CONV_TAC SYM_CONV THEN
+  ASM_CASES_TAC `x:int16 = word 0` THENL
+   [ASM_REWRITE_TAC[] THEN CONV_TAC(TOP_DEPTH_CONV
+     (WORD_RED_CONV ORELSEC NUM_RED_CONV));
+    ALL_TAC] THEN
+  SUBGOAL_THEN `1 <= val(x:int16)` ASSUME_TAC THENL
+   [ASM_REWRITE_TAC[ARITH_RULE `1 <= n <=> ~(n = 0)`; VAL_EQ_0]; ALL_TAC] THEN
+  ASM_SIMP_TAC[HIGH_HALF_MINUS_BORROW; ARITH_RULE `36 < 40`] THEN
+  COMPRESS_MULHRS_TAC 8192
+   `(161271 * val(x:int16) + 131036) DIV 262144` `2048`);;
  
 type asm_info = { label: string; thm: thm; comp: string; addr: term; rhs: term };;
 

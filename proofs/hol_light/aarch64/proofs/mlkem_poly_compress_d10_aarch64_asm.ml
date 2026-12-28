@@ -12,6 +12,7 @@ needs "s2n_bignum/arm/proofs/base.ml";;
 
 needs "mlkem_native/common/mlkem_specs.ml";;
 needs "mlkem_native/aarch64/proofs/mlkem_utils.ml";;
+needs "mlkem_native/aarch64/proofs/mlkem_compress_rounding.ml";;
 
 (**** print_literal_from_elf "aarch64/mlkem/mlkem_poly_compress_d10_aarch64_asm.o";;
  ****)
@@ -438,12 +439,14 @@ let compress_d10_aarch64 = new_definition
                   &2147483648) div &4294967296)`;;
 
 (* The low 10 bits of compress_d10_aarch64 x are compress_d10 x for all
- * x in [0, 3328]; checked for each of the 3329 values. *)
-let COMPRESS_D10_AARCH64_CORRECT = PROVE_BY_COEFF_ENUMERATION
-  [compress_d10_aarch64; compress_d10]
-  `!x:int16. val x < 3329
+ * x in [0, 3328]. *)
+let COMPRESS_D10_AARCH64_CORRECT = prove
+ (`!x:int16. val x < 3329
              ==> word_subword (compress_d10_aarch64 x) (0,10) : 10 word =
-                 compress_d10 x`;;
+                 compress_d10 x`,
+  COMPRESS_SQDMULH_TAC [compress_d10_aarch64; compress_d10]
+   `(1321131424 * val(x:int16) + 2147483648) DIV 4294967296` `1024` THEN
+  SIMP_TAC[DIV_1; MOD_LT; ARITH_RULE `x <= 1024 ==> x < 4294967296`]);;
 
 (* ------------------------------------------------------------------------- *)
 (* pack and compact: 4 coefficients in bytes 0..4 of a 64-bit lane.          *)
