@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798472581898,
+  "lastUpdate": 1798472592508,
   "repoUrl": "https://github.com/pq-code-package/mlkem-native",
   "entries": {
     "Arm Cortex-A76 (Raspberry Pi 5) benchmarks": [
@@ -46590,6 +46590,75 @@ window.BENCHMARK_DATA = {
           {
             "name": "ML-KEM-1024 decaps",
             "value": 95882,
+            "unit": "cycles"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "committer": {
+            "email": "beckphan@amazon.co.uk",
+            "name": "Hanno Becker",
+            "username": "hanno-becker"
+          },
+          "distinct": true,
+          "id": "887939537247419be199ee759df07b1a1a14fb1a",
+          "message": "HOL-Light/x86_64: Adapt the AVX-512 Keccak proofs\n\nA round of keccak_f1600_x1_avx512_asm and keccak_f1600_x4_avx512_asm\nnow has 110 instead of 105 instructions, in another order.\n\nUpdate the byte code, the program offsets of the rounds and the loop,\nand the numbers of steps in both proofs. The tactics and the theorems\nstay the same. The accepted definitions and bind.yml get the new byte\ncode and its hash.\n\nSigned-off-by: Hanno Becker <beckphan@amazon.co.uk>",
+          "timestamp": "2026-12-28T13:22:00Z",
+          "tree_id": "f1e95d80457b624fe86f7c5ceeeb82623044157a",
+          "url": "https://github.com/pq-code-package/mlkem-native/commit/887939537247419be199ee759df07b1a1a14fb1a"
+        },
+        "date": 1798472592085,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "ML-KEM-512 keypair",
+            "value": 29102,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 encaps",
+            "value": 35015,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-512 decaps",
+            "value": 44447,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 keypair",
+            "value": 47466,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 encaps",
+            "value": 53950,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-768 decaps",
+            "value": 66647,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 keypair",
+            "value": 70793,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 encaps",
+            "value": 79897,
+            "unit": "cycles"
+          },
+          {
+            "name": "ML-KEM-1024 decaps",
+            "value": 95873,
             "unit": "cycles"
           }
         ]
