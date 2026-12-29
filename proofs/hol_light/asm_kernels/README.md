@@ -19,7 +19,7 @@ See [SOUNDNESS.md](../../../SOUNDNESS.md) for a detailed analysis of the scope, 
 Since proof scripts are OCaml code that could bypass HOL Light's kernel, the proofs can also be re-checked by replaying
 their kernel traces in a separate kernel and comparing definitions and statements with *accepted* copies: reviewed
 text files, checked into [hol_trace/accepted/](hol_trace/accepted), that record which definitions each proof may rely on
-and which theorems it claims. See [hol_trace/README.md](hol_trace/README.md).
+and which theorems it claims. See [../hol_trace/README.md](../hol_trace/README.md).
 
 Each function is proved in a separate `.ml` file in [aarch64/proofs/](aarch64/proofs) and [x86_64/proofs/](x86_64/proofs). Each file
 contains the byte code being verified, as well as the specification that is being proved.
@@ -109,12 +109,12 @@ Each proof's definitions and main theorems are also recorded in accepted files u
 [hol_trace/accepted/](hol_trace/accepted), which CI checks by replaying the proof in a separate HOL Light process
 that loads none of s2n-bignum or the proof scripts. **When you change or add a proof, update its accepted files**
 with `scripts/autogen --hol-trace-defs FUNC` in the `hol_light` nix shell, review the diff and commit it with the proof;
-see [Changing or adding a proof](hol_trace/README.md#changing-or-adding-a-proof).
+see [Changing or adding a proof](../hol_trace/README.md#changing-or-adding-a-proof).
 
 The proofs are about the machine code in these object files. To check that a build of
 mlkem-native contains the same code, build it with `make CHECK_BINARY=1`, or run
 `check-binary FILE ...` on any ELF object, library or executable; see
-[hol_trace/README.md](hol_trace/README.md#how-it-works) and [BUILDING.md](../../../BUILDING.md).
+[../hol_trace/README.md](../hol_trace/README.md#how-it-works) and [BUILDING.md](../../../BUILDING.md).
 
 ## Interactive proof development
 

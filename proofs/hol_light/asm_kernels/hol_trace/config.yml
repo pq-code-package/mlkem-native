@@ -1,0 +1,14 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# Settings of hol-trace for the proofs in asm_kernels. See "Proof directory"
+# in proofs/hol_light/hol_trace/README.md.
+
+# `needs "mlkem_native/FILE"` loads FILE from asm_kernels.
+import_prefix: mlkem_native
+
+# ARCH/mlkem/FUNC.S is the assembly that ARCH/proofs/FUNC.ml is about.
+code_dir: mlkem
+
+# The assembly declares the function NAME as `.global mlk_NAME`.
+symbol_prefix: mlk_

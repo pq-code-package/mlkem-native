@@ -51,7 +51,7 @@ is of increasing importance.
 v2.1 introduces proof capture and replay using [HOLTrace](https://holtrace.cr.yp.to/)
 to remove the need to review and trust HOL Light proof scripts. In particular, this
 detects proof scripts that cheat by adding new axioms, bypassing the kernel, or using
-non-standard definitions. See [hol_trace/README.md](proofs/hol_light/asm_kernels/hol_trace/README.md)
+non-standard definitions. See [hol_trace/README.md](proofs/hol_light/hol_trace/README.md)
 and [SOUNDNESS.md](SOUNDNESS.md) for details.
 ([#1972](https://github.com/pq-code-package/mlkem-native/pull/1972))
 

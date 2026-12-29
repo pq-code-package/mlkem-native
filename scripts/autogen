@@ -4534,7 +4534,7 @@ def gen_hol_trace_defs(selection):
     """Regenerate accepted HOLTrace files. selection is "all" or a
     comma-separated list of `base`, `specs` and function names, as for
     `hol-trace outline -p`."""
-    hol_trace = "proofs/hol_light/asm_kernels/hol_trace/hol-trace"
+    hol_trace = "proofs/hol_light/hol_trace/hol-trace"
     accepted = "proofs/hol_light/asm_kernels/hol_trace/accepted"
     machine = platform.machine().lower()
     native = "aarch64" if machine in ["arm64", "aarch64"] else machine
@@ -5131,7 +5131,7 @@ def gen_hol_light_bind():
     proved function, from the accepted .defs. `hol-trace bind` reads the
     .defs and the proofs' assembly as this run of autogen leaves them,
     including what earlier steps changed but have not yet written."""
-    hol_trace = "proofs/hol_light/asm_kernels/hol_trace/hol-trace"
+    hol_trace = "proofs/hol_light/hol_trace/hol-trace"
     if not os.path.exists(hol_trace):
         return
     patterns = [
@@ -6499,6 +6499,10 @@ def _main():
     args = parser.parse_args()
 
     os.chdir(os.path.join(os.path.dirname(__file__), ".."))
+
+    # The proofs that hol-trace works on. Set this here, since not every nix
+    # shell for autogen does.
+    os.environ["PROOF_DIR"] = os.path.abspath("proofs/hol_light/asm_kernels")
 
     if args.slothy == []:
         args.slothy = slothy_choices

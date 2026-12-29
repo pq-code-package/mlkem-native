@@ -65,7 +65,7 @@
             export HOL_LIGHT_SRC=${config.packages.hol_light.src.url}
             export S2N_BIGNUM_SRC=${config.packages.s2n_bignum.src.url}
             # hol-trace, appended to PATH.
-            export PATH="$PATH:$PROOF_DIR/hol_trace"
+            export PATH="$PATH:$REPO_ROOT/proofs/hol_light/hol_trace"
           '';
           mkHolLightShell = packages: (util.mkShell {
             inherit packages;

@@ -7,7 +7,7 @@ extend-include = [
     ".github/actions/cbmc/merge",
     "scripts/check-binary",
     "proofs/cbmc/scripts/deps",
-    "proofs/hol_light/asm_kernels/hol_trace/hol-trace",
+    "proofs/hol_light/hol_trace/hol-trace",
     "proofs/hol_light/asm_kernels/scripts/deps",
     "scripts/autogen",
     "scripts/cfify",

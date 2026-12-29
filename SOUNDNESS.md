@@ -522,7 +522,7 @@ check that no new axioms are introduced, and compare the definitions against
 trusted definitions generated from the pinned HOL Light and s2n-bignum, as
 well as against reviewed definitions and theorem statements expected from
 the proof at hand. See
-[`proofs/hol_light/asm_kernels/hol_trace/README.md`](proofs/hol_light/asm_kernels/hol_trace/README.md).
+[`proofs/hol_light/hol_trace/README.md`](proofs/hol_light/hol_trace/README.md).
 
 We use HOL Light and [HolLean](https://github.com/hol-light-family/HolLean),
 a re-implementation of the HOL Light kernel in Lean, as replay kernels.

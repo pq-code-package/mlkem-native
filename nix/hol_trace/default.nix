@@ -3,9 +3,9 @@
 
 # HOLTrace (https://holtrace.cr.yp.to/) records the primitive inferences
 # of a HOL Light run in a trace file, which a separate HOL Light process
-# replays through its own kernel. See proofs/hol_light/asm_kernels/hol_trace/README.md.
+# replays through its own kernel. See proofs/hol_light/hol_trace/README.md.
 #
-# This builds everything that proofs/hol_light/asm_kernels/hol_trace/hol-trace needs:
+# This builds everything that proofs/hol_light/hol_trace/hol-trace needs:
 #
 # - hol_light_record: our HOL Light with HOLTrace's `install+hashtt`.
 #   Runs the proofs and writes the traces. hashtt changes the kernel

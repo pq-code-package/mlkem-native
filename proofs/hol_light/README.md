@@ -8,3 +8,5 @@ use the [HOL Light](https://hol-light.github.io/) theorem prover:
 
 - [asm_kernels](asm_kernels): Proofs for each AArch64 and x86_64 assembly
   function in mlkem-native.
+- [hol_trace](hol_trace): Tool to re-check proofs by replaying their kernel
+  traces, and to compare the proved statements with reviewed copies.

@@ -7,7 +7,7 @@ open HolCore.Kernel
 
 /- HolLean's HolTrace.verifyFile performs the replay, starting from a bare
    kernel.  This adapter writes the replayed theory in the result format
-   described in proofs/hol_light/asm_kernels/hol_trace/term_encoding.ml; `hol-trace
+   described in proofs/hol_light/hol_trace/term_encoding.ml; `hol-trace
    compare` applies the acceptance policy. -/
 namespace HolTraceAdapter
 

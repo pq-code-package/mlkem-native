@@ -25,7 +25,7 @@
 (*   HOLTRACE_RESULT      result file; format in term_encoding.ml            *)
 (* ========================================================================= *)
 
-needs "mlkem_native/hol_trace/term_encoding.ml";;
+needs "hol_trace/term_encoding.ml";;
 
 let hol_trace_result_file =
   try Sys.getenv "HOLTRACE_RESULT" with Not_found ->

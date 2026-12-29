@@ -2,4 +2,3 @@
 /traces/**
 !/traces/**/
 !/traces/**/README.md
-/__pycache__/

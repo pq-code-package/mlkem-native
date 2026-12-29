@@ -29,7 +29,7 @@ runs:
           echo "HOLTRACE_PROOFS=${proofs[*]}" >> "$GITHUB_ENV"
     # This runs the proof scripts, which are not trusted, in the checkout
     # that the later steps use; see "Not yet isolated" in
-    # proofs/hol_light/asm_kernels/hol_trace/README.md.
+    # proofs/hol_light/hol_trace/README.md.
     - name: Capture traces
       shell: ${{ env.SHELL }}
       run: |
