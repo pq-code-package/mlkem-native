@@ -110,6 +110,10 @@ nix build .#repro.all
 cat result/SHA256SUMS
 ```
 
+The [Reproducible builds](../../.github/workflows/repro.yml) workflow does
+this for `.#repro.clang` on x86-64 and AArch64 Linux. Start it by hand to
+include macOS, or with `builds` set to `all` to compare GCC on Linux.
+
 ## Building another version of the source
 
 To build a different checkout with the compilers and flags of this one, pass
