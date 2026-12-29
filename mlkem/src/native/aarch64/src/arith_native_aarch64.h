@@ -55,7 +55,7 @@ MLK_INTERNAL_DATA_DECLARATION const uint8_t mlk_aarch64_compress_d5_table[32];
 void mlk_ntt_aarch64_asm(int16_t p[256], const int16_t twiddles12345[80],
                          const int16_t twiddles56[384])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_ntt_aarch64_asm.ml */
+ * in proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_ntt_aarch64_asm.ml */
 __contract__(
   requires(memory_no_alias(p, sizeof(int16_t) * MLKEM_N))
   requires(array_abs_bound(p, 0, MLKEM_N, MLKEM_Q))
@@ -71,7 +71,7 @@ __contract__(
 void mlk_intt_aarch64_asm(int16_t p[256], const int16_t twiddles12345[80],
                           const int16_t twiddles56[384])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_intt_aarch64_asm.ml */
+ * in proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_intt_aarch64_asm.ml */
 __contract__(
   requires(memory_no_alias(p, sizeof(int16_t) * MLKEM_N))
   requires(twiddles12345 == mlk_aarch64_invntt_zetas_layer12345)
@@ -85,7 +85,9 @@ __contract__(
 #define mlk_poly_reduce_aarch64_asm MLK_NAMESPACE(poly_reduce_aarch64_asm)
 void mlk_poly_reduce_aarch64_asm(int16_t p[256])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_reduce_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_reduce_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(p, sizeof(int16_t) * MLKEM_N))
   assigns(memory_slice(p, sizeof(int16_t) * MLKEM_N))
@@ -95,7 +97,9 @@ __contract__(
 #define mlk_poly_tomont_aarch64_asm MLK_NAMESPACE(poly_tomont_aarch64_asm)
 void mlk_poly_tomont_aarch64_asm(int16_t p[256])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_tomont_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_tomont_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(p, sizeof(int16_t) * MLKEM_N))
   assigns(memory_slice(p, sizeof(int16_t) * MLKEM_N))
@@ -109,7 +113,8 @@ void mlk_poly_mulcache_compute_aarch64_asm(int16_t cache[128],
                                            const int16_t zetas[128],
                                            const int16_t zetas_twisted[128])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_mulcache_compute_aarch64_asm.ml
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_mulcache_compute_aarch64_asm.ml
  */
 __contract__(
   requires(memory_no_alias(cache, sizeof(int16_t) * (MLKEM_N / 2)))
@@ -123,7 +128,9 @@ __contract__(
 #define mlk_poly_tobytes_aarch64_asm MLK_NAMESPACE(poly_tobytes_aarch64_asm)
 void mlk_poly_tobytes_aarch64_asm(uint8_t r[384], const int16_t a[256])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_tobytes_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_tobytes_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, MLKEM_POLYBYTES))
   requires(memory_no_alias(a, sizeof(int16_t) * MLKEM_N))
@@ -134,7 +141,9 @@ __contract__(
 #define mlk_poly_frombytes_aarch64_asm MLK_NAMESPACE(poly_frombytes_aarch64_asm)
 void mlk_poly_frombytes_aarch64_asm(int16_t r[256], const uint8_t a[384])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_frombytes_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_frombytes_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
   requires(memory_no_alias(a, MLKEM_POLYBYTES))
@@ -146,7 +155,9 @@ __contract__(
   MLK_NAMESPACE(poly_compress_d4_aarch64_asm)
 void mlk_poly_compress_d4_aarch64_asm(uint8_t r[128], const int16_t a[256])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d4_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_compress_d4_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, MLKEM_POLYCOMPRESSEDBYTES_D4))
   requires(memory_no_alias(a, sizeof(int16_t) * MLKEM_N))
@@ -159,7 +170,9 @@ __contract__(
 void mlk_poly_compress_d5_aarch64_asm(uint8_t r[160], const int16_t a[256],
                                       const uint8_t table[32])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d5_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_compress_d5_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, MLKEM_POLYCOMPRESSEDBYTES_D5))
   requires(memory_no_alias(a, sizeof(int16_t) * MLKEM_N))
@@ -172,7 +185,9 @@ __contract__(
   MLK_NAMESPACE(poly_compress_d10_aarch64_asm)
 void mlk_poly_compress_d10_aarch64_asm(uint8_t r[320], const int16_t a[256])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d10_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_compress_d10_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, MLKEM_POLYCOMPRESSEDBYTES_D10))
   requires(memory_no_alias(a, sizeof(int16_t) * MLKEM_N))
@@ -184,7 +199,9 @@ __contract__(
   MLK_NAMESPACE(poly_compress_d11_aarch64_asm)
 void mlk_poly_compress_d11_aarch64_asm(uint8_t r[352], const int16_t a[256])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_poly_compress_d11_aarch64_asm.ml */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_compress_d11_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, MLKEM_POLYCOMPRESSEDBYTES_D11))
   requires(memory_no_alias(a, sizeof(int16_t) * MLKEM_N))
@@ -197,7 +214,8 @@ __contract__(
 void mlk_poly_decompress_d4_aarch64_asm(int16_t r[256], const uint8_t a[128],
                                         const uint8_t table[32])
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d4_aarch64_asm.ml */
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_decompress_d4_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
   requires(memory_no_alias(a, MLKEM_POLYCOMPRESSEDBYTES_D4))
@@ -211,7 +229,8 @@ __contract__(
 void mlk_poly_decompress_d5_aarch64_asm(int16_t r[256], const uint8_t a[160],
                                         const uint8_t table[112])
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d5_aarch64_asm.ml */
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_decompress_d5_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
   requires(memory_no_alias(a, MLKEM_POLYCOMPRESSEDBYTES_D5))
@@ -225,7 +244,8 @@ __contract__(
 void mlk_poly_decompress_d10_aarch64_asm(int16_t r[256], const uint8_t a[320],
                                          const uint8_t table[80])
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d10_aarch64_asm.ml */
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_decompress_d10_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
   requires(memory_no_alias(a, MLKEM_POLYCOMPRESSEDBYTES_D10))
@@ -239,7 +259,8 @@ __contract__(
 void mlk_poly_decompress_d11_aarch64_asm(int16_t r[256], const uint8_t a[352],
                                          const uint8_t table[112])
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/aarch64/proofs/mlkem_poly_decompress_d11_aarch64_asm.ml */
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_poly_decompress_d11_aarch64_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
   requires(memory_no_alias(a, MLKEM_POLYCOMPRESSEDBYTES_D11))
@@ -254,7 +275,7 @@ void mlk_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm(
     int16_t r[256], const int16_t a[512], const int16_t b[512],
     const int16_t b_cache[256])
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.ml.
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.ml.
  */
 __contract__(
     requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
@@ -271,7 +292,7 @@ void mlk_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm(
     int16_t r[256], const int16_t a[768], const int16_t b[768],
     const int16_t b_cache[384])
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.ml.
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.ml.
  */
 __contract__(
     requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
@@ -288,7 +309,7 @@ void mlk_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm(
     int16_t r[256], const int16_t a[1024], const int16_t b[1024],
     const int16_t b_cache[512])
 /* This must be kept in sync with the HOL-Light specification in
- * proofs/hol_light/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.ml.
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.ml.
  */
 __contract__(
     requires(memory_no_alias(r, sizeof(int16_t) * MLKEM_N))
@@ -304,7 +325,9 @@ MLK_MUST_CHECK_RETURN_VALUE
 uint64_t mlk_rej_uniform_aarch64_asm(int16_t r[256], const uint8_t *buf,
                                      uint64_t buflen, const uint8_t table[4096])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/aarch64/proofs/mlkem_rej_uniform_aarch64_asm.ml. */
+ * in
+ * proofs/hol_light/asm_kernels/aarch64/proofs/mlkem_rej_uniform_aarch64_asm.ml.
+ */
 __contract__(
     requires(buflen % 24 == 0)
     requires(memory_no_alias(buf, buflen))

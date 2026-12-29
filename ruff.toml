@@ -8,7 +8,7 @@ extend-include = [
     "scripts/check-binary",
     "proofs/cbmc/scripts/deps",
     "proofs/hol_light/hol_trace/hol-trace",
-    "proofs/hol_light/scripts/deps",
+    "proofs/hol_light/asm_kernels/scripts/deps",
     "scripts/autogen",
     "scripts/cfify",
     "scripts/check-contracts",

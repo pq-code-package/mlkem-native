@@ -17,7 +17,7 @@ HOL_LIGHT_DIR="@hol_light@/lib/hol_light"
 HOL_SERVER_SRC="@hol_server_src@"
 
 # cd to proofs directory if in mlkem-native repo
-PROOF_DIR="$(git rev-parse --show-toplevel 2>/dev/null)/proofs/hol_light"
+PROOF_DIR="$(git rev-parse --show-toplevel 2>/dev/null)/proofs/hol_light/asm_kernels"
 [ -d "$PROOF_DIR" ] && cd "$PROOF_DIR"
 
 echo "Starting HOL Light server on port $PORT..."

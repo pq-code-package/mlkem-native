@@ -1444,7 +1444,7 @@ LICENSE_COMMENT = """\
 """
 # Every .defs file says where its notation is explained.
 NOTATION_COMMENT = (
-    "# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.\n"
+    "# The notation is explained in {proof_dir}/hol_trace/accepted/README.md.\n"
 )
 
 DEFS_COMMENT = (
@@ -1455,7 +1455,7 @@ DEFS_COMMENT = (
 # The definitions that the main theorems use beyond the shared files
 # in accepted/base and accepted/spec. Written by `hol-trace outline`
 # or `hol-trace compare --accept`. check-binary compares the byte list
-# with functions in binaries, through proofs/hol_light/bind.yml.
+# with functions in binaries, through {proof_dir}/bind.yml.
 """
     + NOTATION_COMMENT
 )
@@ -1503,6 +1503,7 @@ def conform(
     accept_hashed=False,
     out_defs_path=None,
     out_thms_path=None,
+    proof_dir=None,
 ):
     """Check one replay result. Return a list of report lines.
 
@@ -1513,7 +1514,8 @@ def conform(
     write out_defs_path and out_thms_path if given, to hold exactly what
     the result needs beyond the layers, but only if nothing differs from a
     layer, and only if every new entry is shown in full or accept_hashed
-    is set."""
+    is set. proof_dir: the proofs' directory, as named in the comments of
+    the written files."""
     axioms, definitions, typedefs, named = read_result(result_path)
     theory = Theory(definitions, typedefs)
     render = Renderer(theory)
@@ -1603,7 +1605,7 @@ def conform(
             "from, then use --accept-hashed"
         )
     if accept:
-        comment = DEFS_COMMENT.format(proof=proof)
+        comment = DEFS_COMMENT.format(proof=proof, proof_dir=proof_dir)
         write_entries(out_defs_path or defs_path, comment, new_defs)
         write_entries(
             out_thms_path or thms_path, THMS_COMMENT.format(proof=proof), new_thms

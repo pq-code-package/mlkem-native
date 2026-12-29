@@ -9,7 +9,7 @@ For every assembly function with a HOL Light proof, look for a function
 symbol of the same name in the given files, with or without a namespace
 prefix. If there is one, compare the SHA-256 of its code with the hash
 of the proof's byte list in its accepted FUNC.defs, as recorded in
-proofs/hol_light/bind.yml. scripts/autogen generates bind.yml from the
+proofs/hol_light/asm_kernels/bind.yml. scripts/autogen generates bind.yml from the
 .defs, with `hol-trace bind`; check-binary reads nothing else, so a copy
 of it and of bind.yml suffices to check a build anywhere. The exit status
 is 1 if any check fails.
@@ -27,7 +27,7 @@ Options:
   --require-match
                fail if no function in the FILEs has a proof
   --bind FILE  read the hashes from FILE instead of this checkout's
-               proofs/hol_light/bind.yml
+               proofs/hol_light/asm_kernels/bind.yml
 
 Usage:
   check-binary [--show-all] [--force-all] [--quiet] [--require-match]
@@ -44,7 +44,7 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
-HOL_LIGHT = os.path.join(ROOT, "proofs", "hol_light")
+HOL_LIGHT = os.path.join(ROOT, "proofs", "hol_light", "asm_kernels")
 BIND_YML = os.path.join(HOL_LIGHT, "bind.yml")
 
 

@@ -38,7 +38,7 @@ make run_acvp
 The resulting binaries can be found in `test/build` (their full path is printed by `make`).
 
 To check that the assembled byte code in the final libraries match the machine code that the
-[HOL Light Proofs](proofs/hol_light) reason about, use
+[HOL Light Proofs](proofs/hol_light/asm_kernels) reason about, use
 
 ```bash
 make CHECK_BINARY=1  # with any target, e.g. `make test CHECK_BINARY=1`
@@ -141,6 +141,11 @@ Linux profiles remain supported.
 For detailed information on how to use the script, please refer to
 `./scripts/tests --help`.
 
+### Reproducible builds
+
+To build `libmlkem.so` so that every machine produces the same bytes, for example to verify the binary, see
+[nix/repro](nix/repro/README.md).
+
 ### Windows
 
 You can also build **mlkem-native** on Windows using `nmake` and an MSVC compiler.
@@ -176,4 +181,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for instructions on how to setup and use 
 
 ### Running the HOL-Light proofs
 
-Once you are in the `nix` shell or have all tools setup by hand, use `./scripts/tests hol_light` (or just `tests hol_light` in the `nix` shell) to re-check the HOL-Light proofs. Note that depending on the function, they will take a long time. See `tests hol_light --help` for details on the command line options, and [proofs/hol_light](proofs/hol_light) for more details on the HOL-Light proofs in general.
+Once you are in the `nix` shell or have all tools setup by hand, use `./scripts/tests hol_light` (or just `tests hol_light` in the `nix` shell) to re-check the HOL-Light proofs. Note that depending on the function, they will take a long time. See `tests hol_light --help` for details on the command line options, and [proofs/hol_light/asm_kernels](proofs/hol_light/asm_kernels) for more details on the HOL-Light proofs in general.

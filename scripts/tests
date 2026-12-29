@@ -1314,7 +1314,7 @@ class Tests:
             self.check_fail()
 
         def list_proofs(arch):
-            cmd_str = ["./proofs/hol_light/" + arch + "/list_proofs.sh"]
+            cmd_str = ["./proofs/hol_light/asm_kernels/" + arch + "/list_proofs.sh"]
             p = subprocess.run(cmd_str, capture_output=True, universal_newlines=False)
             proofs = filter(lambda s: s.strip() != "", p.stdout.decode().split("\n"))
             return list(proofs)
@@ -1334,7 +1334,7 @@ class Tests:
                 start = time.time()
                 proof_bin = f"mlkem/{func}.native"
                 proof_target = f"mlkem/{func}.correct"
-                proof_dir = "proofs/hol_light/" + arch
+                proof_dir = "proofs/hol_light/asm_kernels/" + arch
                 # Remove intermediate proof files to force-rerun
                 try:
                     os.remove(os.path.join(proof_dir, proof_bin))
@@ -1347,7 +1347,7 @@ class Tests:
                         f"mlkem/{func}.correct",
                     ]
                     + self.make_j(),
-                    cwd="proofs/hol_light/" + arch,
+                    cwd="proofs/hol_light/asm_kernels/" + arch,
                     env=os.environ.copy(),
                     capture_output=(self.args.verbose is False),
                 )

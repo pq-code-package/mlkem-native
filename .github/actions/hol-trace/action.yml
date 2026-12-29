@@ -53,7 +53,7 @@ runs:
         hol-trace compare -j "$HOLTRACE_JOBS" --backend hol-light -p "${proofs[@]}" || status=1
         hol-trace compare -j "$HOLTRACE_JOBS" --backend hol-lean -p "${proofs[@]}" || status=1
         # CI never accepts: the accepted files must be unchanged.
-        git diff --exit-code HEAD -- proofs/hol_light/hol_trace/accepted || status=1
+        git diff --exit-code HEAD -- proofs/hol_light/asm_kernels/hol_trace/accepted || status=1
         exit "$status"
     - name: Check machine-code bindings
       shell: ${{ env.SHELL }}
@@ -63,7 +63,7 @@ runs:
         # only functions with a proof, of the bytes that the proof is about.
         objects=()
         for proof in "${proofs[@]}"; do
-          objects+=("proofs/hol_light/${proof%%/*}/mlkem/${proof#*/}.o")
+          objects+=("proofs/hol_light/asm_kernels/${proof%%/*}/mlkem/${proof#*/}.o")
         done
         check-binary --force-all "${objects[@]}"
     - name: Remove traces and replay results
@@ -74,7 +74,7 @@ runs:
         read -r -a proofs <<<"${HOLTRACE_PROOFS:-}"
         for proof in "${proofs[@]}"; do
           [[ "$proof" =~ ^(aarch64|x86_64)/[a-zA-Z0-9_]+$ ]] || continue
-          trace="proofs/hol_light/hol_trace/traces/$proof"
+          trace="proofs/hol_light/asm_kernels/hol_trace/traces/$proof"
           rm -f -- "$trace.50" "$trace.raw.50" "$trace."*.result
         done
     - name: Upload proof logs
@@ -83,8 +83,8 @@ runs:
       with:
         name: holtrace-logs
         path: |
-          proofs/hol_light/hol_trace/traces/**/*.gen.log
-          proofs/hol_light/hol_trace/traces/**/*.replay.log
-          proofs/hol_light/hol_trace/traces/**/*.manifest.json
+          proofs/hol_light/asm_kernels/hol_trace/traces/**/*.gen.log
+          proofs/hol_light/asm_kernels/hol_trace/traces/**/*.replay.log
+          proofs/hol_light/asm_kernels/hol_trace/traces/**/*.manifest.json
         if-no-files-found: warn
         retention-days: 7

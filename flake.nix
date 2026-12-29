@@ -43,13 +43,13 @@
           holLightShellHook = ''
             # Resolve the repo root independently of the directory from which
             # `nix develop` was invoked, so that PROOF_DIR / IMPORTS_DIR always
-            # point at the real proofs/hol_light tree (and .imports is not
-            # created in a spurious subdirectory-nested path).
+            # point at the real proofs/hol_light/asm_kernels tree (and .imports
+            # is not created in a spurious subdirectory-nested path).
             REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || echo "$PWD")"
             export PATH="$REPO_ROOT/scripts:$PATH"
-            export PROOF_DIR="$REPO_ROOT/proofs/hol_light"
+            export PROOF_DIR="$REPO_ROOT/proofs/hol_light/asm_kernels"
             # Namespaced imports root for HOL-Light proofs.
-            # See proofs/hol_light/scripts/deps for the enforced rule.
+            # See proofs/hol_light/asm_kernels/scripts/deps for the enforced rule.
             export IMPORTS_DIR="$PROOF_DIR/.imports"
             mkdir -p "$IMPORTS_DIR"
             ln -sfn "$S2N_BIGNUM_DIR" "$IMPORTS_DIR/s2n_bignum"
@@ -65,7 +65,7 @@
             export HOL_LIGHT_SRC=${config.packages.hol_light.src.url}
             export S2N_BIGNUM_SRC=${config.packages.s2n_bignum.src.url}
             # hol-trace, appended to PATH.
-            export PATH="$PATH:$PROOF_DIR/hol_trace"
+            export PATH="$PATH:$REPO_ROOT/proofs/hol_light/hol_trace"
           '';
           mkHolLightShell = packages: (util.mkShell {
             inherit packages;
@@ -103,6 +103,10 @@
           packages.toolchain_ppc64le = util.toolchain_ppc64le;
           packages.toolchain_aarch64_be = util.toolchain_aarch64_be;
           packages.gcc-arm-embedded = pkgs.gcc-arm-embedded;
+
+          # Reproducible builds of libmlkem.so, e.g.
+          # `nix build .#repro.x86_64.clang17.O3`. See nix/repro/README.md.
+          legacyPackages.repro = import ./nix/repro { inherit system; };
 
           devShells.default = (util.mkShell {
             packages = builtins.attrValues
