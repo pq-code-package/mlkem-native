@@ -47,6 +47,58 @@ It imports `randombytes`, and depending on the compiler also `memcpy` and
 [libmlkem.map](libmlkem.map) lists the exported functions. A new function in
 the mlkem-native API has to be added there by hand.
 
+## Disassembly of a library
+
+Next to each `libmlkem.so`, the build writes `libmlkem.S`, one assembly file
+for the whole library. It assembles to the bytes of the library as loaded at
+address 0, from the first section up to the end of the code and `.rodata`. The
+build reassembles the file and fails if a byte differs.
+
+The code is given as instructions, with labels from the symbol table of the
+library, and everything else as data. The label `memcpy_plt` marks the stub
+that calls the imported function `memcpy`.
+
+An instruction is given as bytes, with the disassembly in a comment, in two
+cases:
+
+- It refers to an address outside of the file, such as the global offset
+  table. On AArch64, this includes every `adrp`.
+- The assembler would choose another encoding, as for many `nop`
+  instructions on x86-64.
+
+On `rv32im`, two instructions together form an address: `auipc` and, for a
+call, `jalr`. Both keep their numbers, and a comment at the second one names
+the address:
+
+```text
+        auipc ra, 0x9
+        jalr 0x410(ra)  // mlkem_keccakf1600_permute
+```
+
+### Sections outside of the file
+
+- The ELF header and the program headers come before the first section. The
+  ELF header changes with the size of the debug information, and so with each
+  line added to the C code.
+- The dynamic section and the global offset table follow the code and
+  `.rodata`. On `x86_64` and `aarch64`, so does `.eh_frame`, the data for
+  unwinding the stack.
+
+### Checking a file by hand
+
+On `x86_64` and `aarch64`, the bytes have the same position in `libmlkem.so`
+as in memory. On a machine of the same architecture, assemble the file and
+compare it with that part of the library. `START` is the first address in the
+comment at the top of `libmlkem.S`, such as `0x238`:
+
+```sh
+gcc -c result/libmlkem.S -o image.o
+objcopy -O binary -j .text image.o image.bin
+cmp -n "$(wc -c < image.bin)" -i 0:START image.bin result/libmlkem.so
+```
+
+`cmp` prints nothing if the bytes are equal.
+
 ## Comparing machines
 
 `.#repro.clang` contains all Clang builds and `.#repro.all` contains all

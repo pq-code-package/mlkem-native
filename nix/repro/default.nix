@@ -46,7 +46,7 @@ let
     '') [ "mlkem" "examples/monolithic_build_multilevel" ];
 
   # GNU binutils and glibc for a target supported by nixpkgs.
-  gnuTarget = { system, triple, buildPackages, cflags }:
+  gnuTarget = { system, triple, buildPackages, cflags, objdumpFlags ? "" }:
     let
       bintools = buildPackages.binutils-unwrapped;
       targetPrefix = bintools.targetPrefix or "";
@@ -59,6 +59,8 @@ let
       inherit triple buildPackages cflags libc prefix targetPrefix;
       libcIncludes = [ "include" ];
       ld = "${prefix}ld -z relro -z now";
+      as = "${prefix}as";
+      objdump = "${prefix}objdump --wide ${objdumpFlags}";
       toolchains = { inherit clang17 gcc12; };
     };
 
@@ -68,6 +70,7 @@ let
       triple = "x86_64-unknown-linux-gnu";
       buildPackages = pkgs.pkgsCross.gnu64.buildPackages;
       cflags = "-fno-stack-protector";
+      objdumpFlags = "-M intel";
     };
     aarch64 = gnuTarget {
       system = "aarch64-linux";
@@ -75,13 +78,15 @@ let
       buildPackages = pkgs.pkgsCross.aarch64-multiplatform.buildPackages;
       cflags = "-fstack-protector-strong --param ssp-buffer-size=4";
     };
-    rv32im = {
+    rv32im = rec {
       triple = "riscv32-linux-musl";
       cflags = "-march=rv32im -mabi=ilp32 -mno-relax -fno-stack-protector";
       # nixpkgs has no cached libc for this target. Zig ships musl headers.
       libc = "${pkgs-2605.zig_0_16}/lib/zig/libc/include";
       libcIncludes = [ "riscv32-linux-musl" "generic-musl" "riscv-linux-any" "any-linux-any" ];
       ld = "${pkgs-2605.llvmPackages_21.lld}/bin/ld.lld";
+      as = "${(clang21 { inherit triple; }).command} ${cflags} -c";
+      objdump = "${pkgs-2605.llvmPackages_21.llvm}/bin/llvm-objdump";
       toolchains = { inherit clang21; };
     };
   };
@@ -116,6 +121,7 @@ let
     in
     pkgs.stdenvNoCC.mkDerivation {
       inherit name;
+      nativeBuildInputs = [ pkgs.python3 ];
       unpackPhase = ''
         runHook preUnpack
         mkdir source
@@ -150,11 +156,14 @@ let
           echo "libmlkem.so contains the build directory $root" >&2
           exit 1
         fi
+        python3 ${./disassemble.py} --title "${name}/libmlkem.so" \
+          --objdump "${target.objdump}" --as "${target.as}" \
+          --cpp "${cc.command} -E" libmlkem.so libmlkem.S
         runHook postBuild
       '';
       installPhase = ''
         runHook preInstall
-        install -D -m 444 -t $out libmlkem.so
+        install -D -m 444 -t $out libmlkem.so libmlkem.S
         runHook postInstall
       '';
       # The output must not contain store paths, which differ between machines.
@@ -178,7 +187,7 @@ let
       (lib.filterAttrs (c: _: select c) byCc)))
     builds)) + ''
     cd $out
-    find . -name libmlkem.so | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
+    find . -name 'libmlkem.*' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
   '');
 in
 builds // {
