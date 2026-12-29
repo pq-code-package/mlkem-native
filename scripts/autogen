@@ -6,6 +6,7 @@ import subprocess
 import fnmatch
 import glob
 import hashlib
+import json
 import tempfile
 import platform
 import argparse
@@ -65,6 +66,9 @@ _RE_LEADING_SPACE = re.compile(r"^(\s*)")
 # read/writes to the file system.
 _file_cache = {}
 _file_cache_lock = threading.Lock()
+
+# Disassembly of the builds in nix/repro
+PREBUILT_DIR = "proofs/hol_light/compiled_C/prebuilt"
 
 _errors = []
 _errors_lock = threading.Lock()
@@ -2829,7 +2833,9 @@ def get_asm_source_files(main_only=False, core_only=False, strip_mlkem=False):
             "dev/**/*.S", strip_mlkem=strip_mlkem
         )
     else:
-        return get_files("**/*.S", strip_mlkem=strip_mlkem)
+        # The disassembly in compiled_C/prebuilt/ is not source code
+        files = get_files("**/*.S", strip_mlkem=strip_mlkem)
+        return [f for f in files if not f.startswith(f"{PREBUILT_DIR}/")]
 
 
 def get_header_files(main_only=False, core_only=False):
@@ -5379,6 +5385,53 @@ TEST_VECTOR_DESCRIPTION = [
 ]
 
 
+def update_prebuilt(force_cross=()):
+    """Update the disassembly of the reproducible builds in PREBUILT_DIR.
+
+    By default, skip the builds for which Nix would have to build a GCC cross
+    compiler from source."""
+    if shutil.which("nix-build") is None:
+        raise Exception("Could not find nix-build, which --update-prebuilt needs")
+
+    def nix(*args):
+        result = subprocess.run(args, capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            raise Exception(f"{' '.join(args)} failed:\n{result.stderr}")
+        return result.stdout
+
+    # Use nix-build instead of `nix build`, which ignores files that are not
+    # tracked by git. The build does not depend on the current nix shell.
+    repro = "./nix/repro"
+    variants = json.loads(
+        nix("nix-instantiate", "--eval", "--strict", "--json", repro, "-A", "variants")
+    )
+    selection = "all" if force_cross else "cached"
+    built = nix("nix-build", "--no-out-link", repro, "-A", selection).strip()
+
+    expected, skipped = set(), []
+    for variant in variants:
+        prebuilt = f"{PREBUILT_DIR}/{variant}/libmlkem.S"
+        expected.add(prebuilt)
+        asm = pathlib.Path(built, variant, "libmlkem.S")
+        if not asm.exists():
+            skipped.append(prebuilt)
+            continue
+        os.makedirs(os.path.dirname(prebuilt), exist_ok=True)
+        update_file(prebuilt, asm.read_text(encoding="utf-8"))
+
+    if skipped:
+        console.print(
+            "[yellow]Skipped builds that need a GCC cross compiler built from "
+            "source. Use --force-cross on Linux to update them:[/]"
+        )
+        for path in skipped:
+            console.print(f"  {path}")
+
+    for path in glob.glob(f"{PREBUILT_DIR}/*/*/*/libmlkem.S"):
+        if path not in expected:
+            update_file(path, None)
+
+
 def gen_test_vectors():
     """Generate expected test vectors using ACVP binaries and notrandombytes.
 
@@ -6495,6 +6548,16 @@ def _main():
         "Requires ACVP binaries to be built first "
         "(e.g. `make acvp OPT=0`).",
     )
+    parser.add_argument(
+        "--update-prebuilt",
+        default=False,
+        action="store_true",
+        help=f"Only update the disassembly in {PREBUILT_DIR}/ from the C code, using "
+        "the reproducible builds in nix/repro. Run autogen without this option "
+        "first if the C code is not up to date. Builds that need a GCC cross "
+        "compiler built from source are skipped unless --force-cross is given, "
+        "with or without a value.",
+    )
 
     args = parser.parse_args()
 
@@ -6632,6 +6695,11 @@ def _main():
             ("Generate Rust test vectors", gen_rust_test_vectors),
             ("Format files", lambda: format_files(args.dry_run)),
         ]
+
+    # When --update-prebuilt is set, only do that. It builds the C code as it is
+    # on disk, without changes from the steps above that are not yet written.
+    if args.update_prebuilt:
+        steps = [("Update prebuilt/", lambda: update_prebuilt(force_cross))]
 
     global _progress, _main_task
     with Progress(

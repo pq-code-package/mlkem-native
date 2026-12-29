@@ -177,6 +177,11 @@ let
       target.toolchains)
     targets;
 
+  # Whether this machine can download the compiler. It has to build a GCC cross
+  # compiler from source, but not one for its own architecture.
+  isCached = targetName: ccName:
+    lib.hasPrefix "clang" ccName || system == "${targetName}-linux";
+
   # Selected builds in one tree, with a SHA256SUMS file to compare machines.
   collect = name: select: pkgs.runCommand name { } (''
     mkdir $out
@@ -184,14 +189,23 @@ let
     (t: byCc: lib.concatLists (lib.mapAttrsToList
       (c: lib.mapAttrsToList
         (o: drv: "install -D -m 444 -t $out/${t}/${c}/${o} ${drv}/*\n"))
-      (lib.filterAttrs (c: _: select c) byCc)))
+      (lib.filterAttrs (c: _: select t c) byCc)))
     builds)) + ''
     cd $out
     find . -name 'libmlkem.*' | LC_ALL=C sort | xargs sha256sum > SHA256SUMS
   '');
 in
 builds // {
-  all = collect "libmlkem-all" (_: true);
-  # Everything that needs no compiler built from source.
-  clang = collect "libmlkem-clang" (lib.hasPrefix "clang");
+  all = collect "libmlkem-all" (_: _: true);
+  # The same builds on every machine, without a compiler built from source
+  clang = collect "libmlkem-clang" (_: lib.hasPrefix "clang");
+  # Every build that this machine can do without building a compiler
+  cached = collect "libmlkem-cached" isCached;
+
+  # The paths of all builds in the trees above
+  variants = lib.concatLists (lib.mapAttrsToList
+    (t: byCc: lib.concatLists (lib.mapAttrsToList
+      (c: byOpt: map (o: "${t}/${c}/${o}") (lib.attrNames byOpt))
+      byCc))
+    builds);
 }
