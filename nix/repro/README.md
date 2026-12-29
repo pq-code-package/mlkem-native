@@ -99,6 +99,26 @@ cmp -n "$(wc -c < image.bin)" -i 0:START image.bin result/libmlkem.so
 
 `cmp` prints nothing if the bytes are equal.
 
+## Updating the checked-in disassembly
+
+The `libmlkem.S` of every build is checked in, as described in
+[compiled_C](../../proofs/hol_light/compiled_C/README.md). A change to the C
+code that changes the generated code has to update these files:
+
+1. In the nix shell, generate the C code and then these files:
+
+   ```sh
+   autogen
+   autogen --update-prebuilt
+   ```
+
+2. If the second command reports skipped builds, they need a GCC cross
+   compiler built from source. On Linux, let Nix build it:
+
+   ```sh
+   autogen --update-prebuilt --force-cross
+   ```
+
 ## Comparing machines
 
 `.#repro.clang` contains all Clang builds and `.#repro.all` contains all

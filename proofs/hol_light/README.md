@@ -10,3 +10,5 @@ use the [HOL Light](https://hol-light.github.io/) theorem prover:
   function in mlkem-native.
 - [hol_trace](hol_trace): Tool to re-check proofs by replaying their kernel
   traces, and to compare the proved statements with reviewed copies.
+- [compiled_C](compiled_C): Disassembly of the library as compiled from C, as
+  the starting point for proofs about the whole library.
