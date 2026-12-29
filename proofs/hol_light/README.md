@@ -2,7 +2,7 @@
 
 # HOL Light proofs
 
-This directory contains proofs for all AArch64 and x86_64 assembly in mlkem-native.
+This directory contains proofs for all AArch64, x86_64 and RV32IM assembly in mlkem-native.
 They are written in the [HOL Light](https://hol-light.github.io/) theorem prover, utilizing the assembly verification
 infrastructure from [s2n-bignum](https://github.com/awslabs/s2n-bignum).
 
@@ -15,13 +15,19 @@ The one exception is rejection sampling (`rej_uniform_aarch64_asm` and `rej_unif
 functionally correct and memory-safe, but not constant-time. Rejection sampling operates on public data only and is
 safely variable-time, so no constant-time proof is needed.
 
+For RV32IM, the timing claim follows the s2n-bignum RISC-V model. In
+particular, `MUL` and `MULH` are modeled without operand-dependent timing
+events. The proof therefore applies to implementations where those
+instructions have fixed latency, or where any operand-dependent latency is
+otherwise excluded from the attacker model.
+
 See [SOUNDNESS.md](../../SOUNDNESS.md) for a detailed analysis of the scope, assumptions and risks of the formal verification efforts.
 Since proof scripts are OCaml code that could bypass HOL Light's kernel, the proofs can also be re-checked by replaying
 their kernel traces in a separate kernel and comparing definitions and statements with *accepted* copies: reviewed
 text files, checked into [hol_trace/accepted/](hol_trace/accepted), that record which definitions each proof may rely on
 and which theorems it claims. See [hol_trace/README.md](hol_trace/README.md).
 
-Each function is proved in a separate `.ml` file in [aarch64/proofs/](aarch64/proofs) and [x86_64/proofs/](x86_64/proofs). Each file
+Each function is proved in a separate `.ml` file in [aarch64/proofs/](aarch64/proofs), [x86_64/proofs/](x86_64/proofs) and [riscv32/proofs/](riscv32/proofs). Each file
 contains the byte code being verified, as well as the specification that is being proved.
 
 ## Primer
@@ -103,7 +109,15 @@ make -C proofs/hol_light/x86_64
 
 will build and run the proofs. Note that this make take hours even on powerful machines.
 
-For convenience, you can also use `tests hol_light` which wraps the `make` invocation above; see `tests hol_light --help`.
+For RV32IM, use the shell containing the cross toolchain:
+
+```bash
+nix develop .#hol_light-cross-riscv32 --experimental-features 'nix-command flakes'
+make -C proofs/hol_light/riscv32
+```
+
+For convenience, you can also use `tests hol_light` which wraps the `make` invocation above. Pass `-a riscv32` for the
+RV32IM proofs; see `tests hol_light --help`.
 
 Each proof's definitions and main theorems are also recorded in accepted files under
 [hol_trace/accepted/](hol_trace/accepted), which CI checks by replaying the proof in a separate HOL Light process
@@ -135,7 +149,7 @@ echo '1+1;;' | nc -w 5 127.0.0.1 2012
 
 ## What is covered?
 
-All AArch64 and x86_64 assembly routines used in mlkem-native are covered.
+All AArch64, x86_64 and RV32IM assembly routines used in mlkem-native are covered.
 
 ### AArch64
 
@@ -176,6 +190,17 @@ The NTT and invNTT functions are super-optimized using SLOTHY[^SLOTHY].
   * 4-fold Keccak-F1600 using AVX2: [keccak_f1600_x4_avx2_asm.S](x86_64/mlkem/keccak_f1600_x4_avx2_asm.S)
   * Keccak-F1600 using AVX-512: [keccak_f1600_x1_avx512_asm.S](x86_64/mlkem/keccak_f1600_x1_avx512_asm.S)
   * 4-fold Keccak-F1600 using AVX-512: [keccak_f1600_x4_avx512_asm.S](x86_64/mlkem/keccak_f1600_x4_avx512_asm.S)
+
+### RV32IM
+
+
+- ML-KEM Arithmetic:
+  * RV32IM forward NTT: [mlkem_ntt_rv32im_asm.S](riscv32/mlkem/mlkem_ntt_rv32im_asm.S)
+  * RV32IM inverse NTT: [mlkem_intt_rv32im_asm.S](riscv32/mlkem/mlkem_intt_rv32im_asm.S)
+  * RV32IM base multiplications: [mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S](riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_rv32im_asm.S) [mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S](riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_rv32im_asm.S) [mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S](riscv32/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_rv32im_asm.S)
+  * RV32IM modular reduction: [mlkem_poly_reduce_rv32im_asm.S](riscv32/mlkem/mlkem_poly_reduce_rv32im_asm.S)
+  * RV32IM conversion to Montgomery form: [mlkem_poly_tomont_rv32im_asm.S](riscv32/mlkem/mlkem_poly_tomont_rv32im_asm.S)
+  * RV32IM 'multiplication cache' computation: [mlkem_poly_mulcache_compute_rv32im_asm.S](riscv32/mlkem/mlkem_poly_mulcache_compute_rv32im_asm.S)
 
 <!--- bibliography --->
 [^HYBRID]: Becker, Kannwischer: Hybrid scalar/vector implementations of Keccak and SPHINCS+ on AArch64, [https://eprint.iacr.org/2022/1243](https://eprint.iacr.org/2022/1243)

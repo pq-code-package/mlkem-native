@@ -1,0 +1,18 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_poly_mulcache_compute_rv32im_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mlkem_poly_mulcache_compute_mc: 84 bytes
+# sha256 9cc8977f61ffb8008eea255f82b3751db3a9920df62f4ef5d24344c773487575
+definition mlkem_poly_mulcache_compute_mc
+  |- mlkem_poly_mulcache_compute_mc
+     = #x[b7 02 01 0d 13 8e 05 20 83 27 06 00 83 96 25 00 03 97 65 00 b3 86 f6 02 93 d6 06 41 93 86
+          86 00 b3 96 56 02 33 07 f7 02 13 57 07 41 13 07 87 00 33 17 57 02 33 07 e0 40 23 10 d5 00
+          23 11 e5 00 13 06 46 00 13 05 45 00 93 85 85 00 e3 9e c5 fb 67 80 00 00]

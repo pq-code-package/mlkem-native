@@ -16,5 +16,7 @@
 arm/proofs/base.ml
 arm/proofs/consttime.ml
 common/misc.ml
+riscv/proofs/base.ml
+riscv/proofs/consttime.ml
 x86/proofs/base.ml
 x86/proofs/consttime.ml

@@ -1,0 +1,18 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_poly_reduce_rv32im_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+# mlkem_poly_reduce_mc: 76 bytes
+# sha256 713e4a9b8673118ce69db3e5c425c3ba8c095ce7bfd538f8cd2754211ab3c52f
+definition mlkem_poly_reduce_mc
+  |- mlkem_poly_reduce_mc
+     = #x[b7 02 01 0d b7 17 00 00 93 87 17 d0 37 b7 13 00 13 07 77 fb 93 03 05 00 13 0e 05 20 03 96
+          03 00 33 06 e6 02 13 56 06 41 13 06 86 00 33 16 56 02 93 56 f6 41 b3 f6 f6 00 33 06 d6 00
+          23 90 c3 00 93 83 23 00 e3 9c c3 fd 67 80 00 00]

@@ -1,0 +1,39 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+#
+# mlkem_rej_uniform_rv32im_asm
+#
+# The definitions that the main theorems use beyond the shared files
+# in accepted/base and accepted/spec. Written by `hol-trace outline`
+# or `hol-trace compare --accept`. check-binary compares the byte list
+# with functions in binaries, through proofs/hol_light/bind.yml.
+# The notation is explained in proofs/hol_light/hol_trace/accepted/README.md.
+
+definition REJ_SAMPLE
+  |- REJ_SAMPLE
+     = (specification "REJ_SAMPLE" REJ_SAMPLE:((12 word) list -> int16 list).
+         !l:((12 word) list).
+           REJ_SAMPLE l = FILTER (\x:int16. val x < 3329) (MAP (word_zx : 12 word -> int16) l))
+
+# mlkem_rej_uniform_mc: 536 bytes
+# sha256 d283d9ab29f492f759f9a1115f97352a90689e1b570b1f95ac2aa11deaa83c9b
+definition mlkem_rej_uniform_mc
+  |- mlkem_rej_uniform_mc
+     = #x[b7 12 00 00 93 82 12 d0 37 13 00 00 13 03 f3 ff 93 06 05 00 93 07 05 20 33 88 c5 00 13 0e
+          40 17 93 0e 06 00 63 74 ce 00 93 0e 0e 00 33 87 d5 01 03 ae 05 00 83 ae 45 00 03 af 85 00
+          93 85 c5 00 b3 7f 6e 00 b3 b8 5f 00 23 90 f6 01 93 98 18 00 b3 86 16 01 93 5f ce 00 b3 ff
+          6f 00 b3 b8 5f 00 23 90 f6 01 93 98 18 00 b3 86 16 01 93 5f 8e 01 93 98 8e 00 b3 8f 1f 01
+          b3 ff 6f 00 b3 b8 5f 00 23 90 f6 01 93 98 18 00 b3 86 16 01 93 df 4e 00 b3 ff 6f 00 b3 b8
+          5f 00 23 90 f6 01 93 98 18 00 b3 86 16 01 93 df 0e 01 b3 ff 6f 00 b3 b8 5f 00 23 90 f6 01
+          93 98 18 00 b3 86 16 01 93 df ce 01 93 18 4f 00 b3 8f 1f 01 b3 ff 6f 00 b3 b8 5f 00 23 90
+          f6 01 93 98 18 00 b3 86 16 01 93 5f 8f 00 b3 ff 6f 00 b3 b8 5f 00 23 90 f6 01 93 98 18 00
+          b3 86 16 01 93 5f 4f 01 b3 b8 5f 00 23 90 f6 01 93 98 18 00 b3 86 16 01 e3 94 e5 f2 63 80
+          05 11 03 ae 05 00 83 ae 45 00 03 af 85 00 93 85 c5 00 b3 7f 6e 00 b3 b8 5f 00 23 90 f6 01
+          93 98 18 00 b3 86 16 01 63 8c f6 0c 93 5f ce 00 b3 ff 6f 00 b3 b8 5f 00 23 90 f6 01 93 98
+          18 00 b3 86 16 01 63 8e f6 0a 93 5f 8e 01 93 98 8e 00 b3 8f 1f 01 b3 ff 6f 00 b3 b8 5f 00
+          23 90 f6 01 93 98 18 00 b3 86 16 01 63 8c f6 08 93 df 4e 00 b3 ff 6f 00 b3 b8 5f 00 23 90
+          f6 01 93 98 18 00 b3 86 16 01 63 8e f6 06 93 df 0e 01 b3 ff 6f 00 b3 b8 5f 00 23 90 f6 01
+          93 98 18 00 b3 86 16 01 63 80 f6 06 93 df ce 01 93 18 4f 00 b3 8f 1f 01 b3 ff 6f 00 b3 b8
+          5f 00 23 90 f6 01 93 98 18 00 b3 86 16 01 63 8e f6 02 93 5f 8f 00 b3 ff 6f 00 b3 b8 5f 00
+          23 90 f6 01 93 98 18 00 b3 86 16 01 63 80 f6 02 93 5f 4f 01 b3 b8 5f 00 23 90 f6 01 93 98
+          18 00 b3 86 16 01 63 84 f6 00 e3 94 05 f1 33 85 a6 40 13 55 15 00 67 80 00 00]

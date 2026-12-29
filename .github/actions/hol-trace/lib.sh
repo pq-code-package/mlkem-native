@@ -10,12 +10,12 @@ ulimit -s 1048576
 
 read -r -a proofs <<<"${HOLTRACE_PROOFS:-}"
 for proof in "${proofs[@]}"; do
-  if ! [[ $proof =~ ^(aarch64|x86_64)/[a-zA-Z0-9_]+$ ]]; then
+  if ! [[ $proof =~ ^(aarch64|x86_64|riscv32)/[a-zA-Z0-9_]+$ ]]; then
     echo "invalid proof name: $proof" >&2
     exit 1
   fi
 done
 
 # Workers for each phase. hol-trace keeps one pool for the proofs of
-# both architectures: a worker that finishes takes the next proof.
+# all architectures: a worker that finishes takes the next proof.
 HOLTRACE_JOBS=${HOLTRACE_JOBS:-12}
