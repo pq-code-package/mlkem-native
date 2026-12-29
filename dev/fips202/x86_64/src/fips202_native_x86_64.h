@@ -32,7 +32,7 @@ void mlk_keccak_f1600_x4_avx2_asm(uint64_t states[100], const uint64_t rc[24],
                                   const uint64_t rho8[4],
                                   const uint64_t rho56[4])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/x86_64/proofs/keccak_f1600_x4_avx2_asm.ml */
+ * in proofs/hol_light/asm_kernels/x86_64/proofs/keccak_f1600_x4_avx2_asm.ml */
 __contract__(
   requires(memory_no_alias(states, sizeof(uint64_t) * 25 * 4))
   requires(rc == mlk_keccakf1600_round_constants)
@@ -46,7 +46,8 @@ __contract__(
 MLK_SYSV_ABI
 void mlk_keccak_f1600_x1_avx512_asm(uint64_t state[25], const uint64_t rc[24])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/x86_64/proofs/keccak_f1600_x1_avx512_asm.ml */
+ * in proofs/hol_light/asm_kernels/x86_64/proofs/keccak_f1600_x1_avx512_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(state, sizeof(uint64_t) * 25))
   requires(rc == mlk_keccakf1600_round_constants)
@@ -58,7 +59,8 @@ __contract__(
 MLK_SYSV_ABI
 void mlk_keccak_f1600_x4_avx512_asm(uint64_t states[100], const uint64_t rc[24])
 /* This must be kept in sync with the HOL-Light specification
- * in proofs/hol_light/x86_64/proofs/keccak_f1600_x4_avx512_asm.ml */
+ * in proofs/hol_light/asm_kernels/x86_64/proofs/keccak_f1600_x4_avx512_asm.ml
+ */
 __contract__(
   requires(memory_no_alias(states, sizeof(uint64_t) * 25 * 4))
   requires(rc == mlk_keccakf1600_round_constants)

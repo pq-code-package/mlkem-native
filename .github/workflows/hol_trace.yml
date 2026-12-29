@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   # Select the proofs that the change can affect, with
-  # proofs/hol_light/scripts/deps rev, from proofs/hol_light/deps.yml,
+  # proofs/hol_light/asm_kernels/scripts/deps rev, from proofs/hol_light/asm_kernels/deps.yml,
   # as HOL-Light CI does.
   check_modified_files:
     name: Determine changed files
@@ -51,7 +51,7 @@ jobs:
             all=(--all)
           fi
           # shellcheck disable=SC2086 # one argument per changed file
-          proofs=$(/usr/bin/python3 proofs/hol_light/scripts/deps rev "${all[@]}" $CHANGED_FILES | xargs)
+          proofs=$(/usr/bin/python3 proofs/hol_light/asm_kernels/scripts/deps rev "${all[@]}" $CHANGED_FILES | xargs)
           echo "Selected proofs: $proofs"
           echo "proofs=$proofs" >> "$GITHUB_OUTPUT"
 

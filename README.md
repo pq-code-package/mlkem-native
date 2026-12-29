@@ -62,7 +62,7 @@ in the source code. See [proofs/cbmc](proofs/cbmc) for details.
 All AArch64 and x86_64 assembly is proved functionally correct, memory-safe, and to have secret-independent timing
 (constant-time), at the object-code level. This uses the [HOL-Light](https://github.com/jrh13/hol-light) interactive theorem prover and the
 [s2n-bignum](https://github.com/awslabs/s2n-bignum/) verification infrastructure (which includes models of the
-relevant parts of the Arm and x86 architectures). See [proofs/hol_light](proofs/hol_light) for details.
+relevant parts of the Arm and x86 architectures). See [proofs/hol_light/asm_kernels](proofs/hol_light/asm_kernels) for details.
 
 **NOTE:** Formal Verification is never absolute. See [SOUNDNESS.md](SOUNDNESS.md) for a detailed analysis of the scope, assumptions and risks of the formal verification
 efforts around mlkem-native.
@@ -71,7 +71,7 @@ efforts around mlkem-native.
 
 All AArch64 and x86_64 assembly in mlkem-native is formally proved in [HOL Light](https://github.com/jrh13/hol-light) to be free of secret-dependent control flow,
 memory access patterns, and variable-latency instructions, thwarting most timing side channels
-(see [proofs/hol_light](proofs/hol_light) for details). C code is hardened against
+(see [proofs/hol_light/asm_kernels](proofs/hol_light/asm_kernels) for details). C code is hardened against
 compiler-introduced timing side channels (such as KyberSlash[^KyberSlash] or clangover[^clangover])
 through suitable barriers and constant-time patterns. The C code assumes constant-time 32x32->32 and 32x32->64 multiplication,
 which some targets do not provide, e.g., cores without a hardware multiplier or with early-terminating multiply instructions.

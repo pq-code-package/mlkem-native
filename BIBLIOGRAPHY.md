@@ -47,8 +47,8 @@ source code and documentation.
   - [dev/x86_64/src/mlkem_ntt_avx2_asm.S](dev/x86_64/src/mlkem_ntt_avx2_asm.S)
   - [mlkem/src/native/x86_64/src/mlkem_intt_avx2_asm.S](mlkem/src/native/x86_64/src/mlkem_intt_avx2_asm.S)
   - [mlkem/src/native/x86_64/src/mlkem_ntt_avx2_asm.S](mlkem/src/native/x86_64/src/mlkem_ntt_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_intt_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_intt_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_ntt_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_ntt_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_intt_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_intt_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_ntt_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_ntt_avx2_asm.S)
 
 ### `ArmARMv8M`
 
@@ -244,9 +244,9 @@ source code and documentation.
   - [mlkem/src/fips202/native/aarch64/auto.h](mlkem/src/fips202/native/aarch64/auto.h)
   - [mlkem/src/fips202/native/aarch64/src/keccak_f1600_x1_v84a_aarch64_asm.S](mlkem/src/fips202/native/aarch64/src/keccak_f1600_x1_v84a_aarch64_asm.S)
   - [mlkem/src/fips202/native/aarch64/src/keccak_f1600_x2_v84a_aarch64_asm.S](mlkem/src/fips202/native/aarch64/src/keccak_f1600_x2_v84a_aarch64_asm.S)
-  - [proofs/hol_light/README.md](proofs/hol_light/README.md)
-  - [proofs/hol_light/aarch64/mlkem/keccak_f1600_x1_v84a_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/keccak_f1600_x1_v84a_aarch64_asm.S)
-  - [proofs/hol_light/aarch64/mlkem/keccak_f1600_x2_v84a_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/keccak_f1600_x2_v84a_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/README.md](proofs/hol_light/asm_kernels/README.md)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/keccak_f1600_x1_v84a_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/keccak_f1600_x1_v84a_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/keccak_f1600_x2_v84a_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/keccak_f1600_x2_v84a_aarch64_asm.S)
 
 ### `KyberSlash`
 
@@ -298,11 +298,11 @@ source code and documentation.
   - [mlkem/src/native/aarch64/src/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.S](mlkem/src/native/aarch64/src/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.S)
   - [mlkem/src/poly.c](mlkem/src/poly.c)
   - [mlkem/src/poly_k.c](mlkem/src/poly_k.c)
-  - [proofs/hol_light/aarch64/mlkem/mlkem_intt_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/mlkem_intt_aarch64_asm.S)
-  - [proofs/hol_light/aarch64/mlkem/mlkem_ntt_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/mlkem_ntt_aarch64_asm.S)
-  - [proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.S)
-  - [proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.S)
-  - [proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_intt_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_intt_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_ntt_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_ntt_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k3_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k4_aarch64_asm.S)
 
 ### `PPC64ELFv2`
 
@@ -387,21 +387,21 @@ source code and documentation.
   - [mlkem/src/native/x86_64/src/mlkem_poly_decompress_d5_avx2_asm.S](mlkem/src/native/x86_64/src/mlkem_poly_decompress_d5_avx2_asm.S)
   - [mlkem/src/native/x86_64/src/mlkem_reduce_avx2_asm.S](mlkem/src/native/x86_64/src/mlkem_reduce_avx2_asm.S)
   - [mlkem/src/native/x86_64/src/mlkem_tomont_avx2_asm.S](mlkem/src/native/x86_64/src/mlkem_tomont_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_intt_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_intt_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_ntt_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_ntt_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_nttfrombytes_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_nttfrombytes_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_ntttobytes_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_ntttobytes_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_nttunpack_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_nttunpack_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d10_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d10_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d11_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d11_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d4_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d4_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d5_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_compress_d5_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d10_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d10_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d11_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d11_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d4_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d4_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d5_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_poly_decompress_d5_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_reduce_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_reduce_avx2_asm.S)
-  - [proofs/hol_light/x86_64/mlkem/mlkem_tomont_avx2_asm.S](proofs/hol_light/x86_64/mlkem/mlkem_tomont_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_intt_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_intt_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_ntt_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_ntt_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_nttfrombytes_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_nttfrombytes_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_ntttobytes_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_ntttobytes_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_nttunpack_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_nttunpack_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d10_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d10_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d11_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d11_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d4_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d4_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d5_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_compress_d5_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d10_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d10_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d11_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d11_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d4_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d4_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d5_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_poly_decompress_d5_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_reduce_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_reduce_avx2_asm.S)
+  - [proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_tomont_avx2_asm.S](proofs/hol_light/asm_kernels/x86_64/mlkem/mlkem_tomont_avx2_asm.S)
 
 ### `SLOTHY`
 
@@ -414,7 +414,7 @@ source code and documentation.
 * URL: https://github.com/slothy-optimizer/slothy/
 * Referenced from:
   - [dev/README.md](dev/README.md)
-  - [proofs/hol_light/README.md](proofs/hol_light/README.md)
+  - [proofs/hol_light/asm_kernels/README.md](proofs/hol_light/asm_kernels/README.md)
 
 ### `SLOTHY_Paper`
 
@@ -437,8 +437,8 @@ source code and documentation.
   - [mlkem/src/native/aarch64/README.md](mlkem/src/native/aarch64/README.md)
   - [mlkem/src/native/aarch64/src/mlkem_intt_aarch64_asm.S](mlkem/src/native/aarch64/src/mlkem_intt_aarch64_asm.S)
   - [mlkem/src/native/aarch64/src/mlkem_ntt_aarch64_asm.S](mlkem/src/native/aarch64/src/mlkem_ntt_aarch64_asm.S)
-  - [proofs/hol_light/aarch64/mlkem/mlkem_intt_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/mlkem_intt_aarch64_asm.S)
-  - [proofs/hol_light/aarch64/mlkem/mlkem_ntt_aarch64_asm.S](proofs/hol_light/aarch64/mlkem/mlkem_ntt_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_intt_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_intt_aarch64_asm.S)
+  - [proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_ntt_aarch64_asm.S](proofs/hol_light/asm_kernels/aarch64/mlkem/mlkem_ntt_aarch64_asm.S)
 
 ### `SysVAMD64`
 

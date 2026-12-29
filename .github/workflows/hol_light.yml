@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   # Select the proofs that the change can affect, with
-  # proofs/hol_light/scripts/deps rev, from proofs/hol_light/deps.yml.
+  # proofs/hol_light/asm_kernels/scripts/deps rev, from proofs/hol_light/asm_kernels/deps.yml.
   # The owner/fork guard lives here, so on forks all downstream jobs skip too.
   check_modified_files:
     name: Determine changed files
@@ -49,7 +49,7 @@ jobs:
             all=(--all)
           fi
           # shellcheck disable=SC2086 # one argument per changed file
-          selected=$(/usr/bin/python3 proofs/hol_light/scripts/deps rev --json "${all[@]}" $CHANGED_FILES)
+          selected=$(/usr/bin/python3 proofs/hol_light/asm_kernels/scripts/deps rev --json "${all[@]}" $CHANGED_FILES)
           echo "Selected proofs: $selected"
           {
             echo "aarch64=$(jq -c .aarch64 <<<"$selected")"
@@ -88,9 +88,9 @@ jobs:
           gh_token: ${{ secrets.GITHUB_TOKEN }}
           nix-shell: 'hol_light'
           script: |
-            make -C proofs/hol_light/aarch64 mlkem/mlkem_poly_tobytes_aarch64_asm.o
-            # The proof reads its object file relative to proofs/hol_light.
-            cd proofs/hol_light
+            make -C proofs/hol_light/asm_kernels/aarch64 mlkem/mlkem_poly_tobytes_aarch64_asm.o
+            # The proof reads its object file relative to proofs/hol_light/asm_kernels.
+            cd proofs/hol_light/asm_kernels
             set -o pipefail
             printf '%s\n' \
               'try use_file_raise_failure := true;' \
@@ -150,9 +150,9 @@ jobs:
           gh_token: ${{ secrets.GITHUB_TOKEN }}
           nix-shell: 'hol_light'
           script: |
-            make -C proofs/hol_light/x86_64 mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_avx2_asm.o
-            # The proof reads its object file relative to proofs/hol_light.
-            cd proofs/hol_light
+            make -C proofs/hol_light/asm_kernels/x86_64 mlkem/mlkem_polyvec_basemul_acc_montgomery_cached_k2_avx2_asm.o
+            # The proof reads its object file relative to proofs/hol_light/asm_kernels.
+            cd proofs/hol_light/asm_kernels
             set -o pipefail
             printf '%s\n' \
               'try use_file_raise_failure := true;' \
