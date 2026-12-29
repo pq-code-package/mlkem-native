@@ -119,6 +119,14 @@ code that changes the generated code has to update these files:
    autogen --update-prebuilt --force-cross
    ```
 
+   On macOS, take the skipped files from the `prebuilt-x86_64` and
+   `prebuilt-aarch64` artifacts of the failed
+   [Reproducible builds](../../.github/workflows/repro.yml) workflow.
+
+CI runs `autogen --update-prebuilt --dry-run`, which fails if a file is out
+of date. It checks the `gcc12` builds for `x86_64` on an x86-64 machine and
+those for `aarch64` on an AArch64 machine.
+
 ## Comparing machines
 
 `.#repro.clang` contains all Clang builds and `.#repro.all` contains all

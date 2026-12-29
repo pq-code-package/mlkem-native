@@ -26,7 +26,7 @@ ML-KEM-512, ML-KEM-768 and ML-KEM-1024. It assembles to the exact bytes of
 the library's code and `.rodata`, and of the sections before them. The
 library contains only portable C code.
 
-`autogen --update-prebuilt` generates the files. See
-[nix/repro](../../../nix/repro/README.md) for the file format, the targets
-and compilers, and instructions for building the matching `libmlkem.so` and
-for updating the files after a change to the C code.
+`autogen --update-prebuilt` generates the files, and CI checks that they are
+up to date. See [nix/repro](../../../nix/repro/README.md) for the file format,
+the targets and compilers, and instructions for building the matching
+`libmlkem.so` and for updating the files after a change to the C code.
