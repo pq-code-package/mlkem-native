@@ -220,10 +220,16 @@
 #undef mlk_memcpy
 #undef mlk_memset
 /* mlkem/src/indcpa.h */
+#undef MLK_DECAPS_MATRIX_PREFIXES
+#undef MLK_HJ_PREFIX_BYTES
+#undef MLK_HJ_PREFIX_COUNT
+#undef MLK_HJ_PREFIX_NBLOCKS
 #undef MLK_INDCPA_H
 #undef mlk_gen_matrix
+#undef mlk_hj_inputs
 #undef mlk_indcpa_dec
 #undef mlk_indcpa_enc
+#undef mlk_indcpa_enc_with_prefix
 #undef mlk_indcpa_keypair_derand
 /* mlkem/src/kem.h */
 #undef MLK_KEM_H
@@ -343,6 +349,7 @@
 #undef mlk_poly_cbd2
 #undef mlk_poly_cbd3
 #undef mlk_poly_rej_uniform
+#undef mlk_poly_rej_uniform_prefix
 #undef mlk_poly_rej_uniform_x4
 /* mlkem/src/symmetric.h */
 #undef MLK_FIPS202X4_CALL

@@ -120,11 +120,16 @@ static MLK_NOINLINE int test_invalid_sk_b(void)
   CHECK_ERR(mlk_kem_keypair(pk, sk), 0);
   /* Bob derives a secret key and creates a response */
   CHECK_ERR(mlk_kem_enc(ct, key_b, pk), 0);
-  /* Replace H(pk) with radom values; */
+  /* Replace H(pk) with random values. */
   CHECK(randombytes(sk + MLKEM_SK_BYTES - 64, 32) == 0);
   /* Alice uses Bobs response to get her shared key
    * This should fail the hash check on the secret key */
+  /* An invalid key must not return a shared secret. Check that the
+   * caller's output remains unchanged on this error path. */
+  memset(key_a, 0xa5, sizeof(key_a));
+  memset(key_b, 0xa5, sizeof(key_b));
   CHECK_ERR(mlk_kem_dec(key_a, ct, sk), MLK_ERR_INVALID_SK);
+  CHECK(memcmp(key_a, key_b, sizeof(key_a)) == 0);
   return 0;
 }
 
