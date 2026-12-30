@@ -47,14 +47,15 @@ make CHECK_BINARY=1  # with any target, e.g. `make test CHECK_BINARY=1`
 This checks each library and binary as `make` builds it, and fails on a mismatch. Files that
 are already built are not checked again; use `scripts/check-binary FILE ...` for those.
 
-For benchmarking, specify the cycle counting method. Currently, **mlkem-native** is supporting NO, PERF, PMU, and MAC:
+For benchmarking, specify the cycle counting method. Currently, **mlkem-native** is supporting NO, PERF, PMU, MAC, and ZEPHYR:
 * `NO` means that no cycle counting will be used; this can be used to confirm that benchmarks compile fine.
 * `PERF` uses the `perf` kernel module for cycle counting. Does not work on Apple platforms.
 * `PMU` uses direct PMU access if available. On AArch64, this may require you to load a kernel module first, see [here](https://github.com/mupq/pqax?tab=readme-ov-file#enable-access-to-performance-counters). Does not work on Apple platforms.
 * `MAC` is `perf`-based and works on some Apple platforms, at least Apple M1.
+* `ZEPHYR` uses the Zephyr kernel cycle counter. Only works with the `zephyr` platform.
 
 ```
-# CYCLES has to be one of PERF, PMU, MAC, NO
+# CYCLES has to be one of PERF, PMU, MAC, ZEPHYR, NO
 sudo make run_bench CYCLES=PERF
 sudo make run_bench_components CYCLES=PERF
 ```

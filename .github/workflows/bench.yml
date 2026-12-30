@@ -87,7 +87,7 @@ jobs:
           zephyr_target: ""
         - system: nucleo-n657x0
           name: Arm Cortex-M55 (NUCLEO-N657X0-Q) benchmarks
-          bench_pmu: NO
+          bench_pmu: ZEPHYR
           archflags: ""
           cflags: ""
           ldflags: ""
