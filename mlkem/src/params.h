@@ -67,10 +67,44 @@
   (MLKEM_POLYVECCOMPRESSEDBYTES_DU + MLKEM_POLYCOMPRESSEDBYTES_DV)
 
 #define MLKEM_INDCCA_PUBLICKEYBYTES (MLKEM_INDCPA_PUBLICKEYBYTES)
-/* 32 bytes of additional space to save H(pk) */
-#define MLKEM_INDCCA_SECRETKEYBYTES                            \
-  (MLKEM_INDCPA_SECRETKEYBYTES + MLKEM_INDCPA_PUBLICKEYBYTES + \
-   2 * MLKEM_SYMBYTES)
+
+/* Layout of the packed secret key
+ *  sk[MLKEM_INDCCA_SECRETKEYBYTES] = (indcpa_sk, pk, hpk, z)
+ * where hpk = H(pk):
+ *
+ *   +----------------+----------------+-----------+-----------+
+ *   | indcpa_sk      | pk             | hpk       | z         |
+ *   +----------------+----------------+-----------+-----------+
+ *   | INDCPA_        | INDCCA_        | SYMBYTES  | SYMBYTES  |
+ *   | SECRETKEYBYTES | PUBLICKEYBYTES |           |           |
+ *   +----------------+----------------+-----------+-----------+
+ */
+#define MLKEM_SK_INDCPA_SK_OFFSET 0
+#define MLKEM_SK_INDCPA_SK_BYTES MLKEM_INDCPA_SECRETKEYBYTES
+
+#define MLKEM_SK_PK_OFFSET \
+  (MLKEM_SK_INDCPA_SK_OFFSET + MLKEM_SK_INDCPA_SK_BYTES)
+#define MLKEM_SK_PK_BYTES MLKEM_INDCCA_PUBLICKEYBYTES
+
+#define MLKEM_SK_HPK_OFFSET (MLKEM_SK_PK_OFFSET + MLKEM_SK_PK_BYTES)
+#define MLKEM_SK_HPK_BYTES MLKEM_SYMBYTES
+
+#define MLKEM_SK_Z_OFFSET (MLKEM_SK_HPK_OFFSET + MLKEM_SK_HPK_BYTES)
+#define MLKEM_SK_Z_BYTES MLKEM_SYMBYTES
+
+#define MLKEM_SK_END (MLKEM_SK_Z_OFFSET + MLKEM_SK_Z_BYTES)
+
+#define MLKEM_INDCCA_SECRETKEYBYTES MLKEM_SK_END
+
 #define MLKEM_INDCCA_CIPHERTEXTBYTES (MLKEM_INDCPA_BYTES)
+
+/* Number of SHAKE128 blocks which are squeezed at once to sample an entry of
+ * the matrix; more are only squeezed if needed. Three blocks have 336
+ * candidates of 12 bits. On average, 273 of them are smaller than MLKEM_Q and
+ * therefore accepted, and MLKEM_N == 256 are needed. They are not enough for
+ * about one in 120 entries. */
+#if !defined(MLK_GEN_MATRIX_NBLOCKS)
+#define MLK_GEN_MATRIX_NBLOCKS 3
+#endif
 
 #endif /* !MLK_PARAMS_H */

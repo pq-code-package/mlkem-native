@@ -341,6 +341,11 @@ __contract__(
   requires(len <= UINT16_MAX)
   requires(memory_no_alias(a, len))
   requires(memory_no_alias(b, len))
+  /* Redundant, as b is not NULL by the precondition. CBMC does not see this
+   * when it uses this contract in mlk_kem_dec() and mlk_kem_check_pk(), and
+   * would consider b == NULL for every b[i] below. This can make the proofs
+   * infeasible. */
+  ensures(b != NULL)
   ensures((return_value == 0) || (return_value == 0xFF))
   ensures((return_value == 0) == forall(i, 0, len, (a[i] == b[i]))))
 {

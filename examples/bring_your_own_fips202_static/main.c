@@ -103,6 +103,10 @@ static int example_decaps(void)
 {
   uint8_t ss[MLKEM_BYTES];
 
+  printf("Checking secret key... ");
+  CHECK(mlkem_check_sk(test_vector_sk) == 0);
+  printf("DONE\n");
+
   printf("Decaps... ");
   CHECK(mlkem_dec(ss, test_vector_ct, test_vector_sk) == 0);
   CHECK(memcmp(ss, test_vector_ss, MLKEM_BYTES) == 0);

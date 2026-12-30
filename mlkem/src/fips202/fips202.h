@@ -7,6 +7,7 @@
 
 #include "../cbmc.h"
 #include "../common.h"
+#include "keccakf1600.h"
 
 /*
  * All functions in this header and in fips202x4.h return 0 on success and a
@@ -136,6 +137,14 @@ __contract__(
           || (MLK_CONFIG_SERIAL_FIPS202_ONLY && (!MLK_CONFIG_NO_KEYPAIR_API || \
           !MLK_CONFIG_NO_ENCAPS_API)) */
 
+/* mlk_sha3_256 is only used
+ * - in key generation and in mlk_kem_check_sk(),
+ * - in encapsulation and decapsulation, unless the public key is hashed while
+ *   the matrix is sampled; see MLK_HASH_PK_WITH_MATRIX. The guard repeats the
+ *   condition for this flag, as it is only defined after this header. */
+#if !defined(MLK_CONFIG_NO_KEYPAIR_API) || \
+    !defined(MLK_CONFIG_NO_DECAPS_API) ||  \
+    !defined(MLK_FIPS202X4_HAS_KECCAK) || MLK_GEN_MATRIX_NBLOCKS != 3
 /* One-stop SHA3_256 call. Aliasing between input and
  * output is not permitted */
 #define SHA3_256_HASHBYTES 32
@@ -156,6 +165,8 @@ __contract__(
   requires(memory_no_alias(output, SHA3_256_HASHBYTES))
   assigns(memory_slice(output, SHA3_256_HASHBYTES))
 );
+#endif /* !MLK_CONFIG_NO_KEYPAIR_API || !MLK_CONFIG_NO_DECAPS_API || \
+          !MLK_FIPS202X4_HAS_KECCAK || MLK_GEN_MATRIX_NBLOCKS != 3 */
 
 /* One-stop SHA3_512 call. Aliasing between input and
  * output is not permitted */

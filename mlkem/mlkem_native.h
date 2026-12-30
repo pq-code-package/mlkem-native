@@ -347,7 +347,7 @@ int MLK_API_NAMESPACE(enc)(
  *
  * @spec{Implements @[FIPS203, Algorithm 21, ML-KEM.Decaps] and performs the
  * decapsulation-key hash check from
- * @[FIPS203, Section 7.3, Decapsulation key check] before using the key.}
+ * @[FIPS203, Section 7.3, Decapsulation key check] before decrypting.}
  *
  * @param[out] ss      Output shared secret, an array of MLKEM_BYTES bytes.
  * @param[in]  ct      Input ciphertext, an array of
@@ -470,17 +470,17 @@ int MLK_API_NAMESPACE(check_sk)(
  */
 /* check-magic: off */
 #define MLK_TOTAL_ALLOC_512_KEYPAIR_NO_PCT 5824
-#define MLK_TOTAL_ALLOC_512_KEYPAIR_PCT 10048
-#define MLK_TOTAL_ALLOC_512_ENCAPS 8384
-#define MLK_TOTAL_ALLOC_512_DECAPS 9152
+#define MLK_TOTAL_ALLOC_512_KEYPAIR_PCT 10016
+#define MLK_TOTAL_ALLOC_512_ENCAPS 8352
+#define MLK_TOTAL_ALLOC_512_DECAPS 9120
 #define MLK_TOTAL_ALLOC_768_KEYPAIR_NO_PCT 10176
-#define MLK_TOTAL_ALLOC_768_KEYPAIR_PCT 15552
-#define MLK_TOTAL_ALLOC_768_ENCAPS 13248
-#define MLK_TOTAL_ALLOC_768_DECAPS 14336
+#define MLK_TOTAL_ALLOC_768_KEYPAIR_PCT 15520
+#define MLK_TOTAL_ALLOC_768_ENCAPS 13216
+#define MLK_TOTAL_ALLOC_768_DECAPS 14304
 #define MLK_TOTAL_ALLOC_1024_KEYPAIR_NO_PCT 15552
-#define MLK_TOTAL_ALLOC_1024_KEYPAIR_PCT 22400
-#define MLK_TOTAL_ALLOC_1024_ENCAPS 19136
-#define MLK_TOTAL_ALLOC_1024_DECAPS 20704
+#define MLK_TOTAL_ALLOC_1024_KEYPAIR_PCT 22368
+#define MLK_TOTAL_ALLOC_1024_ENCAPS 19104
+#define MLK_TOTAL_ALLOC_1024_DECAPS 20672
 /* check-magic: on */
 
 /*
