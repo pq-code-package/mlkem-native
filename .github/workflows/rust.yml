@@ -1,0 +1,181 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+name: Rust implementation
+permissions:
+  contents: read
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  # rust/ takes the assembly from mlkem/, the C tests from test/, and other
+  # test programs from rust-bind/. The jobs below are skipped if none of these
+  # change.
+  check_modified_files:
+    name: Determine changed files
+    runs-on: ubuntu-latest
+    outputs:
+      run_needed: ${{ github.event_name == 'workflow_dispatch' || steps.changed-files.outputs.any_changed == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          persist-credentials: false
+          # Enough history for changed-files (rebase-merge pushes can be multi-commit)
+          fetch-depth: 100
+      - name: Get changed files
+        id: changed-files
+        if: github.event_name != 'workflow_dispatch'
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
+        with:
+          files: |
+            .github/actions/setup-*/**
+            .github/workflows/rust.yml
+            Makefile
+            flake.*
+            mlkem/**
+            nix/**
+            proofs/hol_light/**
+            proofs/verus/**
+            rust-bind/**
+            rust/**
+            scripts/**
+            test/**
+
+  test:
+    name: Tests (${{ matrix.runner }})
+    needs: [ check_modified_files ]
+    if: needs.check_modified_files.outputs.run_needed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: C tests against the Rust library
+        uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            scripts/tests all --impl rust
+            # Names from test/configs/configs.yml
+            for config in serial-fips202 pct-enabled no-asm no-randomized native-cap-ON native-cap-OFF; do
+              scripts/tests all --impl rust --config $config --no-acvp --no-wycheproof
+            done
+            # With debug assertions, such as the bounds of coefficients
+            BUILD_DIR=test/build/rust-debug scripts/tests all --impl rust --cflags=-DMLKEM_DEBUG --no-acvp --no-wycheproof
+      - name: Rust tests
+        uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust
+            cargo test --locked
+            cargo test --locked --release
+      - name: Configurations of C and Rust
+        uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            rust/scripts/check-config
+      # The build contains the assembly for AVX2 and AVX-512, and asks CPUID
+      # which to use: on the host, without AVX2, and with AVX2 but no BMI2.
+      - name: CPU detection at run time
+        if: runner.arch == 'X64'
+        uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust
+            export RUSTFLAGS="--cfg mlkem_native_runtime_cpu_detect"
+            run() { cargo test --locked --release --features native_backend_arith,native_backend_fips202; }
+            run
+            for cpu in Snowridge max,-bmi2; do
+              CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="qemu-x86_64 -cpu $cpu" run
+            done
+
+  msrv:
+    name: Minimum supported Rust version
+    needs: [ check_modified_files ]
+    if: needs.check_modified_files.outputs.run_needed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-rust
+        with:
+          toolchain: msrv
+          manifest: rust/Cargo.toml
+      - name: Tests with the AVX2 assembly
+        working-directory: rust
+        env:
+          RUSTFLAGS: -Ctarget-feature=+avx2,+bmi1,+bmi2
+        run: cargo test --locked --release --features native_backend_arith,native_backend_fips202
+
+  clippy:
+    name: Clippy and rustfmt (${{ matrix.runner }})
+    needs: [ check_modified_files ]
+    if: needs.check_modified_files.outputs.run_needed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        # `assembly` are flags that add all of the assembly to the build.
+        include:
+          - runner: ubuntu-latest
+            assembly: --cfg mlkem_native_runtime_cpu_detect
+          - runner: ubuntu-26.04-arm
+            assembly: -Ctarget-feature=+sha3 --cfg mlkem_native_aarch64_fast_sha3
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: rust
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            cd rust
+            cargo fmt --all -- --check
+            cargo clippy --locked -p mlkem-native-rs --all-features --all-targets -- -D warnings
+            RUSTFLAGS="${{ matrix.assembly }}" cargo clippy --locked -p mlkem-native-rs --all-features --all-targets -- -D warnings
+            cargo clippy --locked -p mlkem-native-capi --all-features --lib -- -D warnings
+
+  verus:
+    name: Verus proofs (${{ matrix.backend }}${{ matrix.option && format(', {0}', matrix.option) }})
+    needs: [ check_modified_files ]
+    if: needs.check_modified_files.outputs.run_needed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        # The backend is a choice of code to verify; Verus itself needs x86_64.
+        backend: [none, x86_64, x86_64-avx512, aarch64, aarch64-sha3]
+        option: [""]
+        include:
+          - {backend: x86_64, option: runtime_cpu_detect}
+          - {backend: aarch64, option: aarch64_slow_barrel_shifter}
+          - {backend: aarch64-sha3, option: aarch64_fast_sha3}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-shell
+        with:
+          nix-shell: verus
+          gh_token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            proofs/verus/verus-strip-test
+            verify="proofs/verus/verify --backend ${{ matrix.backend }} ${{ matrix.option && format('--cfg mlkem_native_{0}', matrix.option) }}"
+            $verify
+            $verify --features pct
+            $verify --features pct --cfg mlkem_native_serial_fips202

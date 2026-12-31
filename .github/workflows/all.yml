@@ -14,6 +14,35 @@ on:
   merge_group:
 
 jobs:
+  # The jobs that test only C code are skipped if a pull request or merge group
+  # changes nothing outside of rust/ and proofs/verus/. Workflows with file
+  # filters of their own (nix, cbmc, slothy, hol-light, hol-trace, rust) don't
+  # need this.
+  changes:
+    name: Determine whether C code can be affected
+    runs-on: ubuntu-latest
+    outputs:
+      rust_only: ${{ steps.changes.outputs.rust_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: changes
+        env:
+          # As in cbmc.yml, compare a merge group with the target branch.
+          # Empty for other events, which run everything.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_ref }}
+        run: |
+          rust_only=false
+          if [[ -n "$BASE" ]]; then
+            files=$(git diff --name-only --no-renames "${BASE/#refs\/heads\//origin/}...HEAD")
+            echo "$files"
+            if [[ -n "$files" ]] && ! grep -qvE '^(rust|proofs/verus)/' <<<"$files"; then
+              rust_only=true
+            fi
+          fi
+          echo "rust_only=$rust_only" | tee -a "$GITHUB_OUTPUT"
   base:
     name: Base
     permissions:
@@ -40,14 +69,16 @@ jobs:
     permissions:
       contents: 'read'
       id-token: 'write'
-    needs: [ base ]
+    needs: [ base, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/riscv.yml
   ci:
     name: Extended
     permissions:
       contents: 'read'
       id-token: 'write'
-    needs: [ base, nix ]
+    needs: [ base, nix, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/ci.yml
     secrets:
       AWS_GITHUB_TOKEN: ${{ secrets.AWS_GITHUB_TOKEN }}
@@ -66,14 +97,16 @@ jobs:
     permissions:
       contents: 'read'
       id-token: 'write'
-    needs: [ base ]
+    needs: [ base, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/integration-liboqs.yml
   pavona_integration:
     name: Pavona
     permissions:
       contents: 'read'
       id-token: 'write'
-    needs: [ base ]
+    needs: [ base, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/integration-pavona.yml
     secrets:
       AWS_GITHUB_TOKEN: ${{ secrets.AWS_GITHUB_TOKEN }}
@@ -82,7 +115,8 @@ jobs:
     permissions:
       contents: 'read'
       id-token: 'write'
-    needs: [ base ]
+    needs: [ base, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/integration-awslc.yml
     with:
       commit: v5.17.0
@@ -91,7 +125,8 @@ jobs:
     permissions:
       contents: 'read'
       id-token: 'write'
-    needs: [ base, nix ]
+    needs: [ base, nix, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/ct-tests.yml
   slothy:
     name: SLOTHY
@@ -107,13 +142,15 @@ jobs:
     permissions:
       contents: 'read'
       id-token: 'write'
-    needs: [ base ]
+    needs: [ base, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/baremetal.yml
   zephyr:
     name: Zephyr
     permissions:
       contents: 'read'
-    needs: [ base ]
+    needs: [ base, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/zephyr.yml
   hol-light:
     name: HOL-Light
@@ -132,14 +169,22 @@ jobs:
     name: Rust binding
     permissions:
       contents: 'read'
-    needs: [ base ]
+    needs: [ base, changes ]
+    if: needs.changes.outputs.rust_only != 'true'
     uses: ./.github/workflows/rust-bind.yml
+  rust:
+    name: Rust implementation
+    permissions:
+      contents: 'read'
+    needs: [ base ]
+    uses: ./.github/workflows/rust.yml
   # Single required status check for branch protection and the merge queue; jobs added to this workflow must also be added to the needs list below to gate merges.
+  # Skipped jobs pass.
   # riscv excluded as the RISE runners tend to be flaky.
   ci-summary:
     name: CI Summary
     if: always()
-    needs: [ base, lint-markdown, nix, ci, cbmc, oqs_integration, awslc_integration, ct-test, slothy, baremetal, pavona_integration, zephyr, hol-light, hol-trace, rust-bind ]
+    needs: [ changes, base, lint-markdown, nix, ci, cbmc, oqs_integration, awslc_integration, ct-test, slothy, baremetal, pavona_integration, zephyr, hol-light, hol-trace, rust-bind, rust ]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any job failed or was cancelled
