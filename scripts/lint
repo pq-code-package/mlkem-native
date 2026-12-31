@@ -488,6 +488,18 @@ gh_group_start "Check HOL-Light theorems"
 check-theorems
 gh_group_end
 
+check-verus-assumptions()
+{
+  if python3 "$ROOT"/proofs/verus/check-hol-light; then
+    info "Check Verus assumptions"
+    gh_summary_success "Check Verus assumptions"
+  else
+    error "Check Verus assumptions"
+    gh_summary_failure "Check Verus assumptions"
+    SUCCESS=false
+  fi
+}
+
 check-rust-functions()
 {
   if python3 "$ROOT"/rust/scripts/check-functions; then
@@ -518,6 +530,10 @@ check-verus-copy()
 
 gh_group_start "Check annotated copy of the Rust code"
 check-verus-copy
+gh_group_end
+
+gh_group_start "Check Verus assumptions against HOL-Light"
+check-verus-assumptions
 gh_group_end
 
 if ! $SUCCESS; then

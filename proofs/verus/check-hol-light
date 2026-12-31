@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Checks that the HOL Light theorems and definitions which assumptions/
+repeats are still those that a person compared with their transcription.
+
+The comments in assumptions/ name the HOL Light files. hol_light.yml holds a
+hash of the definitions and `*_SUBROUTINE_CORRECT` theorems of each. After a
+change, review the transcription, then record the new hashes with --update.
+Constant tables in other files are not covered: scripts/autogen generates
+them for the proofs and the code."""
+
+import argparse
+import hashlib
+import re
+import sys
+from fnmatch import fnmatch
+from pathlib import Path
+
+import yaml
+
+VERUS = Path(__file__).resolve().parent
+HOL_LIGHT = VERUS.parent / "hol_light"
+HASHES = VERUS / "assumptions/hol_light.yml"
+HEADER = """\
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# Hashes of the HOL Light definitions and theorems that the files in this
+# directory repeat. Written by `proofs/verus/check-hol-light --update`; review
+# the transcription before you run it.
+"""
+
+STATEMENT = re.compile(
+    r"^\s*let\s+([\w']+)\s*=\s*(?:time\s+)?"
+    r"(prove|define|new_definition|new_recursive_definition\s+\w+)\s*\(?\s*`([^`]*)`",
+    re.MULTILINE,
+)
+# The machine code, which check-binary compares, and offsets into it
+MACHINE_CODE = re.compile(r"\w*(_t?mc|_LENGTH|_CORE_END|_CORE_START)")
+
+
+def statements(path):
+    """The definitions and main theorems in a HOL Light file, by name."""
+    text = re.sub(r"\(\*.*?\*\)", "", path.read_text(), flags=re.DOTALL)
+    result = {}
+    for name, kind, statement in STATEMENT.findall(text):
+        if kind == "prove":
+            relevant = re.fullmatch(r"(?!.*_NOIBT_).*_SUBROUTINE_CORRECT", name)
+        else:
+            relevant = not MACHINE_CODE.fullmatch(name)
+        if relevant:
+            result[name] = " ".join(statement.split())
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--update", action="store_true", help="record the hashes")
+    args = parser.parse_args()
+
+    errors, hashes, users = [], {}, {}
+    sources = sorted(HOL_LIGHT.glob("common/*.ml")) + sorted(
+        HOL_LIGHT.glob("*/proofs/*.ml")
+    )
+    for assumptions in sorted((VERUS / "assumptions").glob("*.rs")):
+        text = assumptions.read_text()
+        names = set()
+        for pattern in sorted(set(re.findall(r"[\w*]+\.ml\b", text))):
+            files = [f for f in sources if fnmatch(f.name, pattern)]
+            if not files:
+                errors.append(f"{assumptions.name}: there is no {pattern}")
+            for f in files:
+                found = statements(f)
+                names |= found.keys()
+                key = str(f.relative_to(HOL_LIGHT))
+                hashes[key] = hashlib.sha256(repr(found).encode()).hexdigest()
+                users.setdefault(key, []).append(assumptions.name)
+        for theorem in sorted(set(re.findall(r"[A-Z][A-Z0-9_*]*_CORRECT\b", text))):
+            if not any(fnmatch(name, theorem) for name in names):
+                errors.append(f"{assumptions.name}: there is no theorem {theorem}")
+
+    if args.update:
+        HASHES.write_text(HEADER + yaml.safe_dump(hashes, width=200))
+    recorded = yaml.safe_load(HASHES.read_text())
+    for key in sorted(hashes.keys() | recorded.keys()):
+        if hashes.get(key) != recorded.get(key):
+            errors.append(
+                f"{key} changed: compare its definitions and theorems with "
+                f"{' and '.join(users.get(key, ['assumptions/']))}"
+            )
+    if errors:
+        print("The assumptions of the Verus proofs may differ from HOL Light:")
+        print("\n".join(f"  {e}" for e in errors))
+        sys.exit(
+            "Review and correct the transcription in proofs/verus/assumptions first, "
+            "then run\n  proofs/verus/check-hol-light --update"
+        )
+
+
+if __name__ == "__main__":
+    main()
