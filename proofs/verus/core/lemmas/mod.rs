@@ -5,6 +5,7 @@
 // needs these files to be understood.
 
 pub(crate) mod algebra;
+pub(crate) mod basemul;
 pub(crate) mod bits;
 pub(crate) mod bounds;
 pub(crate) mod cbd;
@@ -21,6 +22,7 @@ pub(crate) mod ntt;
 pub(crate) mod ntt_order;
 pub(crate) mod packing;
 pub(crate) mod polynomial;
+pub(crate) mod polyvec;
 pub(crate) mod rejection;
 pub(crate) mod sponge;
 pub(crate) mod views;
