@@ -7,7 +7,9 @@
 pub(crate) mod algebra;
 pub(crate) mod bits;
 pub(crate) mod bounds;
+pub(crate) mod cbd;
 pub(crate) mod compress;
+pub(crate) mod hash;
 pub(crate) mod hol_light_ntt;
 pub(crate) mod keccak;
 pub(crate) mod keccak_bytes;
@@ -19,6 +21,7 @@ pub(crate) mod ntt;
 pub(crate) mod ntt_order;
 pub(crate) mod packing;
 pub(crate) mod polynomial;
+pub(crate) mod rejection;
 pub(crate) mod sponge;
 pub(crate) mod views;
 pub(crate) mod words;
