@@ -20,7 +20,12 @@ ifeq ($(OPT),1)
                   -DMLK_CONFIG_USE_NATIVE_BACKEND_FIPS202
 endif
 
+ifeq ($(IMPL),rust)
+# test/mk/rust.mk builds the libraries
+LIB_SRCS :=
+else
 LIB_SRCS := $(SOURCES) $(FIPS202_SRCS)
+endif
 
 BASIC_TESTS = test_mlkem gen_KAT test_stack
 ACVP_TESTS = acvp_mlkem
@@ -135,10 +140,15 @@ $(foreach scheme,mlkem512 mlkem768 mlkem1024, \
 		$(eval $(call ADD_SOURCE,$(scheme),$(test),src)) \
 	) \
 	$(eval $(call ADD_SOURCE,$(scheme),test_rng_fail,src)) \
+)
+# With IMPL=rust, test/mk/rust.mk provides or rejects these.
+ifneq ($(IMPL),rust)
+$(foreach scheme,mlkem512 mlkem768 mlkem1024, \
 	$(eval $(call ADD_SOURCE,$(scheme),test_unit,src,,_unit)) \
 	$(eval $(call ADD_SOURCE,$(scheme),test_alloc,src,,_alloc)) \
 	$(eval $(call ADD_SOURCE,$(scheme),test_fips202_fail,src,,_fips202_fail)) \
 )
+endif
 
 # The set of test binaries, per parameter set.
 BINS_512  := $(ALL_TESTS:%=$(MLKEM512_DIR)/bin/%512)

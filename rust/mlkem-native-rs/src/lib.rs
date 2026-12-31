@@ -58,3 +58,12 @@ pub mod mlkem768;
 
 pub use common::Error;
 pub use params::{MLKEM_SSBYTES, MLKEM_SYMBYTES};
+
+// The code that a test configuration supplies; see rust/scripts/build.
+#[cfg(all(test, any(mlkem_native_custom_zeroize, mlkem_native_custom_capability)))]
+#[allow(unsafe_code)]
+mod hooks {
+    #[allow(unused_imports)]
+    use crate::capability::SysCap;
+    include!(env!("RUST_TEST_HOOKS"));
+}

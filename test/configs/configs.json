@@ -179,7 +179,8 @@
       1024
     ],
     "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_memcpy_config.h\\\"",
-    "rust_skip": "the same as the default configuration in Rust"
+    "rust_skip": "the same as the default configuration in Rust",
+    "rust_as_default": true
   },
   {
     "name": "custom-memset",
@@ -189,7 +190,8 @@
       1024
     ],
     "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_memset_config.h\\\"",
-    "rust_skip": "the same as the default configuration in Rust"
+    "rust_skip": "the same as the default configuration in Rust",
+    "rust_as_default": true
   },
   {
     "name": "custom-stdlib",
@@ -199,7 +201,8 @@
       1024
     ],
     "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_stdlib_config.h\\\"",
-    "rust_skip": "the same as the default configuration in Rust"
+    "rust_skip": "the same as the default configuration in Rust",
+    "rust_as_default": true
   },
   {
     "name": "pct-enabled-broken",

@@ -12,6 +12,8 @@
 # - rust/mlkem-native-rs/src/config.rs
 # - the Rust half of test/configs/configs.json (from configs.yml)
 #
+# rust/scripts/build reads it to translate the flags of a C build.
+#
 # Classes:
 #
 #   feature  A Cargo feature. Cargo builds a crate once with the features
@@ -275,14 +277,16 @@ rust_only:
     reason: C has this interface anyway.
 
 # --cfg options without a C option: they stand for the macros and target
-# checks of mlkem/src/sys.h.
+# checks of mlkem/src/sys.h. `c` is the C macro, if there is one.
 rust_only_cfgs:
   - rust: mlkem_native_runtime_cpu_detect
     reason: CPUID on x86_64; in C, the user supplies such a check.
   - rust: mlkem_native_aarch64_fast_sha3
-    reason: MLK_SYS_AARCH64_FAST_SHA3 in C.
+    c: MLK_SYS_AARCH64_FAST_SHA3
+    reason: Describes the CPU; no compiler flag tells.
   - rust: mlkem_native_aarch64_slow_barrel_shifter
-    reason: MLK_SYS_AARCH64_SLOW_BARREL_SHIFTER in C.
+    c: MLK_SYS_AARCH64_SLOW_BARREL_SHIFTER
+    reason: Describes the CPU; no compiler flag tells.
 
 # Features of which at least one is needed. C has a default parameter set and
 # accepts a build without operations; in Rust, both are mistakes, as in

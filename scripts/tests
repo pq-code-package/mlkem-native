@@ -165,6 +165,43 @@ def apply_platform_profile(args):
         args.auto = profile.get("auto", True)
 
 
+def apply_config(args):
+    """Add the flags of --config, and leave out what the configuration or
+    the implementation does not support."""
+    unsupported = []
+    if args.config is not None:
+        with open("test/configs/configs.json") as f:
+            configs = {c["name"]: c for c in json.load(f)}
+        # make builds all parameter sets and sets this option itself.
+        for name in ["mlkem512", "mlkem768", "mlkem1024"]:
+            del configs[name]
+        if args.config not in configs:
+            sys.exit(f"Unknown configuration. Choose from: {', '.join(configs)}")
+        config = configs[args.config]
+        if args.impl == "rust" and "rust_skip" in config:
+            print(f"Skipping {args.config}: {config['rust_skip']}")
+            sys.exit(0)
+        flags = f"-std=c11 -D_GNU_SOURCE {config['c_flags']}"
+        args.cflags = merge_flags(args.cflags, flags)
+        # make does not build again when only the flags change.
+        impl = "" if args.impl == "c" else f"{args.impl}-"
+        os.environ.setdefault("BUILD_DIR", f"test/build/{impl}{args.config}")
+        # These have configurations of their own.
+        unsupported += ["alloc", "fips202_fail", "examples"]
+    if args.impl == "rust":
+        # Internal C functions, C-only options, or independent of the library
+        unsupported += ["alloc", "fips202_fail", "examples", "abicheck"]
+    if unsupported and getattr(args, "check_namespace", False):
+        # The script reads test/build/mlkem*, the default build of the C code.
+        print("Not checking the namespace: not for --impl rust or --config")
+        args.check_namespace = False
+    if args.cmd in unsupported:
+        sys.exit(f"{args.cmd} does not support --impl {args.impl} with these options")
+    if args.cmd == "all":
+        for test in unsupported:
+            setattr(args, test, False)
+
+
 def check_example_platform(args):
     examples_requested = args.cmd == "examples" or (args.cmd == "all" and args.examples)
     if not examples_requested or args.extra_makefile is None:
@@ -614,6 +651,9 @@ class Tests:
             return []
         return [f"-j{self.args.j}"]
 
+    def make_impl(self):
+        return [] if self.args.impl == "c" else [f"IMPL={self.args.impl}"]
+
     def do_opt_all(self):
         return self.args.opt.lower() == "all"
 
@@ -651,6 +691,7 @@ class Tests:
         # Examples do not use OPT, but must honor explicit AUTO=0.
         if test_type.is_example() is False:
             extra_make_args += [f"OPT={int(opt)}", f"AUTO={int(self.args.auto)}"]
+            extra_make_args += self.make_impl()
         elif self.args.auto is False:
             extra_make_args += ["AUTO=0"]
         if test_type.is_benchmark() is True:
@@ -761,6 +802,7 @@ class Tests:
         args = ["make", test_type.make_run_target(scheme)]
         if test_type.is_example() is False:
             args += [f"OPT={int(opt)}", f"AUTO={int(self.args.auto)}"]
+            args += self.make_impl()
         if test_type.is_benchmark() is False and test_type.is_example() is False:
             args += self.make_j()
         if self.args.extra_makefile and self.args.cross_prefix:
@@ -1397,6 +1439,17 @@ def cli():
         default=None,
     )
     common_parser.add_argument(
+        "--impl",
+        help="Implementation to test: the C code in mlkem/ or the Rust code in rust/",
+        choices=["c", "rust"],
+        default="c",
+    )
+    common_parser.add_argument(
+        "--config",
+        help="Test a configuration of test/configs/configs.yml, e.g. serial-fips202",
+        default=None,
+    )
+    common_parser.add_argument(
         "--cflags", help="Extra cflags to passed in (e.g. '-mcpu=cortex-a72')"
     )
     common_parser.add_argument(
@@ -1973,6 +2026,12 @@ def cli():
         args.l = None
 
     os.chdir(os.path.join(os.path.dirname(__file__), ".."))
+
+    if args.cmd in ["cbmc", "hol_light"]:
+        if args.impl != "c" or args.config is not None:
+            sys.exit(f"{args.cmd} supports neither --impl rust nor --config")
+    elif args.cmd is not None:
+        apply_config(args)
 
     if args.cmd is not None:
         check_example_platform(args)

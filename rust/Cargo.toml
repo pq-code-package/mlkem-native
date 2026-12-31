@@ -3,6 +3,7 @@
 
 [workspace]
 members = [
+    "mlkem-native-capi",
     "mlkem-native-rs",
 ]
 default-members = ["mlkem-native-rs"]

@@ -1,0 +1,30 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# The C API of mlkem-native-rs as a static library, libmlkem_native_capi.a,
+# with the symbols of a C build for all parameter sets.
+[package]
+name = "mlkem-native-capi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+test = false
+doctest = false
+
+[features]
+default = ["mlkem-native-rs/default", "mlkem-native-rs/randomized"]
+
+[dependencies]
+mlkem-native-rs = { path = "../mlkem-native-rs", default-features = false, features = ["capi"] }
+
+[lints.rust]
+# The hooks among the options of mlkem-native-rs
+unexpected_cfgs = { level = "warn", check-cfg = [
+    'cfg(mlkem_native_custom_zeroize)',
+    'cfg(mlkem_native_custom_capability)',
+] }

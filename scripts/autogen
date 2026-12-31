@@ -105,6 +105,14 @@ def update_file(filename, content, force_format=False):
         e["force_format"] = e.get("force_format", False) or force_format
 
 
+RUST_CRATE = "rust/mlkem-native-rs"
+
+
+def update_rust_file(name, content):
+    """Write a source file of the Rust implementation."""
+    update_file(f"{RUST_CRATE}/src/{name}", content)
+
+
 def finalize_format_batch(batch):
     """Format a batch of files by passing to clang-format with -i flag"""
     if not batch:
@@ -776,7 +784,7 @@ def gen_c_zeta_file():
         yield "];"
         yield ""
 
-    update_file("rust/mlkem-native-rs/src/zetas.rs", "\n".join(gen_rust()))
+    update_rust_file("zetas.rs", "\n".join(gen_rust()))
 
 
 def prepare_root_for_barrett(root):
@@ -6049,7 +6057,6 @@ def gen_rust_native():
 
     asm_files = sorted(get_asm_source_files(main_only=True))
     c_files = sorted(get_c_source_files(main_only=True))
-    crate = "rust/mlkem-native-rs/src"
     for selector, output in [
         (native_arith_x86_64, "native/x86_64/arith_native_x86_64.rs"),
         (native_arith_aarch64, "native/aarch64/arith_native_aarch64.rs"),
@@ -6063,7 +6070,7 @@ def gen_rust_native():
                 "crate::native::asm::*",
             )
         )
-        update_file(f"{crate}/{output}", content.rstrip("\n") + "\n")
+        update_rust_file(output, content.rstrip("\n") + "\n")
 
 
 def gen_test_configs():
@@ -6079,8 +6086,6 @@ def gen_test_configs():
         if "path" in config_spec:
             gen_test_config(config_spec["path"], config_spec, default_config)
 
-
-RUST_CRATE = "rust/mlkem-native-rs"
 
 RUST_OPTION_FIELDS = {
     "feature": {"rust", "doc"},
@@ -6354,7 +6359,7 @@ def gen_rust_config_rs(metadata):
         yield "];"
         yield ""
 
-    update_file(f"{RUST_CRATE}/src/config.rs", "\n".join(gen()))
+    update_rust_file("config.rs", "\n".join(gen()))
 
 
 def check_config_variations(matrix):
@@ -6386,8 +6391,9 @@ def check_config_variations(matrix):
 
 
 def gen_config_matrix(metadata):
-    """Generate configs.json, which gives CI the flags for C and Rust of each
-    named configuration of configs.yml, and the Rust hooks of each."""
+    """Generate configs.json, which has the flags for C and Rust of each named
+    configuration of configs.yml, and the Rust hooks of each. scripts/tests
+    --config, rust/scripts/build and rust/scripts/check-config read it."""
     options = {o["c"]: o for o in metadata["options"]}
     features = rust_options(metadata, "feature")
     configs = yaml.safe_load(read_file("test/configs/configs.yml"))["configs"]
@@ -6424,7 +6430,10 @@ def gen_config_matrix(metadata):
         if spec["defines"] and all(
             options[name]["class"] == "c_only" for name in spec["defines"]
         ):
-            return {"rust_skip": "the same as the default configuration in Rust"}
+            return {
+                "rust_skip": "the same as the default configuration in Rust",
+                "rust_as_default": True,
+            }
         result = {
             "rust_features": ",".join(
                 n for o in features for n in rust_names(o) if n in on

@@ -31,7 +31,15 @@ endif
 
 W := $(EXEC_WRAPPER)
 
+# Implementation to test: c (mlkem/) or rust (rust/, see test/mk/rust.mk)
+IMPL ?= c
+ifeq ($(IMPL),c)
 BUILD_DIR ?= test/build
+else ifeq ($(IMPL),rust)
+BUILD_DIR ?= test/build/rust
+else
+$(error IMPL must be c or rust)
+endif
 
 # Skip includes for clean target
 ifneq ($(MAKECMDGOALS),clean)
@@ -39,6 +47,9 @@ include test/mk/config.mk
 include test/mk/auto.mk
 include test/mk/components.mk
 include test/mk/rules.mk
+ifeq ($(IMPL),rust)
+include test/mk/rust.mk
+endif
 endif
 
 quickcheck: test
@@ -46,7 +57,11 @@ quickcheck: test
 build: func kat acvp wycheproof
 	$(Q)echo "  Everything builds fine!"
 
-test: run_kat run_func run_acvp run_wycheproof run_unit run_alloc run_rng_fail run_fips202_fail run_abicheck
+test: run_kat run_func run_acvp run_wycheproof run_unit run_rng_fail
+ifeq ($(IMPL),c)
+test: run_alloc run_fips202_fail run_abicheck
+endif
+test:
 	$(Q)echo "  Everything checks fine!"
 
 run_kat_512: kat_512
@@ -74,7 +89,7 @@ run_unit_1024: unit_1024
 run_unit: run_unit_512 run_unit_768 run_unit_1024
 
 run_acvp: acvp
-	EXEC_WRAPPER="$(EXEC_WRAPPER)" python3 ./test/acvp/acvp_client.py $(if $(ACVP_VERSION),--version $(ACVP_VERSION)) $(if $(ACVP_JOBS),--jobs $(ACVP_JOBS))
+	EXEC_WRAPPER="$(EXEC_WRAPPER)" python3 ./test/acvp/acvp_client.py --binary "$(BUILD_DIR)/mlkem{level}/bin/acvp_mlkem{level}" $(if $(ACVP_VERSION),--version $(ACVP_VERSION)) $(if $(ACVP_JOBS),--jobs $(ACVP_JOBS))
 
 func_512:  $(MLKEM512_DIR)/bin/test_mlkem512
 	$(Q)echo "  FUNC       ML-KEM-512:   $^"
@@ -117,7 +132,7 @@ wycheproof_1024: $(MLKEM1024_DIR)/bin/wycheproof_mlkem1024
 wycheproof: wycheproof_512 wycheproof_768 wycheproof_1024
 
 run_wycheproof: wycheproof
-	EXEC_WRAPPER="$(EXEC_WRAPPER)" python3 ./test/wycheproof/wycheproof_client.py
+	EXEC_WRAPPER="$(EXEC_WRAPPER)" python3 ./test/wycheproof/wycheproof_client.py --binary "$(BUILD_DIR)/mlkem{level}/bin/wycheproof_mlkem{level}"
 
 ifeq ($(HOST_PLATFORM),Linux-aarch64)
 # valgrind does not work with the AArch64 SHA3 extension
