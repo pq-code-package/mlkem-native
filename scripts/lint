@@ -488,6 +488,22 @@ gh_group_start "Check HOL-Light theorems"
 check-theorems
 gh_group_end
 
+check-rust-functions()
+{
+  if python3 "$ROOT"/rust/scripts/check-functions; then
+    info "Check Rust functions against C"
+    gh_summary_success "Check Rust functions against C"
+  else
+    error "Check Rust functions against C"
+    gh_summary_failure "Check Rust functions against C"
+    SUCCESS=false
+  fi
+}
+
+gh_group_start "Check Rust functions against C"
+check-rust-functions
+gh_group_end
+
 if ! $SUCCESS; then
   if $IN_GITHUB_CONTEXT; then
     printf "%b%s%b\n" "${RED}" "The following checks failed, expand each for more details." "${NORMAL}"
