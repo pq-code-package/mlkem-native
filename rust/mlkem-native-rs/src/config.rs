@@ -55,6 +55,18 @@ pub const NO_RANDOMIZED_API: bool = cfg!(not(feature = "randomized"));
 /// Set with the Cargo feature `pct`.
 pub const KEYGEN_PCT: bool = cfg!(feature = "pct");
 
+/// Use the assembly for the arithmetic, if the target has any.
+///
+/// Set with the Cargo feature `native_backend_arith`.
+/// `MLK_CONFIG_NO_ASM` wins over it.
+pub const USE_NATIVE_BACKEND_ARITH: bool = cfg!(all(feature = "native_backend_arith", not(mlkem_native_no_asm)));
+
+/// Use the assembly for Keccak-f1600, if the target has any.
+///
+/// Set with the Cargo feature `native_backend_fips202`.
+/// `MLK_CONFIG_NO_ASM` wins over it.
+pub const USE_NATIVE_BACKEND_FIPS202: bool = cfg!(all(feature = "native_backend_fips202", not(mlkem_native_no_asm)));
+
 /// Use neither the assembly backends nor inline assembly. Value barriers
 /// and zeroization then use volatile accesses.
 ///
@@ -92,6 +104,8 @@ pub const C_OPTIONS: &[(&str, bool)] = &[
     ("MLK_CONFIG_NO_DECAPS_API", NO_DECAPS_API),
     ("MLK_CONFIG_NO_RANDOMIZED_API", NO_RANDOMIZED_API),
     ("MLK_CONFIG_KEYGEN_PCT", KEYGEN_PCT),
+    ("MLK_CONFIG_USE_NATIVE_BACKEND_ARITH", USE_NATIVE_BACKEND_ARITH),
+    ("MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202", USE_NATIVE_BACKEND_FIPS202),
     ("MLK_CONFIG_NO_ASM", NO_ASM),
     ("MLK_CONFIG_NO_ASM_VALUE_BARRIER", NO_ASM_VALUE_BARRIER),
     ("MLK_CONFIG_SERIAL_FIPS202_ONLY", SERIAL_FIPS202_ONLY),

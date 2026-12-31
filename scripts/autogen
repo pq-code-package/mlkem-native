@@ -988,6 +988,11 @@ def print_hol_light_array(g, as_int=True, entries_per_line=8, pad=0):
         yield "  " + " ".join(items[i : i + entries_per_line])
 
 
+# The arrays emitted by emit_c_array, as {name: (type_str, scalar elements)}.
+# gen_rust_native() emits them once more, for the Rust code.
+_c_arrays = {}
+
+
 def emit_c_array(type_str, name, data, formatter=None, suffix=""):
     """Emit a C array definition with explicit size.
 
@@ -1004,9 +1009,13 @@ def emit_c_array(type_str, name, data, formatter=None, suffix=""):
     """
     data = list(data)
     if data and isinstance(data[0], (list, tuple)):
-        count = sum(len(row) for row in data)
+        elems = [elem for row in data for elem in row]
     else:
-        count = len(data)
+        elems = data
+    count = len(elems)
+    # Some backends define the same table under the same name.
+    if _c_arrays.setdefault(name, (type_str, elems)) != (type_str, elems):
+        raise ValueError(f"two different arrays are called {name}")
     yield f"MLK_ALIGN MLK_INTERNAL_DATA_DEFINITION {type_str}"
     yield f"    {name}[{count}]{suffix} = {{"
     if formatter is not None:
@@ -5869,6 +5878,194 @@ def gen_rust_sys_declarations():
     update_file("rust-bind/mlkem-native-sys/src/lib.rs", "\n".join(gen()))
 
 
+# The Rust types of the C types in the assembly signatures and tables.
+RUST_TYPES = {
+    "uint8_t": ("u8", 1),
+    "int16_t": ("i16", 2),
+    "uint64_t": ("u64", 8),
+}
+
+
+def rust_cfg_of_condition(exp):
+    """Translate the preprocessor condition around an assembly file, as parsed
+    by CondParser, to a Rust `cfg` predicate.
+
+    Returns True or False if it is constant in Rust."""
+
+    def constant(name):
+        # The Rust modules of a backend are only compiled if it is selected,
+        # and Rust builds all parameter sets that need the function at once.
+        if name.startswith(("MLK_SYS_", "MLK_ARITH_BACKEND_")):
+            return True
+        if name.startswith("MLK_CONFIG_MULTILEVEL_"):
+            return False
+        return None
+
+    api_features = {
+        "MLK_CONFIG_NO_KEYPAIR_API": "keygen",
+        "MLK_CONFIG_NO_ENCAPS_API": "encapsulate",
+        "MLK_CONFIG_NO_DECAPS_API": "decapsulate",
+    }
+    levels = {"2": "mlkem512", "3": "mlkem768", "4": "mlkem1024"}
+
+    conn = CondParser.connective(exp)
+    if conn == "!":
+        name = exp[1]
+        if name in api_features:
+            return f'feature = "{api_features[name]}"'
+        value = constant(name) if isinstance(name, str) else None
+        if value is not None:
+            return not value
+    elif conn == "==" and exp[0] == "MLKEM_K":
+        return f'feature = "{levels[exp[2]]}"'
+    elif conn in ("&&", "||"):
+        args = [rust_cfg_of_condition(a) for a in CondParser.args(exp)]
+        absorbing = conn == "||"
+        if absorbing in args:
+            return absorbing
+        args = [a for a in args if a is not (not absorbing)]
+        if len(args) == 0:
+            return not absorbing
+        if len(args) == 1:
+            return args[0]
+        return f"{'all' if conn == '&&' else 'any'}({', '.join(args)})"
+    elif conn is None and exp.isidentifier():
+        value = constant(exp)
+        if value is not None:
+            return value
+        # build.rs sets this one under the same name.
+        if exp.startswith("MLK_FIPS202_"):
+            return exp.lower()
+    raise ValueError(f"cannot translate the condition {exp} to Rust")
+
+
+def gen_rust_native():
+    """Generate the Rust declarations of the assembly functions, from the YAML
+    headers and preprocessor guards of the assembly files, and the Rust
+    versions of their constant tables, from the data of the C tables."""
+
+    def gen_header():
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+
+    def rust_name(name):
+        return "r#in" if name == "in" else name
+
+    def gen_function(filename):
+        content = read_file(filename)
+        yaml_data = extract_yaml_from_assembly(filename)
+        abi = {"SysV": "sysv64", "AAPCS64": "C"}[
+            kernel_arch_calling(yaml_data, filename)[1]
+        ]
+        registers = list(kernel_registers(yaml_data, filename).values())
+
+        signature = " ".join(yaml_data["Signature"].split())
+        m = re.fullmatch(r"(\w+) mlk_(\w+)\((.*)\)", signature)
+        if m is None or m.group(2) != yaml_data["Name"]:
+            raise ValueError(f"{filename}: cannot parse signature `{signature}`")
+        ret, name, params = m.group(1), m.group(2), m.group(3).split(", ")
+        if len(params) != len(registers):
+            raise ValueError(f"{filename}: the ABI block misses parameters")
+
+        # The first condition is the guard of the entire function, so no other
+        # may come before the function. With --no-simplify, there are also
+        # macro definitions and comments starting with `#`.
+        head, found, _ = content.partition(f"\nMLK_ASM_FN_SYMBOL({name})\n")
+        guards = re.findall(r"^#((?:if|el|endif)(?:.*\\\n)*.*)$", head, re.M)
+        if not found or len(guards) != 1 or not guards[0].startswith("if "):
+            raise ValueError(f"{filename}: cannot find the guard of {name}")
+        guard = re.sub(r"defined\((\w+)\)", r"\1", guards[0][3:].replace("\\\n", " "))
+        cfg = rust_cfg_of_condition(CondParser().parse_condition(guard))
+
+        args = []
+        for param, reg in zip(params, registers):
+            p = re.fullmatch(r"(const )?(\w+) (\*?)(\w+)(\[\w+\])?", param)
+            if p is None or param != reg.get("c_parameter"):
+                raise ValueError(f"{filename}: cannot translate parameter `{param}`")
+            rust_type, elem_size = RUST_TYPES[p.group(2)]
+            if reg["type"] == "buffer":
+                if (p.group(1) is not None) != (reg["permissions"] == "read-only"):
+                    raise ValueError(f"{filename}: bad permissions of `{param}`")
+                pointer = "*const" if p.group(1) else "*mut"
+                # Pointers to arrays make the compiler check the sizes.
+                if isinstance(reg["size_bytes"], int):
+                    rust_type = f"[{rust_type}; {reg['size_bytes'] // elem_size}]"
+                rust_type = f"{pointer} {rust_type}"
+            args.append(f"{rust_name(p.group(4))}: {rust_type}")
+
+        yield "asm_fn! {"
+        yield f"    /// {yaml_data['Description']}"
+        if cfg is not True:
+            yield f"    #[cfg({cfg})]"
+        if "SHA3" in kernel_features(yaml_data, filename):
+            yield '    #[arch_extension("sha3")]'
+        yield f'    extern "{abi}"'
+        yield f"    fn {name}("
+        for arg in args:
+            yield f"        {arg},"
+        yield "    )" + ("" if ret == "void" else f" -> {RUST_TYPES[ret][0]}") + ";"
+        yield "}"
+        yield ""
+
+    def gen_table(filename, name):
+        type_str, elems = _c_arrays[name]
+        rust_type, elem_size = RUST_TYPES[type_str.removeprefix("const ")]
+        yield f"/// `{name}` in `{filename}`."
+        yield f"pub(crate) static {name.removeprefix('mlk_').upper()}: Aligned<[{rust_type}; {len(elems)}]> = Aligned(["
+        # The layout rustfmt gives: short elements fill lines of up to 99
+        # columns, others get a line each.
+        line = "   "
+        for elem in elems:
+            text = f"0x{elem:016x}," if elem_size == 8 else f"{elem},"
+            if elem_size == 8 or len(line) + 1 + len(text) > 99:
+                if line.strip():
+                    yield line
+                line = "   "
+            line += f" {text}"
+        yield line
+        yield "]);"
+        yield ""
+
+    def gen(sources, tables, use):
+        yield from gen_header()
+        yield "//! The assembly functions of this backend and their constant tables."
+        yield ""
+        yield f"use {use};"
+        yield ""
+        for filename in sources:
+            yield from gen_function(filename)
+        for filename in tables:
+            content = read_file(filename)
+            names = re.findall(
+                r"MLK_INTERNAL_DATA_DEFINITION\s+const\s+\w+\s+(\w+)\[", content
+            )
+            for name in names:
+                yield from gen_table(filename, name)
+
+    asm_files = sorted(get_asm_source_files(main_only=True))
+    c_files = sorted(get_c_source_files(main_only=True))
+    crate = "rust/mlkem-native-rs/src"
+    for selector, output in [
+        (native_arith_x86_64, "native/x86_64/arith_native_x86_64.rs"),
+        (native_arith_aarch64, "native/aarch64/arith_native_aarch64.rs"),
+        (native_fips202_x86_64, "fips202/native/x86_64/fips202_native_x86_64.rs"),
+        (native_fips202_aarch64, "fips202/native/aarch64/fips202_native_aarch64.rs"),
+    ]:
+        content = "\n".join(
+            gen(
+                list(filter(selector, asm_files)),
+                list(filter(selector, c_files)),
+                "crate::native::asm::*",
+            )
+        )
+        update_file(f"{crate}/{output}", content.rstrip("\n") + "\n")
+
+
 def gen_test_configs():
     """Generate all test configuration files from metadata."""
     # Load metadata
@@ -5951,6 +6148,8 @@ def load_rust_options():
         for f in get_files(f"{RUST_CRATE}/src/**/*.rs")
         if f != f"{RUST_CRATE}/src/config.rs"
     )
+    # build.rs selects the assembly
+    rust_code += read_file(f"{RUST_CRATE}/build.rs")
     for name, o in options.items():
         if not re.search(rf"\b{name}\b", c_code):
             problems.append(f"{name} has no effect in mlkem/")
@@ -6058,6 +6257,8 @@ def gen_rust_cargo_toml(metadata):
         yield "check-cfg = ["
         for o in rust_options(metadata, "cfg", "hook"):
             yield f"    'cfg({o['rust']})', # {o['c']}"
+        for o in metadata["rust_only_cfgs"]:
+            yield f"    'cfg({o['rust']})',"
         yield "]"
 
     content = read_file(filename)
@@ -6272,8 +6473,7 @@ def gen_rust_config():
 
 def extract_yaml_from_assembly(assembly_file):
     """Extract YAML metadata from assembly file."""
-    with open(assembly_file, "r") as f:
-        content = f.read()
+    content = read_file(assembly_file)
 
     yaml_match = re.search(r"/\*yaml\s*\n(.*?)\n\*/", content, re.DOTALL)
     if not yaml_match:
@@ -7009,6 +7209,7 @@ def _main():
         ("Generate Rust configuration", gen_rust_config),
         ("Generate Rust sys declarations", gen_rust_sys_declarations),
         ("Generate ABI checker tests", gen_abicheck),
+        ("Generate Rust declarations of assembly", gen_rust_native),
         ("Check macro typos", check_macro_typos),
         ("Generate preprocessor comments", gen_preprocessor_comments),
         (

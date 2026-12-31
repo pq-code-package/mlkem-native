@@ -99,7 +99,6 @@ options:
   - c: MLK_CONFIG_USE_NATIVE_BACKEND_ARITH
     class: feature
     rust: native_backend_arith
-    todo: true
     disabled_by: MLK_CONFIG_NO_ASM
     doc: Use the assembly for the arithmetic, if the target has any.
     reason: >-
@@ -108,7 +107,6 @@ options:
   - c: MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202
     class: feature
     rust: native_backend_fips202
-    todo: true
     disabled_by: MLK_CONFIG_NO_ASM
     doc: Use the assembly for Keccak-f1600, if the target has any.
     reason: As for MLK_CONFIG_USE_NATIVE_BACKEND_ARITH.
@@ -275,6 +273,16 @@ rust_only:
   - rust: capi
     doc: Export the functions of mlkem_native.h; see src/capi.rs.
     reason: C has this interface anyway.
+
+# --cfg options without a C option: they stand for the macros and target
+# checks of mlkem/src/sys.h.
+rust_only_cfgs:
+  - rust: mlkem_native_runtime_cpu_detect
+    reason: CPUID on x86_64; in C, the user supplies such a check.
+  - rust: mlkem_native_aarch64_fast_sha3
+    reason: MLK_SYS_AARCH64_FAST_SHA3 in C.
+  - rust: mlkem_native_aarch64_slow_barrel_shifter
+    reason: MLK_SYS_AARCH64_SLOW_BARREL_SHIFTER in C.
 
 # Features of which at least one is needed. C has a default parameter set and
 # accepts a build without operations; in Rust, both are mistakes, as in
