@@ -755,6 +755,27 @@ def gen_c_zeta_file():
 
     update_file("mlkem/src/zetas.inc", "\n".join(gen()), force_format=True)
 
+    def gen_rust():
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "//! Table of zeta values used in the reference NTT and inverse NTT."
+        yield "//! See autogen for details."
+        yield ""
+        yield "#[rustfmt::skip]"
+        yield "pub(crate) static ZETAS: [i16; 128] = ["
+        zetas = list(gen_c_zetas())
+        for i in range(0, 128, 8):
+            yield "    " + " ".join(f"{z}," for z in zetas[i : i + 8])
+        yield "];"
+        yield ""
+
+    update_file("rust/mlkem-native-rs/src/zetas.rs", "\n".join(gen_rust()))
+
 
 def prepare_root_for_barrett(root):
     """Takes a constant that the code needs to Barrett-multiply with,

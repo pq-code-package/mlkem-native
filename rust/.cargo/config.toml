@@ -1,0 +1,7 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# The prefix of the C symbols, for the feature `capi`. The default is that of
+# mlkem/mlkem_native_config.h; the environment takes precedence.
+[env]
+MLK_CONFIG_NAMESPACE_PREFIX = "PQCP_MLKEM_NATIVE_MLKEM"
