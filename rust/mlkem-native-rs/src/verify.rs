@@ -24,6 +24,15 @@ const _: () = assert!(usize::BITS >= 32);
     )
 ))]
 mod barrier {
+    #[cfg(mlkem_native_no_asm_value_barrier)]
+    #[inline(always)]
+    pub(super) fn value_barrier(b: usize) -> usize {
+        static CT_OPT_BLOCKER: usize = 0;
+        // SAFETY: Reads an initialized static.
+        b ^ unsafe { core::ptr::read_volatile(&raw const CT_OPT_BLOCKER) }
+    }
+
+    #[cfg(not(mlkem_native_no_asm_value_barrier))]
     #[inline(always)]
     pub(super) fn value_barrier(mut b: usize) -> usize {
         // SAFETY: The assembly is empty.
@@ -33,6 +42,7 @@ mod barrier {
         b
     }
 
+    #[cfg(not(mlkem_native_custom_zeroize))]
     #[inline(always)]
     pub(super) fn zeroize<T: Copy, const N: usize>(x: &mut [T; N], zero: T) {
         *x = [zero; N];
@@ -69,6 +79,7 @@ mod barrier {
         b ^ unsafe { core::ptr::read_volatile(&raw const CT_OPT_BLOCKER) }
     }
 
+    #[cfg(not(mlkem_native_custom_zeroize))]
     #[inline(always)]
     pub(super) fn zeroize<T: Copy, const N: usize>(x: &mut [T; N], zero: T) {
         for v in x {
@@ -171,6 +182,18 @@ macro_rules! impl_zeroize {
         impl<const N: usize> Zeroize for [$int; N] {
             const ZERO: Self = [0; N];
 
+            #[cfg(mlkem_native_custom_zeroize)]
+            #[inline(always)]
+            fn zeroize(&mut self) {
+                extern "Rust" {
+                    fn mlkem_native_zeroize(ptr: *mut u8, len: usize);
+                }
+                // SAFETY: `self` is valid for writes of its size, and whoever
+                // sets the cfg defines the function with this signature.
+                unsafe { mlkem_native_zeroize(self.as_mut_ptr().cast(), size_of_val(self)) };
+            }
+
+            #[cfg(not(mlkem_native_custom_zeroize))]
             #[inline(always)]
             fn zeroize(&mut self) {
                 barrier::zeroize(self, 0);

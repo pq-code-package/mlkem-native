@@ -24,17 +24,16 @@
 // mlkem{512,768,1024}.rs compile the same files for each parameter set.
 #![allow(clippy::duplicate_mod)]
 
-#[cfg(not(any(feature = "mlkem512", feature = "mlkem768", feature = "mlkem1024")))]
-compile_error!("Enable at least one parameter set: mlkem512, mlkem768 or mlkem1024");
-
-#[cfg(not(any(feature = "keygen", feature = "encapsulate", feature = "decapsulate")))]
-compile_error!("Enable at least one operation: keygen, encapsulate or decapsulate");
-
+#[allow(unsafe_code)]
+pub mod capability;
 #[cfg(feature = "capi")]
 #[allow(unsafe_code)]
 pub mod capi;
 mod common;
 mod compress;
+// Generated, and not laid out as rustfmt would.
+#[rustfmt::skip]
+pub mod config;
 mod debug;
 mod fips202;
 #[allow(unsafe_code)]
