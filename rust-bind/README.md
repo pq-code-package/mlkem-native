@@ -9,6 +9,9 @@ Rust bindings for mlkem-native, as two crates:
 - [`mlkem-native`](mlkem-native/README.md) provides a safe wrapper around
   `mlkem-native-sys`.
 
+The crates build the portable C code. [`rust/`](../rust) contains a separate
+implementation of ML-KEM in Rust with the same API.
+
 ## Example
 
 ```toml

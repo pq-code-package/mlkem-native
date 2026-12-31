@@ -46,3 +46,13 @@ Each commit should be a self-contained logical change that builds and passes the
 We namespace all entities of global scope, including statics and structures. This is to facilitate monolithic builds of
 mlkem-native in a single compilation unit, potentially including multiple copies for different security levels. See
 [examples/monolithic_build](examples/monolithic_build) for an example.
+
+### Rust implementation
+
+The [Rust implementation](rust) follows the C code function by function. If you change the logic of portable C code in
+[mlkem/src](mlkem/src), make the same change in [rust/mlkem-native-rs/src](rust/mlkem-native-rs/src) and in its
+annotated copy [proofs/verus/core/src](proofs/verus/core/src), and re-check the [Verus proofs](proofs/verus). `lint`
+checks that each function of the portable C code has a Rust function of the same name.
+
+If you change a HOL-Light specification, `lint` fails until you compare it with its transcription in
+[proofs/verus/assumptions](proofs/verus/assumptions) and run `proofs/verus/check-hol-light --update`.

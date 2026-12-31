@@ -11,11 +11,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 mlkem-native is a secure, fast, and portable C90[^C90] implementation of ML-KEM[^FIPS203].
-It is a fork of the ML-KEM reference implementation[^REF].
+It is a fork of the ML-KEM reference implementation[^REF]. The repository also contains an experimental [Rust implementation](rust) that
+follows the C code and shares its assembly.
 
 All C code in [mlkem/src/*](mlkem) and [mlkem/src/fips202/*](mlkem/src/fips202), except for the backends for platforms other than AArch64 and x86_64 and the debug code, is proved memory-safe (no memory overflow) and type-safe (no integer overflow)
 using CBMC[^CBMC]. All AArch64 and x86_64 assembly is proved to be functionally correct,
-memory-safe, and of secret-independent timing (constant-time), using HOL-Light[^HOL-Light].
+memory-safe, and of secret-independent timing (constant-time), using HOL-Light[^HOL-Light]. The Rust implementation is proved to compute
+ML-KEM as specified in FIPS 203, using Verus[^Verus] and assuming the theorems about the assembly.
 
 mlkem-native includes native backends for Arm (64-bit, Neon), Intel/AMD (64-bit, AVX2; AVX-512 for FIPS-202), RISC-V (64-bit, RVV), and POWER (ppc64le, VSX). See [benchmarks](https://pq-code-package.github.io/mlkem-native/dev/bench/) for performance data.
 
@@ -64,6 +66,10 @@ All AArch64 and x86_64 assembly is proved functionally correct, memory-safe, and
 [s2n-bignum](https://github.com/awslabs/s2n-bignum/) verification infrastructure (which includes models of the
 relevant parts of the Arm and x86 architectures). See [proofs/hol_light](proofs/hol_light) for details.
 
+The [Rust implementation](rust) is proved functionally correct: for each parameter set, key generation, encapsulation and decapsulation compute the
+functions of FIPS 203. This uses [Verus](https://github.com/verus-lang/verus). The proofs assume that the assembly behaves as proved in HOL-Light, and that
+rejection sampling terminates. They do not cover timing. See [proofs/verus](proofs/verus) for details.
+
 **NOTE:** Formal Verification is never absolute. See [SOUNDNESS.md](SOUNDNESS.md) for a detailed analysis of the scope, assumptions and risks of the formal verification
 efforts around mlkem-native.
 
@@ -77,7 +83,7 @@ through suitable barriers and constant-time patterns. The C code assumes constan
 which some targets do not provide, e.g., cores without a hardware multiplier or with early-terminating multiply instructions.
 
 Absence of secret-dependent branches, memory-access patterns and variable-latency instructions is also tested using `valgrind`
-with various combinations of compilers and compilation options.
+with various combinations of compilers and compilation options. These tests do not cover the [Rust implementation](rust) yet.
 
 **Stack zeroization.** mlkem-native zeroizes intermediate buffers before returning, but this does not eliminate leakage of secret data on the stack. If you need bullet-proof zeroization of the stack, you need to consider additional measures; see [API conventions](API-CONVENTIONS.md#secret-data-left-on-the-stack).
 
@@ -101,6 +107,8 @@ mlkem-native currently offers the following backends:
 * 32-bit Armv8.1-M backend (using Helium/MVE) -- see [#1501](https://github.com/pq-code-package/mlkem-native/issues/1501). This is still experimental and disabled by default.
 
 If you'd like contribute new backends, please reach out or just open a PR.
+
+The [Rust implementation](rust) has the same split. Its frontend is written in Rust, and it uses the assembly of the AArch64 and x86_64 backends.
 
 Our AArch64 assembly is developed using the [SLOTHY](https://github.com/slothy-optimizer/slothy) superoptimizer, following the approach described in the SLOTHY paper[^SLOTHY_Paper]:
 We write 'clean' assembly by hand and automate micro-optimizations (e.g. see the [clean](dev/aarch64_clean/src/mlkem_ntt_aarch64_asm.S) vs [optimized](dev/aarch64_opt/src/mlkem_ntt_aarch64_asm.S) AArch64 NTT).
@@ -196,9 +204,14 @@ while sharing common code; this is called a 'multi-level build' and is demonstra
 
 ### Can I use mlkem-native from Rust?
 
-Yes. [rust-bind](rust-bind) contains the `mlkem-native` crate, a safe, allocation-free `no_std` binding of the deterministic API,
+Yes. There are two options with the same API: bindings to the C code in [rust-bind](rust-bind), and a separate implementation in Rust in [rust](rust).
+
+[rust-bind](rust-bind) contains the `mlkem-native` crate, a safe, allocation-free `no_std` binding of the deterministic API,
 and the `mlkem-native-sys` crate, which builds the C code. The Rust API is not yet stable. See the [crate README](rust-bind/mlkem-native/README.md) for usage and
 configuration.
+
+[rust](rust) contains the `mlkem-native-rs` crate. It needs no C compiler and can use the assembly backends for AArch64 and x86_64. It is still experimental and not
+published. See its [README](rust/README.md) for usage and configuration.
 
 ### Can I bring my own backend?
 
@@ -229,6 +242,7 @@ through the [PQCA Discord](https://discord.com/invite/xyVnwzfg5R). See also [CON
 [^KyberSlash]: Bernstein, Bhargavan, Bhasin, Chattopadhyay, Chia, Kannwischer, Kiefer, Paiva, Ravi, Tamvada: KyberSlash: Exploiting secret-dependent division timings in Kyber implementations, [https://kyberslash.cr.yp.to/papers.html](https://kyberslash.cr.yp.to/papers.html)
 [^REF]: Bos, Ducas, Kiltz, Lepoint, Lyubashevsky, Schanck, Schwabe, Seiler, Stehlé: CRYSTALS-Kyber C reference implementation, [https://github.com/pq-crystals/kyber/tree/main/ref](https://github.com/pq-crystals/kyber/tree/main/ref)
 [^SLOTHY_Paper]: Abdulrahman, Becker, Kannwischer, Klein: Fast and Clean: Auditable high-performance assembly via constraint solving, [https://eprint.iacr.org/2022/1303](https://eprint.iacr.org/2022/1303)
+[^Verus]: The Verus contributors: Verus: Verified Rust for low-level systems code, [https://github.com/verus-lang/verus](https://github.com/verus-lang/verus)
 [^clangover]: Antoon Purnal: clangover, [https://github.com/antoonpurnal/clangover](https://github.com/antoonpurnal/clangover)
 [^tiny_sha3]: Markku-Juhani O. Saarinen: tiny_sha3, [https://github.com/mjosaarinen/tiny_sha3](https://github.com/mjosaarinen/tiny_sha3)
 [^wycheproof]: Community Cryptography Specification Project: Project Wycheproof, [https://github.com/C2SP/wycheproof](https://github.com/C2SP/wycheproof)

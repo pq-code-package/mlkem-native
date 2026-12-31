@@ -40,6 +40,11 @@
   author: John Harrison
   url: https://hol-light.github.io/
 
+- id: Verus
+  name: "Verus: Verified Rust for low-level systems code"
+  author: The Verus contributors
+  url: https://github.com/verus-lang/verus
+
 - id: CBMC
   name: C Bounded Model Checker
   author:

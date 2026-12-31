@@ -2,7 +2,7 @@
 
 # API conventions
 
-This document describes conventions shared by all public functions declared in [`mlkem/mlkem_native.h`](mlkem/mlkem_native.h). The per-function documentation in that header takes precedence wherever it is more specific.
+This document describes conventions shared by all public functions declared in [`mlkem/mlkem_native.h`](mlkem/mlkem_native.h). The per-function documentation in that header takes precedence wherever it is more specific. The safe Rust API of [`rust/`](rust) and [`rust-bind/`](rust-bind) is documented there.
 
 ## Return values
 

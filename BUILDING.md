@@ -47,6 +47,15 @@ make CHECK_BINARY=1  # with any target, e.g. `make test CHECK_BINARY=1`
 This checks each library and binary as `make` builds it, and fails on a mismatch. Files that
 are already built are not checked again; use `scripts/check-binary FILE ...` for those.
 
+To test the [Rust implementation](rust) with the same C test programs, use `IMPL=rust`, e.g. in the `rust` shell of our `nix` environment:
+
+```bash
+make test IMPL=rust
+./scripts/tests all --impl rust
+```
+
+This needs Cargo in addition. Tests that rely on C-only options are left out; see [rust/README.md](rust/README.md).
+
 For benchmarking, specify the cycle counting method. Currently, **mlkem-native** is supporting NO, PERF, PMU, and MAC:
 * `NO` means that no cycle counting will be used; this can be used to confirm that benchmarks compile fine.
 * `PERF` uses the `perf` kernel module for cycle counting. Does not work on Apple platforms.
@@ -177,3 +186,14 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for instructions on how to setup and use 
 ### Running the HOL-Light proofs
 
 Once you are in the `nix` shell or have all tools setup by hand, use `./scripts/tests hol_light` (or just `tests hol_light` in the `nix` shell) to re-check the HOL-Light proofs. Note that depending on the function, they will take a long time. See `tests hol_light --help` for details on the command line options, and [proofs/hol_light](proofs/hol_light) for more details on the HOL-Light proofs in general.
+
+## Verus
+
+### Prerequisites
+
+To run the Verus proofs of the [Rust implementation](rust), you need a specific version of Verus and its Rust toolchain, as specified in our `nix` environment; see [nix/verus](nix/verus).
+The `verus` shell is available on x86_64 Linux only.
+
+### Running the Verus proofs
+
+Use `nix develop .#verus --command proofs/verus/verify --backend none` to re-check the proofs for the portable code. The other values of `--backend` select the proofs for the code that uses assembly. See [proofs/verus](proofs/verus) for more details.
