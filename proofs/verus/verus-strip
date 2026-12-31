@@ -1,0 +1,515 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Relates the annotated Rust code in proofs/verus/core/src to the code in
+rust/mlkem-native-rs/src.
+
+  check   Without the annotations, the annotated files must have the same
+          tokens as the original ones. Comments and whitespace don't count,
+          but doc comments do. Also, `assume` and its relatives may occur in
+          assumptions/ only.
+  sync    Merges changes of the original files since REV into the annotated
+          files, like `git merge`; conflicts are marked in the files.
+  strip   Prints an annotated file without its annotations.
+
+This works on tokens and knows only the attribute style of Verus:
+
+  #[verus_spec(..)], #[verus_verify], #[verifier::..], #[cfg_attr(verus_only, ..)]
+  proof! { .. }, proof_decl! { .. }, proof_with! { .. }
+  #[cfg(verus_only)] before `use ..;`, `mod ..;` or `verus! { .. }`
+
+Anything else is code, and hence a difference.
+
+Annotations must not change what the code means, e.g. by a constant that hides
+an imported one. So all that they define has to be ghost: Verus then reports
+code that uses it. This script checks this for the items under
+`#[cfg(verus_only)]` and for the files that they import, and Verus checks it for
+the macros. Attributes have to be in the lists below. toplevel.rs contains
+theorems about the code, so it is not checked, and the code cannot import it."""
+
+import argparse
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import NamedTuple
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+PLAIN = ROOT / "rust/mlkem-native-rs/src"
+VERUS = ROOT / "proofs/verus"
+ANNOTATED = VERUS / "core/src"
+ASSUMPTIONS = VERUS / "assumptions"
+
+GHOST_MACROS = {"proof", "proof_decl", "proof_with"}
+# These must not occur in the original code, nor remain in the annotated code.
+# The same holds for names that start with `verus`.
+RESERVED = GHOST_MACROS | {"verifier"}
+GHOST_ATTRS = {"allow", "auto", "cfg", "trigger"}
+VERIFIER_ATTRS = {
+    "ext_equal",
+    "inline",
+    "loop_isolation",
+    "opaque",
+    "rlimit",
+    "spinoff_prover",
+}
+CFG_ATTRS = re.compile(
+    r"cfg_attr\(verus_only,(derive\(Structural\)|feature\(proc_macro_hygiene\)|allow\([\w,]*\))\)"
+)
+# The modules with ghost code, and their paths in lib.rs
+GHOST_MODULES = {
+    "assumptions": '"../../assumptions/mod.rs"',
+    "lemmas": '"../lemmas/mod.rs"',
+    "specs": '"../../specs/mod.rs"',
+    "toplevel": '"../../toplevel.rs"',
+}
+# What annotations may import. These parts of vstd define nothing that could
+# take the place of a definition in the code. toplevel.rs also has functions that
+# are not ghost, hence the names.
+IMPORTS = re.compile(
+    r"vstd::(prelude::\*|arithmetic::.*)|crate::(assumptions|lemmas|specs)(::.*)?"
+    r"|crate::toplevel::(ntt_slot|zeros)"
+)
+# Keywords of items that are not ghost, or not by themselves
+EXEC_ITEMS = {"exec", "extern", "macro", "macro_rules", "static", "union", "unsafe"}
+SPEC_MACROS = {"map", "matches", "seq", "set"}
+# Verus takes these on trust. They are allowed in assumptions/ only.
+TRUSTED = {
+    "admit",
+    "assume",
+    "assume_specification",
+    "axiom",
+    "external",
+    "external_body",
+    "external_fn_specification",
+    "external_trait_specification",
+    "external_type_specification",
+    "exec_allows_no_decreases_clause",
+    "assume_termination",
+}
+CLOSING = {"(": ")", "[": "]", "{": "}"}
+
+TOKEN = re.compile(
+    r"""(?P<doc>///(?!/)[^\n]*|//![^\n]*)
+      | (?P<space>\s+|//[^\n]*)
+      | (?P<comment>/\*)
+      | (?P<raw>(?:br|cr|r)(?P<hash>\#*)"(?:.|\n)*?"(?P=hash))
+      | (?P<string>[bc]?"(?:[^"\\]|\\(?:.|\n))*")
+      | (?P<char>b?'(?:[^'\\\n]|\\(?:x[0-9a-fA-F]{2}|u\{[^}]*\}|.))')
+      | (?P<lifetime>'[A-Za-z_]\w*)
+      | (?P<number>[0-9][\w]*(?:\.[0-9][\w]*)?)
+      | (?P<ident>(?:r\#)?[^\W\d]\w*)
+      | (?P<punct>[^\w\s])""",
+    re.VERBOSE,
+)
+
+
+class Token(NamedTuple):
+    text: str
+    kind: str
+    start: int
+    end: int
+    line: int
+
+
+class StripError(Exception):
+    pass
+
+
+def tokenize(source, name):
+    tokens, pos, line = [], 0, 1
+    while pos < len(source):
+        m = TOKEN.match(source, pos)
+        if m is None:
+            raise StripError(f"{name}:{line}: cannot read {source[pos]!r}")
+        end = m.end()
+        if m.lastgroup == "comment" or m.group("comment"):
+            if re.compile(r"/\*(!|\*[^*/])").match(source, pos):
+                raise StripError(f"{name}:{line}: use `///` or `//!` for documentation")
+            depth = 1
+            while depth:
+                n = re.compile(r"/\*|\*/").search(source, end)
+                if n is None:
+                    raise StripError(f"{name}:{line}: open comment")
+                depth += 1 if n.group() == "/*" else -1
+                end = n.end()
+        elif not m.group("space"):
+            kind = next(
+                k
+                for k in (
+                    "doc",
+                    "raw",
+                    "string",
+                    "char",
+                    "lifetime",
+                    "number",
+                    "ident",
+                    "punct",
+                )
+                if m.group(k)
+            )
+            tokens.append(Token(m.group(), kind, pos, end, line))
+        line += source.count("\n", pos, end)
+        pos = end
+    return tokens
+
+
+def is_verifier_attr(words):
+    return words[:3] == ["verifier", ":", ":"] and words[3] in VERIFIER_ATTRS
+
+
+class Stripper:
+    def __init__(self, source, name):
+        self.name = name
+        self.tokens = tokenize(source, name)
+        self.ghost = set()
+
+    def text(self, i):
+        return self.tokens[i].text if i < len(self.tokens) else ""
+
+    def fail(self, i, msg):
+        line = self.tokens[min(i, len(self.tokens) - 1)].line
+        raise StripError(f"{self.name}:{line}: {msg}")
+
+    def group_end(self, i):
+        """The index after the group that opens at token i."""
+        stack = []
+        for j in range(i, len(self.tokens)):
+            t = self.tokens[j]
+            if t.text in CLOSING:
+                stack.append(CLOSING[t.text])
+            elif t.kind == "punct" and t.text in ")]}":
+                if not stack or stack.pop() != t.text:
+                    self.fail(j, "unbalanced brackets")
+                if not stack:
+                    return j + 1
+        self.fail(i, "unbalanced brackets")
+
+    def ghost_group_end(self, i):
+        """Like group_end. An `impl` counts everywhere, even inside of a function."""
+        end = self.group_end(i)
+        for j in range(i, end):
+            if self.text(j) == "impl":
+                self.fail(j, "`impl` inside of ghost code")
+        return end
+
+    def joined(self, i, end):
+        return "".join(t.text for t in self.tokens[i:end])
+
+    def visibility_end(self, i):
+        if self.text(i) != "pub":
+            return i
+        return self.group_end(i + 1) if self.text(i + 1) == "(" else i + 1
+
+    def guarded_item(self, i):
+        """The index after the item at i, which `#[cfg(verus_only)]` guards."""
+        start, path = i, None
+        if self.joined(i, i + 4) == "#[path=":
+            path, i = self.text(i + 4), self.group_end(i + 1)
+        i = self.visibility_end(i)
+        if (
+            self.text(i) == "mod"
+            and path
+            and GHOST_MODULES.get(self.text(i + 1)) == path
+            and self.text(i + 2) == ";"
+        ):
+            return i + 3
+        if self.text(i) == "use" and not path:
+            return self.import_end(i)
+        if self.joined(i, i + 3) == "verus!{" and i == start:
+            end = self.group_end(i + 2)
+            self.check_ghost(i + 3, end - 1)
+            return end
+        self.fail(start, "cfg(verus_only) guards code")
+
+    def import_end(self, i):
+        """The index after the `use` at i, which must import ghost code only."""
+        prefixes, path = [], ""  # one prefix for each open `{`
+        while True:
+            i += 1
+            word = self.text(i)
+            if word == "{":
+                prefixes.append(path)
+            elif word in {",", "}", ";", ""}:
+                if self.text(i - 1) not in {"{", "}", ","} and not IMPORTS.fullmatch(
+                    path
+                ):
+                    self.fail(i, f"annotations must not import `{path}`")
+                if word in {";", ""}:
+                    return i + 1
+                path = prefixes[-1] if word == "," else prefixes.pop()
+            else:
+                path += word
+
+    def attribute(self, i):
+        """The words of the attribute at i, and the index after it."""
+        j = i + 2 if self.text(i + 1) == "!" else i + 1
+        if self.text(j) != "[":
+            return [], i + 1
+        end = self.group_end(j)
+        return [t.text for t in self.tokens[j + 1 : end - 1]], end
+
+    def check_ghost(self, i, end, also=None):
+        """Fails unless the items from i to end are ghost; returns the number of
+        functions. This looks at the tokens outside of brackets only: a keyword
+        there starts an item, or belongs to the specification of a function.
+        `also` is a keyword that is allowed here in addition."""
+        functions = 0
+        while i < end:
+            word, before = self.text(i), self.text(i - 1)
+            if word == "#":
+                words, i = self.attribute(i)
+                if words[-1:] == ["external_trait_specification"]:
+                    while self.text(i) not in {"{", ""}:
+                        i += 1
+                    i = self.group_end(i)  # repeats a trait of the code
+                elif not (
+                    is_verifier_attr(words)
+                    or words[0] in GHOST_ATTRS
+                    or words[:2] == ["path", "="]
+                    and "/" not in words[2]
+                ):
+                    self.fail(i - 1, f"attribute `{words[0]}` on ghost code")
+            elif word in {"impl", "trait"}:
+                while self.text(i) not in {"{", ""}:
+                    i += 1
+                body = self.group_end(i)
+                # Traits of the code have no ghost functions. An `impl` of one
+                # of them could change which method a call selects.
+                if self.check_ghost(i + 1, body - 1, also="type") == 0:
+                    self.fail(i, f"this `{word}` has no ghost function")
+                i = body
+            elif self.joined(i, i + 3) == "verus!{":
+                body = self.group_end(i + 2)
+                self.check_ghost(i + 3, body - 1)
+                i = body
+            else:
+                if word == "fn":
+                    functions += 1
+                ghost = {
+                    "fn": before in {"spec", "proof"},
+                    "struct": before == "ghost",
+                    "enum": before == "ghost",
+                    "type": also == "type",
+                    "mod": also == "mod" and self.text(i + 2) == ";",
+                    "const": before in {"<", ","},  # a generic parameter
+                }.get(word, word not in EXEC_ITEMS or before == ".")
+                if (
+                    self.tokens[i].kind == "ident"
+                    and self.text(i + 1) == "!"
+                    and self.text(i + 2) in CLOSING
+                ):
+                    ghost = word in SPEC_MACROS
+                if not ghost:
+                    self.fail(i, f"`{word}` defines something that is not ghost")
+                if word == "use" and before in {"pub", ")"}:
+                    self.import_end(i)
+                i = self.ghost_group_end(i) if word in CLOSING else i + 1
+        return functions
+
+    def run(self):
+        # `attributes` is the index after the last attribute. An attribute of the
+        # code applies to what follows, so no ghost code may stand in between.
+        i, attributes = 0, None
+        while i < len(self.tokens):
+            end = self.ghost_end(i)
+            if end is None:
+                if self.text(i) == "#" and self.text(i + 1) == "[":
+                    i = attributes = self.attribute(i)[1]
+                else:
+                    i += 1
+                continue
+            is_attribute = self.text(i) == "#" and self.attribute(i)[1] == end
+            if attributes == i:
+                if not is_attribute:
+                    self.fail(i, "an attribute of the code precedes this annotation")
+                attributes = end
+            self.ghost.update(range(i, end))
+            i = end
+        kept = [t for i, t in enumerate(self.tokens) if i not in self.ghost]
+        for t in kept:
+            if t.kind == "ident" and (t.text in RESERVED or t.text.startswith("verus")):
+                raise StripError(f"{self.name}:{t.line}: unexpected `{t.text}`")
+        # These depend on the place of the file, which differs between the trees.
+        for t, u, v, w in zip(kept, kept[1:], kept[2:], kept[3:]):
+            if (
+                (t.text in {"column", "file", "line"} and u.text == "!")
+                or (
+                    t.text.startswith("include")
+                    and u.text == "!"
+                    and w.kind in {"raw", "string"}
+                )
+                or (t.text == "path" and u.text == "=" and "/" in v.text)
+            ):
+                raise StripError(
+                    f"{self.name}:{t.line}: `{t.text}` depends on the place of the file"
+                )
+        return kept
+
+    def ghost_end(self, i):
+        """The index after the annotation at i, or None if there is none."""
+        if self.text(i) == "#":
+            words, end = self.attribute(i)
+            if (
+                words[:1] == ["verus_spec"]
+                or words == ["verus_verify"]
+                or is_verifier_attr(words)
+            ):
+                return end
+            if CFG_ATTRS.fullmatch("".join(words)):
+                return end
+            if words == ["cfg", "(", "verus_only", ")"]:
+                return self.guarded_item(end)
+        elif self.text(i) in GHOST_MACROS and self.text(i + 1) == "!":
+            if self.text(i + 2) != "{":
+                self.fail(i, f"use braces for `{self.text(i)}!`")
+            return self.ghost_group_end(i + 2)
+        return None
+
+
+def stripped(path):
+    source = path.read_text()
+    kept = Stripper(
+        source, path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+    ).run()
+    # `a <- b` and `a < -b` differ: keep whether punctuation is adjacent.
+    joint = [
+        a.kind == b.kind == "punct" and a.end == b.start for a, b in zip(kept, kept[1:])
+    ] + [False]
+    return source, kept, joint
+
+
+def check_file(plain, annotated):
+    _, a, joint_a = stripped(plain)
+    _, b, joint_b = stripped(annotated)
+    for s, t, js, jt in zip(a, b, joint_a, joint_b):
+        if s.text != t.text or js != jt:
+            raise StripError(
+                f"{plain}:{s.line}: `{s.text}` differs from `{t.text}` in {annotated}:{t.line}"
+            )
+    if len(a) != len(b):
+        longer, path = (a, plain) if len(a) > len(b) else (b, annotated)
+        t = longer[min(len(a), len(b))]
+        raise StripError(f"{path}:{t.line}: `{t.text}` has no counterpart")
+
+
+def check_trusted():
+    """Reports what Verus takes on trust outside of assumptions/, and definitions
+    in the ghost modules that are not ghost."""
+    for path in sorted(VERUS.rglob("*.rs")):
+        if path.is_relative_to(VERUS / "build"):
+            continue
+        trusted = path.is_relative_to(ASSUMPTIONS)
+        s = Stripper(path.read_text(), path.relative_to(ROOT))
+        for t in s.tokens:
+            if t.kind == "ident" and t.text in TRUSTED and not trusted:
+                yield f"{s.name}:{t.line}: `{t.text}` outside of {ASSUMPTIONS.relative_to(ROOT)}"
+        if not path.is_relative_to(ANNOTATED) and path != VERUS / "toplevel.rs":
+            try:
+                s.check_ghost(0, len(s.tokens), also="mod")
+            except StripError as e:
+                yield str(e)
+
+
+def rust_files(root):
+    for p in root.rglob("*"):
+        if p.is_symlink() or p.is_file() and p.suffix != ".rs":
+            raise StripError(f"{p}: only .rs files are compared")
+    return {p.relative_to(root) for p in root.rglob("*.rs")}
+
+
+def check(_args):
+    plain, annotated = rust_files(PLAIN), rust_files(ANNOTATED)
+    errors = [f"{f}: only in {PLAIN}" for f in sorted(plain - annotated)]
+    errors += [f"{f}: only in {ANNOTATED}" for f in sorted(annotated - plain)]
+    for f in sorted(plain & annotated):
+        try:
+            check_file(PLAIN / f, ANNOTATED / f)
+        except StripError as e:
+            errors.append(str(e))
+    errors += check_trusted()
+    if errors:
+        sys.exit("\n".join(["verus-strip: the check failed"] + errors))
+    print(f"verus-strip: {len(plain)} files agree")
+
+
+def sync(args):
+    conflicts = False
+    for f in sorted(rust_files(PLAIN)):
+        old = subprocess.run(
+            ["git", "show", f"{args.base}:{(PLAIN / f).relative_to(ROOT)}"],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+        )
+        new, target = (PLAIN / f).read_bytes(), ANNOTATED / f
+        if not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(new)
+            print(f"added {f}")
+        elif old.returncode != 0:
+            sys.exit(f"{f} is not in {args.base}, but has an annotated copy")
+        elif old.stdout != new:
+            with tempfile.NamedTemporaryFile() as base:
+                base.write(old.stdout)
+                base.flush()
+                p = subprocess.run(
+                    [
+                        "git",
+                        "merge-file",
+                        "-L",
+                        "annotated",
+                        "-L",
+                        "old",
+                        "-L",
+                        "new",
+                        target,
+                        base.name,
+                        PLAIN / f,
+                    ],
+                    check=False,
+                )
+            conflicts |= p.returncode != 0
+            print(f"{'CONFLICT' if p.returncode else 'merged'} {f}")
+    sys.exit(conflicts)
+
+
+def strip(args):
+    source = args.file.read_text()
+    s = Stripper(source, args.file)
+    s.run()
+    out, pos = [], 0
+    for i in sorted(s.ghost):
+        out.append(source[pos : s.tokens[i].start])
+        pos = s.tokens[i].end
+    print("".join(out) + source[pos:], end="")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    commands = parser.add_subparsers(required=True)
+    commands.add_parser("check").set_defaults(run=check)
+    p = commands.add_parser("sync")
+    p.add_argument(
+        "--base",
+        metavar="REV",
+        default="HEAD",
+        help="commit at which both trees agreed",
+    )
+    p.set_defaults(run=sync)
+    p = commands.add_parser("strip")
+    p.add_argument("file", type=Path)
+    p.set_defaults(run=strip)
+    args = parser.parse_args()
+    try:
+        args.run(args)
+    except StripError as e:
+        sys.exit(f"verus-strip: {e}")
+
+
+if __name__ == "__main__":
+    main()

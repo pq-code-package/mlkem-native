@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Verifies the Rust implementation with Verus, for one choice of backend.
+
+Checks first that the annotated code in core/src agrees with the code in
+rust/, and that every function has an annotation, an assumption or an exception
+below. Run in the nix shell `verus`. Arguments after `--` go to Verus, e.g.
+`-- --verify-module poly --expand-errors`."""
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from importlib.machinery import SourceFileLoader
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CRATE = HERE.parent.parent / "rust/mlkem-native-rs"
+# Cargo features that are off unless --backend or --features ask for them
+OPTIONAL = {"native_backend_arith", "native_backend_fips202", "pct", "capi"}
+BACKENDS = {
+    # Architecture and target features, as Cargo describes them to build.rs
+    "none": ("x86_64", ""),
+    "x86_64": ("x86_64", "avx2,bmi1,bmi2"),
+    "x86_64-avx512": ("x86_64", "avx2,bmi1,bmi2,avx512f,avx512vl,avx512dq"),
+    "aarch64": ("aarch64", "neon"),
+    "aarch64-sha3": ("aarch64", "neon,sha3"),
+}
+
+
+def build_script(backend, build_dir, extra_features, extra_cfgs):
+    """Runs build.rs of the crate like Cargo does; returns the --cfg options."""
+    arch, target_features = BACKENDS[backend]
+    out_dir = build_dir / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ)
+    env.update(
+        OUT_DIR=str(out_dir),
+        CARGO_PKG_VERSION_MAJOR="0",
+        CARGO_PKG_VERSION_MINOR="0",
+    )
+    exe = build_dir / "build-script"
+    subprocess.run(
+        ["rustc", "--edition=2021", "-o", exe, CRATE / "build.rs"], env=env, check=True
+    )
+    manifest = tomllib.loads((CRATE / "Cargo.toml").read_text())
+    known = manifest["features"].keys() - {"default"}
+    if unknown := set(extra_features) - known:
+        sys.exit(f"{CRATE / 'Cargo.toml'} has no feature {', '.join(unknown)}")
+    features = sorted(known - OPTIONAL) + extra_features
+    if backend != "none":
+        features += ["native_backend_arith", "native_backend_fips202"]
+    script_env = dict(
+        env,
+        CARGO_CFG_TARGET_ARCH=arch,
+        CARGO_CFG_TARGET_FEATURE=target_features,
+        CARGO_CFG_TARGET_ENDIAN="little",
+        **{f"CARGO_FEATURE_{f.upper()}": "1" for f in features},
+        **{f"CARGO_CFG_{c.upper()}": "" for c in extra_cfgs},
+    )
+    p = subprocess.run(
+        [exe], cwd=CRATE, env=script_env, stdout=subprocess.PIPE, text=True
+    )
+    if p.returncode != 0:
+        sys.exit(p.returncode)
+    cfgs = [
+        line.split("=", 1)[1]
+        for line in p.stdout.splitlines()
+        if line.startswith("cargo:rustc-cfg=")
+    ]
+    return cfgs + extra_cfgs + [f'feature="{f}"' for f in features], env
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--backend", choices=BACKENDS, default="none")
+    parser.add_argument(
+        "--features",
+        default="",
+        help="more Cargo features, separated by commas, e.g. `pct`",
+    )
+    parser.add_argument(
+        "--cfg",
+        action="append",
+        default=[],
+        help="option of the crate, e.g. `mlkem_native_serial_fips202`",
+    )
+    parser.add_argument("--build-dir", type=Path, default=HERE / "build")
+    parser.add_argument("verus_args", nargs="*", metavar="VERUS_ARG")
+    args = parser.parse_args()
+
+    subprocess.run([HERE / "verus-strip", "check"], check=True)
+    # build.rs rejects unknown names only if they have this prefix.
+    if wrong := [c for c in args.cfg if not c.startswith("mlkem_native_")]:
+        sys.exit(f"the crate has no option {', '.join(wrong)}")
+    features = [f for f in args.features.split(",") if f]
+    cfgs, env = build_script(
+        args.backend, args.build_dir.resolve() / args.backend, features, args.cfg
+    )
+    cmd = [
+        "verus",
+        "--crate-type=lib",
+        "--crate-name=mlkem_native_rs",
+        "--edition=2021",
+        "-Aunexpected_cfgs",
+    ]
+    cmd += [a for c in cfgs for a in ("--cfg", c)]
+    cmd += [HERE / "core/src/lib.rs"] + args.verus_args
+    sys.exit(subprocess.run(cmd, env=env, check=False).returncode)
+
+
+if __name__ == "__main__":
+    main()

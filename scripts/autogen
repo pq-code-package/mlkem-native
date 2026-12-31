@@ -109,8 +109,10 @@ RUST_CRATE = "rust/mlkem-native-rs"
 
 
 def update_rust_file(name, content):
-    """Write a source file of the Rust implementation."""
+    """Write a source file of the Rust implementation, and the copy of it that
+    Verus checks."""
     update_file(f"{RUST_CRATE}/src/{name}", content)
+    update_file(f"proofs/verus/core/src/{name}", content)
 
 
 def finalize_format_batch(batch):
@@ -3495,6 +3497,11 @@ def check_macro_typos():
         # Exclude HOL-Light proof scripts
         if is_autogen or filename.startswith("proofs/hol_light"):
             if filename.endswith(".ml"):
+                return True
+
+        # The Verus assumptions name the HOL Light theorems behind them
+        if is_autogen or filename.startswith("proofs/verus/assumptions/"):
+            if m.endswith("_CORRECT") or rest.startswith("*_SUBROUTINE_CORRECT"):
                 return True
 
         # Exclude the HOL Light terms accepted by hol-trace
