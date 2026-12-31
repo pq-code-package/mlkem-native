@@ -7,15 +7,27 @@
 
 use super::NativeResult;
 use crate::fips202::keccakf1600::{KECCAK_LANES, KECCAK_WAY};
+#[cfg(verus_only)]
+use vstd::prelude::*;
 
 /// Keccak-f\[1600\], in place.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == NativeResult::Fallback,
+        final(_state)@ == old(_state)@,
+)]
 pub(crate) fn keccak_f1600_x1_native(_state: &mut [u64; KECCAK_LANES]) -> NativeResult {
     NativeResult::Fallback
 }
 
 /// Four-fold batched Keccak-f\[1600\], in place. The states are contiguous.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == NativeResult::Fallback,
+        final(_state)@ == old(_state)@,
+)]
 pub(crate) fn keccak_f1600_x4_native(
     _state: &mut [[u64; KECCAK_LANES]; KECCAK_WAY],
 ) -> NativeResult {
@@ -27,6 +39,11 @@ pub(crate) fn keccak_f1600_x4_native(
 /// The backend may keep the states in a custom format; if so, it must implement
 /// all three x4 functions.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == NativeResult::Fallback,
+        final(_state)@ == old(_state)@,
+)]
 pub(crate) fn keccakf1600_xor_bytes_x4_native(
     _state: &mut [[u64; KECCAK_LANES]; KECCAK_WAY],
     _data0: &[u8],
@@ -40,6 +57,15 @@ pub(crate) fn keccakf1600_xor_bytes_x4_native(
 
 /// Copies four equally long outputs from the states, from byte `offset` on.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == NativeResult::Fallback,
+        final(_state)@ == old(_state)@,
+        final(_data0)@ == old(_data0)@,
+        final(_data1)@ == old(_data1)@,
+        final(_data2)@ == old(_data2)@,
+        final(_data3)@ == old(_data3)@,
+)]
 pub(crate) fn keccakf1600_extract_bytes_x4_native(
     _state: &mut [[u64; KECCAK_LANES]; KECCAK_WAY],
     _data0: &mut [u8],

@@ -8,6 +8,8 @@ mod fips202_native_x86_64;
 
 #[allow(unused_imports)]
 pub(crate) use super::default::*;
+#[cfg(verus_only)]
+use {crate::assumptions::hol_light_keccak::keccak, vstd::prelude::*};
 #[allow(unused_imports)]
 use {
     super::NativeResult,
@@ -21,6 +23,16 @@ use {
 /// target features. Only detection at run time can choose between the two.
 #[cfg(any(mlk_fips202_x86_64_need_x4_avx512, mlk_fips202_x86_64_need_x4_avx2))]
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == NativeResult::Success ==> {
+            &&& final(state)@[0]@ == keccak(24, old(state)@[0]@)
+            &&& final(state)@[1]@ == keccak(24, old(state)@[1]@)
+            &&& final(state)@[2]@ == keccak(24, old(state)@[2]@)
+            &&& final(state)@[3]@ == keccak(24, old(state)@[3]@)
+        },
+        result == NativeResult::Fallback ==> final(state)@ == old(state)@,
+)]
 pub(crate) fn keccak_f1600_x4_native(
     state: &mut [[u64; KECCAK_LANES]; KECCAK_WAY],
 ) -> NativeResult {
