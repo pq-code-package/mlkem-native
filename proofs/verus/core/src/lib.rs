@@ -30,6 +30,9 @@
 use vstd::prelude::*;
 
 #[cfg(verus_only)]
+#[path = "../../assumptions/mod.rs"]
+mod assumptions;
+#[cfg(verus_only)]
 #[path = "../lemmas/mod.rs"]
 mod lemmas;
 #[cfg(verus_only)]

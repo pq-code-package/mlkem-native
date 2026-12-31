@@ -3,8 +3,12 @@
 
 //! Mirrors `mlkem/src/capability.h`.
 
+#[cfg(verus_only)]
+use vstd::prelude::*;
+
 /// System capabilities that the native backends need; `mlk_sys_cap` in C.
 /// Each target uses only some.
+#[verus_verify]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum SysCap {

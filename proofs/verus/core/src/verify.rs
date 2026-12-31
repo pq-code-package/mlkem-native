@@ -9,6 +9,10 @@ use core::ops::{Deref, DerefMut};
 
 // The value barriers pass 32-bit values as `usize`.
 const _: () = assert!(usize::BITS >= 32);
+#[cfg(verus_only)]
+use crate::assumptions::runtime::*;
+#[cfg(verus_only)]
+use vstd::prelude::*;
 
 /// Value barrier through an empty inline assembly block that marks the value
 /// as modified. Operates on a full register for all types.
@@ -102,33 +106,66 @@ pub(crate) fn value_barrier_u8(b: u8) -> u8 {
 
 /// Return 0 if input is non-negative, and -1 otherwise.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == if x < 0 { 0xffffu16 } else { 0u16 },
+)]
 pub(crate) fn ct_cmask_neg_i16(x: i16) -> u16 {
     let mut tmp = value_barrier_i32(i32::from(x));
+    proof! {
+        assert(tmp as i16 == tmp ==> (tmp >> 16) as u16 == (if tmp < 0 { 0xffffu16 } else { 0u16 }))
+            by (bit_vector);
+    }
     tmp >>= 16;
     tmp as u16
 }
 
 /// Return 0 if input is zero, and -1 otherwise.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == if x == 0 { 0u16 } else { 0xffffu16 },
+)]
 pub(crate) fn ct_cmask_nonzero_u16(x: u16) -> u16 {
     let mut tmp = value_barrier_i32(-i32::from(x));
+    proof! {
+        assert(-65535 <= tmp <= 0 ==> (tmp >> 16) as u16 == (if tmp == 0 { 0u16 } else { 0xffffu16 }))
+            by (bit_vector);
+    }
     tmp >>= 16;
     tmp as u16
 }
 
 /// Return 0 if input is zero, and -1 otherwise.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == if x == 0 { 0u8 } else { 0xffu8 },
+)]
 pub(crate) fn ct_cmask_nonzero_u8(x: u8) -> u8 {
     let mask = ct_cmask_nonzero_u16(u16::from(x));
+    proof! {
+        assert((0u16 & 0xFF) as u8 == 0u8 && (0xffffu16 & 0xFF) as u8 == 0xffu8)
+            by (bit_vector);
+    }
     (mask & 0xFF) as u8
 }
 
 /// Functionally equivalent to cond != 0 ? a : b, but implemented with guards
 /// against compiler-introduced branches.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == if cond != 0 { a } else { b },
+)]
 pub(crate) fn ct_sel_int16(a: i16, b: i16, cond: u16) -> i16 {
     let au = a as u16;
     let bu = b as u16;
+    proof! {
+        assert((bu ^ (0xffffu16 & (au ^ bu))) == au && (bu ^ (0u16 & (au ^ bu))) == bu)
+            by (bit_vector);
+        assert(a as u16 as i16 == a && b as u16 as i16 == b) by (bit_vector);
+    }
     let res = bu ^ (ct_cmask_nonzero_u16(cond) & (au ^ bu));
     res as i16
 }
@@ -136,18 +173,38 @@ pub(crate) fn ct_sel_int16(a: i16, b: i16, cond: u16) -> i16 {
 /// Functionally equivalent to cond != 0 ? a : b, but implemented with guards
 /// against compiler-introduced branches.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == if cond != 0 { a } else { b },
+)]
 pub(crate) fn ct_sel_uint8(a: u8, b: u8, cond: u8) -> u8 {
+    proof! {
+        assert((b ^ (0xffu8 & (a ^ b))) == a && (b ^ (0u8 & (a ^ b))) == b)
+            by (bit_vector);
+    }
     b ^ (ct_cmask_nonzero_u8(cond) & (a ^ b))
 }
 
 /// Compare two arrays for equality in constant time. Returns 0 if they are
 /// equal, and 0xFF otherwise.
 #[inline]
+#[verus_spec(result =>
+    ensures
+        result == if a@ == b@ { 0u8 } else { 0xffu8 },
+)]
 pub(crate) fn ct_memcmp<const LEN: usize>(a: &[u8; LEN], b: &[u8; LEN]) -> u8 {
     let mut r: u8 = 0;
     let mut s: u8 = 0;
 
+    #[verus_spec(
+        invariant
+            r == 0 <==> forall|j: int| 0 <= j < i ==> a@[j] == b@[j],
+    )]
     for i in 0..LEN {
+        proof! {
+            let (x, y) = (a@[i as int], b@[i as int]);
+            assert((r | (x ^ y)) == 0 <==> r == 0 && x == y) by (bit_vector);
+        }
         r |= a[i] ^ b[i];
         /* s is useless, but prevents the loop from being aborted once r=0xff. */
         s ^= a[i] ^ b[i];
@@ -159,15 +216,31 @@ pub(crate) fn ct_memcmp<const LEN: usize>(a: &[u8; LEN], b: &[u8; LEN]) -> u8 {
      * - XOR twice with s, separated by a value barrier, to prevent the compiler
      *   from dropping the s computation in the loop.
      */
+    proof! {
+        assert((0u8 ^ s) ^ s == 0u8 && (0xffu8 ^ s) ^ s == 0xffu8) by (bit_vector);
+        assert(r == 0 ==> a@ =~= b@);
+    }
     value_barrier_u8(ct_cmask_nonzero_u8(r) ^ s) ^ s
 }
 
 /// Copy x to r if b is zero; don't modify r if b is non-zero. Runs in
 /// constant time.
 #[inline]
+#[verus_spec(
+    ensures
+        final(r)@ == if b == 0 { x@ } else { old(r)@ },
+)]
 pub(crate) fn ct_cmov_zero<const LEN: usize>(r: &mut [u8; LEN], x: &[u8; LEN], b: u8) {
+    #[verus_spec(
+        invariant
+            forall|j: int| 0 <= j < LEN ==>
+                #[trigger] r@[j] == if j < i && b == 0 { x@[j] } else { old(r)@[j] },
+    )]
     for i in 0..LEN {
         r[i] = ct_sel_uint8(r[i], x[i], b);
+    }
+    proof! {
+        assert(r@ =~= if b == 0 { x@ } else { old(r)@ });
     }
 }
 
@@ -217,8 +290,22 @@ impl<T: Zeroize, const N: usize> Zeroize for [T; N] {
 /// An aligned local buffer that is zeroized when it goes out of scope, on
 /// every path. Replaces `MLK_ALIGN`, `MLK_ALLOC`, `MLK_FREE` and explicit
 /// calls to `mlk_zeroize` in the C code.
+#[verus_verify]
 #[repr(C, align(32))]
 pub(crate) struct Alloc<T: Zeroize>(T);
+
+#[cfg(verus_only)]
+verus! {
+
+impl<T: Zeroize> View for Alloc<T> {
+    type V = T;
+
+    closed spec fn view(&self) -> T {
+        self.0
+    }
+}
+
+} // verus!
 
 impl<T: Zeroize> Alloc<T> {
     #[inline(always)]
@@ -227,17 +314,28 @@ impl<T: Zeroize> Alloc<T> {
     }
 }
 
+#[verus_verify]
 impl<T: Zeroize> Deref for Alloc<T> {
     type Target = T;
 
     #[inline(always)]
+    #[verus_spec(r =>
+        ensures
+            *r == self@,
+    )]
     fn deref(&self) -> &T {
         &self.0
     }
 }
 
+#[verus_verify]
 impl<T: Zeroize> DerefMut for Alloc<T> {
     #[inline(always)]
+    #[verus_spec(r =>
+        ensures
+            *r == old(self)@,
+            final(self)@ == *final(r),
+    )]
     fn deref_mut(&mut self) -> &mut T {
         &mut self.0
     }
