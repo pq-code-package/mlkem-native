@@ -30,6 +30,57 @@ BACKENDS = {
     "aarch64": ("aarch64", "neon"),
     "aarch64-sha3": ("aarch64", "neon,sha3"),
 }
+# Functions that Verus does not check: names by file, or "*" for all
+UNVERIFIED = {
+    # Conversions between keys and bytes, output for debugging, zeroization
+    "api.rs": "uninit import export from_bytes as_bytes try_from fmt drop",
+    "capability.rs": "detect query xcr0",  # CPUID
+    "capi.rs": "*",
+    "common.rs": "fmt",
+    "fips202/fips202.rs": "drop",
+    "fips202/fips202x4.rs": "drop",
+    "fips202/native/test.rs": "*",
+    "native/asm.rs": "check_aligned polyvec polyvec_mulcache",  # pointers
+    "native/test.rs": "*",
+    "poly.rs": "zeroize",
+    "poly_k.rs": "zeroize",
+    # `new` and `zeroize` have assumptions in runtime.rs.
+    "verify.rs": "value_barrier zeroize_barrier zeroize new drop",
+}
+
+
+def unverified_functions():
+    """Finds functions in core/src that Verus skips: it ignores those without
+    an annotation, and reports them only if verified code calls them."""
+    sys.dont_write_bytecode = True
+    verus_strip = SourceFileLoader("strip", str(HERE / "verus-strip")).load_module()
+    assumed = set()
+    for path in (HERE / "assumptions").glob("*.rs"):
+        assumed |= set(re.findall(r"\[\s*crate::[\w:]*?(\w+)\s*\]", path.read_text()))
+    for path in sorted((HERE / "core/src").rglob("*.rs")):
+        name = str(path.relative_to(HERE / "core/src"))
+        allowed = UNVERIFIED.get(name, "").split()
+        s = verus_strip.Stripper(path.read_text(), name)
+        s.run()
+        i, annotated = 0, False
+        while i < len(s.tokens):
+            if s.text(i) == "#" and s.text(i + 1) == "[":
+                annotated |= s.text(i + 2) in ("verus_spec", "verus_verify")
+                i = s.group_end(i + 1)
+                continue
+            if s.text(i) == "fn" and i not in s.ghost:
+                function, line = s.text(i + 1), s.tokens[i].line
+                while s.text(i) not in ("{", ";"):
+                    i = s.group_end(i) if s.text(i) in ("(", "[") else i + 1
+                known = annotated or function in assumed or function in allowed
+                # Without a body, it is a declaration of assembly. The functions
+                # that a macro defines (`fn $name`) have assumptions.
+                body = s.text(i) == "{" and function != "$"
+                if body and not known and allowed != ["*"]:
+                    yield f"{name}:{line}: {function} has no annotation"
+            if s.text(i) in ("{", "}", ";"):
+                annotated = False
+            i += 1
 
 
 def build_script(backend, build_dir, extra_features, extra_cfgs):
@@ -96,6 +147,8 @@ def main():
     args = parser.parse_args()
 
     subprocess.run([HERE / "verus-strip", "check"], check=True)
+    if skipped := list(unverified_functions()):
+        sys.exit("\n".join(["Verus would skip these functions:"] + skipped))
     # build.rs rejects unknown names only if they have this prefix.
     if wrong := [c for c in args.cfg if not c.startswith("mlkem_native_")]:
         sys.exit(f"the crate has no option {', '.join(wrong)}")

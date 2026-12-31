@@ -14,6 +14,7 @@ pub(crate) mod hash;
 pub(crate) mod hol_light_ntt;
 pub(crate) mod keccak;
 pub(crate) mod keccak_bytes;
+pub(crate) mod kem;
 pub(crate) mod kpke;
 pub(crate) mod matrix;
 pub(crate) mod montgomery;

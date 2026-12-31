@@ -13,22 +13,37 @@ use super::params_k::*;
 use crate::common::Error;
 use crate::params::*;
 use crate::verify::Zeroize;
+#[cfg(verus_only)]
+use crate::{
+    assumptions::runtime::*,
+    specs::fips203::{mlkem::*, pke::*},
+    toplevel::zeros,
+};
+#[cfg(verus_only)]
+use vstd::prelude::*;
 
 /// Size in bytes of the FIPS 203 encoding of a public key.
+#[verus_verify]
 pub const PUBLIC_KEY_BYTES: usize = MLKEM_INDCCA_PUBLICKEYBYTES;
 /// Size in bytes of the FIPS 203 encoding of a secret key.
+#[verus_verify]
 pub const SECRET_KEY_BYTES: usize = MLKEM_INDCCA_SECRETKEYBYTES;
 /// Size in bytes of a ciphertext.
+#[verus_verify]
 pub const CIPHERTEXT_BYTES: usize = MLKEM_INDCCA_CIPHERTEXTBYTES;
 /// Size in bytes of a shared secret.
+#[verus_verify]
 pub const SHARED_SECRET_BYTES: usize = MLKEM_SSBYTES;
 /// Number of random bytes that `keypair_derand` takes.
+#[verus_verify]
 pub const KEYPAIR_COINS_BYTES: usize = 2 * MLKEM_SYMBYTES;
 /// Number of random bytes that `encapsulate_derand` takes.
+#[verus_verify]
 pub const ENCAPSULATION_COINS_BYTES: usize = MLKEM_SYMBYTES;
 
 /// An ML-KEM public key.
 #[derive(Clone, Eq, Hash, PartialEq)]
+#[verus_verify]
 pub struct PublicKey([u8; PUBLIC_KEY_BYTES]);
 
 impl PublicKey {
@@ -62,6 +77,7 @@ impl fmt::Debug for PublicKey {
 }
 
 /// An ML-KEM secret key, zeroized when dropped.
+#[verus_verify]
 pub struct SecretKey([u8; SECRET_KEY_BYTES]);
 
 impl SecretKey {
@@ -106,6 +122,7 @@ impl fmt::Debug for SecretKey {
 
 /// An encoded ML-KEM ciphertext.
 #[derive(Clone, Eq, Hash, PartialEq)]
+#[verus_verify]
 pub struct Ciphertext([u8; CIPHERTEXT_BYTES]);
 
 impl Ciphertext {
@@ -141,6 +158,7 @@ impl fmt::Debug for Ciphertext {
 }
 
 /// A 32-byte ML-KEM shared secret, zeroized when dropped.
+#[verus_verify]
 pub struct SharedSecret([u8; SHARED_SECRET_BYTES]);
 
 impl SharedSecret {
@@ -167,12 +185,59 @@ impl fmt::Debug for SharedSecret {
     }
 }
 
+#[cfg(verus_only)]
+verus! {
+
+// The encoding of each type.
+
+impl View for PublicKey {
+    type V = Seq<u8>;
+
+    closed spec fn view(&self) -> Seq<u8> {
+        self.0@
+    }
+}
+
+impl View for SecretKey {
+    type V = Seq<u8>;
+
+    closed spec fn view(&self) -> Seq<u8> {
+        self.0@
+    }
+}
+
+impl View for Ciphertext {
+    type V = Seq<u8>;
+
+    closed spec fn view(&self) -> Seq<u8> {
+        self.0@
+    }
+}
+
+impl View for SharedSecret {
+    type V = Seq<u8>;
+
+    closed spec fn view(&self) -> Seq<u8> {
+        self.0@
+    }
+}
+
+} // verus!
+
 /// Runs the modulus check of FIPS 203, Section 7.2.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidPublicKey`] if a coefficient is out of range.
 #[cfg(feature = "encapsulate")]
+#[verus_spec(result =>
+    ensures
+        result == if encapsulation_key_check::<MLKEM_K>(public_key@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidPublicKey)
+        },
+)]
 pub fn validate_public_key(public_key: &PublicKey) -> Result<(), Error> {
     kem_check_pk(&public_key.0)
 }
@@ -183,6 +248,14 @@ pub fn validate_public_key(public_key: &PublicKey) -> Result<(), Error> {
 ///
 /// [`Error::InvalidSecretKey`] if the hashes differ.
 #[cfg(feature = "decapsulate")]
+#[verus_spec(result =>
+    ensures
+        result == if decapsulation_key_check::<MLKEM_K>(secret_key@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidSecretKey)
+        },
+)]
 pub fn validate_secret_key(secret_key: &SecretKey) -> Result<(), Error> {
     kem_check_sk(&secret_key.0)
 }
@@ -193,6 +266,21 @@ pub fn validate_secret_key(secret_key: &SecretKey) -> Result<(), Error> {
 ///
 /// Those of [`kem_keypair_derand`]. Both outputs are zeroized on error.
 #[cfg(feature = "keygen")]
+#[verus_spec(result =>
+    requires
+        sampling_terminates::<MLKEM_K>(keygen_seed::<MLKEM_K>(coins@.subrange(0, 32))),
+    ensures
+        result is Ok || cfg!(feature = "pct"),
+        result matches Err(err) ==> err == Error::PctFail || err == Error::RngFail,
+        result is Ok ==> (final(public_key)@, final(secret_key)@)
+            == ML_KEM_KeyGen_internal::<MLKEM_K>(
+            coins@.subrange(0, 32),
+            coins@.subrange(32, 64),
+            MLKEM_ETA1 as nat,
+        ),
+        result is Err ==> final(public_key)@ == zeros(MLKEM_INDCCA_PUBLICKEYBYTES as nat)
+            && final(secret_key)@ == zeros(MLKEM_INDCCA_SECRETKEYBYTES as nat),
+)]
 pub fn keypair_derand(
     coins: &[u8; KEYPAIR_COINS_BYTES],
     public_key: &mut PublicKey,
@@ -207,6 +295,28 @@ pub fn keypair_derand(
 ///
 /// Those of [`kem_enc_derand`]. Both outputs are zeroized on error.
 #[cfg(feature = "encapsulate")]
+#[verus_spec(result =>
+    requires
+        encapsulation_key_check::<MLKEM_K>(public_key@) ==>
+            sampling_terminates::<MLKEM_K>(ek_seed::<MLKEM_K>(public_key@)),
+    ensures
+        result == if encapsulation_key_check::<MLKEM_K>(public_key@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidPublicKey)
+        },
+        result is Ok ==> (final(shared_secret)@, final(ciphertext)@)
+            == ML_KEM_Encaps_internal::<MLKEM_K>(
+            public_key@,
+            coins@,
+            MLKEM_ETA1 as nat,
+            2,
+            MLKEM_DU as nat,
+            MLKEM_DV as nat,
+        ),
+        result is Err ==> final(ciphertext)@ == zeros(CIPHERTEXT_BYTES as nat)
+            && final(shared_secret)@ == zeros(SHARED_SECRET_BYTES as nat),
+)]
 pub fn encapsulate_derand(
     public_key: &PublicKey,
     coins: &[u8; ENCAPSULATION_COINS_BYTES],
@@ -222,6 +332,10 @@ pub fn encapsulate_derand(
     if result.is_err() {
         ciphertext.0.zeroize();
         shared_secret.0.zeroize();
+        proof! {
+            assert(ciphertext@ =~= zeros(CIPHERTEXT_BYTES as nat));
+            assert(shared_secret@ =~= zeros(SHARED_SECRET_BYTES as nat));
+        }
     }
     result
 }
@@ -233,6 +347,26 @@ pub fn encapsulate_derand(
 ///
 /// Those of [`kem_dec`]. The output is zeroized on error.
 #[cfg(feature = "decapsulate")]
+#[verus_spec(result =>
+    requires
+        decapsulation_key_check::<MLKEM_K>(secret_key@) ==>
+            sampling_terminates::<MLKEM_K>(dk_seed::<MLKEM_K>(secret_key@)),
+    ensures
+        result == if decapsulation_key_check::<MLKEM_K>(secret_key@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidSecretKey)
+        },
+        result is Ok ==> final(shared_secret)@ == ML_KEM_Decaps_internal::<MLKEM_K>(
+            secret_key@,
+            ciphertext@,
+            MLKEM_ETA1 as nat,
+            2,
+            MLKEM_DU as nat,
+            MLKEM_DV as nat,
+        ),
+        result is Err ==> final(shared_secret)@ == zeros(SHARED_SECRET_BYTES as nat),
+)]
 pub fn decapsulate(
     secret_key: &SecretKey,
     ciphertext: &Ciphertext,
@@ -241,6 +375,9 @@ pub fn decapsulate(
     let result = kem_dec(&mut shared_secret.0, &ciphertext.0, &secret_key.0);
     if result.is_err() {
         shared_secret.0.zeroize();
+        proof! {
+            assert(shared_secret@ =~= zeros(SHARED_SECRET_BYTES as nat));
+        }
     }
     result
 }

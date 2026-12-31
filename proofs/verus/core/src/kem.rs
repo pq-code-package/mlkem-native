@@ -13,6 +13,15 @@ use crate::params::*;
 use crate::randombytes::randombytes;
 use crate::symmetric::*;
 use crate::verify::*;
+#[cfg(verus_only)]
+use crate::{
+    assumptions::runtime::*,
+    lemmas::kem::*,
+    specs::fips203::{hash::H, mlkem::*, pke::*},
+    toplevel::zeros,
+};
+#[cfg(verus_only)]
+use vstd::prelude::*;
 
 /// Runs the modulus check of FIPS 203, Section 7.2, on a public key.
 ///
@@ -20,6 +29,14 @@ use crate::verify::*;
 ///
 /// [`Error::InvalidPublicKey`] if a coefficient is not in \[0,1,..,MLKEM_Q-1\].
 #[cfg(feature = "encapsulate")]
+#[verus_spec(result =>
+    ensures
+        result == if encapsulation_key_check::<MLKEM_K>(pk@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidPublicKey)
+        },
+)]
 pub fn kem_check_pk(pk: &[u8; MLKEM_INDCCA_PUBLICKEYBYTES]) -> Result<(), Error> {
     let mut p = Alloc::<Polyvec>::new();
     let mut p_reencoded = Alloc::<[u8; MLKEM_POLYVECBYTES]>::new();
@@ -44,6 +61,14 @@ pub fn kem_check_pk(pk: &[u8; MLKEM_INDCCA_PUBLICKEYBYTES]) -> Result<(), Error>
 /// [`Error::InvalidSecretKey`] if the hash of the public key in `sk` does not match
 /// the hash stored next to it.
 #[cfg(feature = "decapsulate")]
+#[verus_spec(result =>
+    ensures
+        result == if decapsulation_key_check::<MLKEM_K>(sk@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidSecretKey)
+        },
+)]
 pub fn kem_check_sk(sk: &[u8; MLKEM_INDCCA_SECRETKEYBYTES]) -> Result<(), Error> {
     let mut test = Alloc::<[u8; MLKEM_SYMBYTES]>::new();
     let pk = sk.sub::<MLKEM_INDCPA_SECRETKEYBYTES, MLKEM_INDCCA_PUBLICKEYBYTES>();
@@ -71,6 +96,14 @@ pub fn kem_check_sk(sk: &[u8; MLKEM_INDCCA_SECRETKEYBYTES]) -> Result<(), Error>
 
 /// The part of [`check_pct`] before the label `cleanup` in C.
 #[cfg(feature = "pct")]
+#[verus_spec(result =>
+    requires
+        sampling_terminates::<MLKEM_K>(ek_seed::<MLKEM_K>(pk@)),
+        sampling_terminates::<MLKEM_K>(dk_seed::<MLKEM_K>(sk@)),
+    ensures
+        result matches Err(err) ==> err == Error::PctFail || err == Error::RngFail
+            || err == Error::InvalidPublicKey || err == Error::InvalidSecretKey,
+)]
 fn check_pct_inner(
     pk: &[u8; MLKEM_INDCCA_PUBLICKEYBYTES],
     sk: &[u8; MLKEM_INDCCA_SECRETKEYBYTES],
@@ -96,6 +129,13 @@ fn check_pct_inner(
  * Partially implements 'Pairwise Consistency Test' @[FIPS140_3_IG, p.87] and
  * @[FIPS203, Section 7.1, Pairwise Consistency]. */
 #[cfg(feature = "pct")]
+#[verus_spec(result =>
+    requires
+        sampling_terminates::<MLKEM_K>(ek_seed::<MLKEM_K>(pk@)),
+        sampling_terminates::<MLKEM_K>(dk_seed::<MLKEM_K>(sk@)),
+    ensures
+        result matches Err(err) ==> err == Error::PctFail || err == Error::RngFail,
+)]
 fn check_pct(
     pk: &[u8; MLKEM_INDCCA_PUBLICKEYBYTES],
     sk: &[u8; MLKEM_INDCCA_SECRETKEYBYTES],
@@ -112,6 +152,10 @@ fn check_pct(
 }
 
 #[cfg(all(feature = "keygen", not(feature = "pct")))]
+#[verus_spec(result =>
+    ensures
+        result is Ok,
+)]
 fn check_pct(
     _pk: &[u8; MLKEM_INDCCA_PUBLICKEYBYTES],
     _sk: &[u8; MLKEM_INDCCA_SECRETKEYBYTES],
@@ -122,6 +166,18 @@ fn check_pct(
 
 /// The part of [`kem_keypair_derand`] before the label `cleanup` in C.
 #[cfg(feature = "keygen")]
+#[verus_spec(result =>
+    requires
+        sampling_terminates::<MLKEM_K>(keygen_seed::<MLKEM_K>(coins@.subrange(0, 32))),
+    ensures
+        result is Ok || cfg!(feature = "pct"),
+        result matches Err(err) ==> err == Error::PctFail || err == Error::RngFail,
+        result is Ok ==> (final(pk)@, final(sk)@) == ML_KEM_KeyGen_internal::<MLKEM_K>(
+            coins@.subrange(0, 32),
+            coins@.subrange(32, 64),
+            MLKEM_ETA1 as nat,
+        ),
+)]
 fn kem_keypair_derand_inner(
     pk: &mut [u8; MLKEM_INDCCA_PUBLICKEYBYTES],
     sk: &mut [u8; MLKEM_INDCCA_SECRETKEYBYTES],
@@ -145,6 +201,15 @@ fn kem_keypair_derand_inner(
     /* Declassify public key */
     ct_testing_declassify(pk);
 
+    proof! {
+        let (d, z) = (coins@.subrange(0, 32), coins@.subrange(32, 64));
+        assert(sk@.subrange(0, 384 * MLKEM_K)
+            =~= K_PKE_KeyGen::<MLKEM_K>(d, MLKEM_ETA1 as nat).1);
+        assert(sk@.subrange(384 * MLKEM_K, 768 * MLKEM_K + 32) =~= pk@);
+        assert(sk@.subrange(768 * MLKEM_K + 32, 768 * MLKEM_K + 64) =~= H(pk@));
+        assert(sk@.subrange(768 * MLKEM_K + 64, 768 * MLKEM_K + 96) =~= z);
+        keygen_parts::<MLKEM_K>(d, z, MLKEM_ETA1 as nat, pk@, sk@);
+    }
     /* Pairwise Consistency Test (PCT) @[FIPS140_3_IG, p.87] */
     check_pct(pk, sk)
 }
@@ -157,6 +222,20 @@ fn kem_keypair_derand_inner(
 /// [`Error::PctFail`] or [`Error::RngFail`] with the feature `pct`. Both
 /// outputs are zeroized on error.
 #[cfg(feature = "keygen")]
+#[verus_spec(result =>
+    requires
+        sampling_terminates::<MLKEM_K>(keygen_seed::<MLKEM_K>(coins@.subrange(0, 32))),
+    ensures
+        result is Ok || cfg!(feature = "pct"),
+        result matches Err(err) ==> err == Error::PctFail || err == Error::RngFail,
+        result is Ok ==> (final(pk)@, final(sk)@) == ML_KEM_KeyGen_internal::<MLKEM_K>(
+            coins@.subrange(0, 32),
+            coins@.subrange(32, 64),
+            MLKEM_ETA1 as nat,
+        ),
+        result is Err ==> final(pk)@ == zeros(MLKEM_INDCCA_PUBLICKEYBYTES as nat)
+            && final(sk)@ == zeros(MLKEM_INDCCA_SECRETKEYBYTES as nat),
+)]
 pub fn kem_keypair_derand(
     pk: &mut [u8; MLKEM_INDCCA_PUBLICKEYBYTES],
     sk: &mut [u8; MLKEM_INDCCA_SECRETKEYBYTES],
@@ -167,6 +246,10 @@ pub fn kem_keypair_derand(
     if ret.is_err() {
         pk.zeroize();
         sk.zeroize();
+        proof! {
+            assert(pk@ =~= zeros(MLKEM_INDCCA_PUBLICKEYBYTES as nat));
+            assert(sk@ =~= zeros(MLKEM_INDCCA_SECRETKEYBYTES as nat));
+        }
     }
 
     ret
@@ -180,6 +263,23 @@ pub fn kem_keypair_derand(
 /// [`Error::RngFail`] if `randombytes()` fails, and the errors of
 /// [`kem_keypair_derand`].
 #[cfg(all(feature = "keygen", feature = "randomized"))]
+#[verus_spec(result =>
+    requires
+        forall|d: Seq<u8>| d.len() == 32 ==>
+            sampling_terminates::<MLKEM_K>(#[trigger] keygen_seed::<MLKEM_K>(d)),
+    ensures
+        result is Ok ==> exists|d: Seq<u8>, z: Seq<u8>| {
+            &&& d.len() == 32
+            &&& z.len() == 32
+            &&& (final(pk)@, final(sk)@)
+                == #[trigger] ML_KEM_KeyGen_internal::<MLKEM_K>(d, z, MLKEM_ETA1 as nat)
+        },
+        result matches Err(err) ==> err == Error::RngFail
+            || cfg!(feature = "pct") && err == Error::PctFail,
+        result is Err ==> final(pk)@ == old(pk)@ && final(sk)@ == old(sk)@
+            || final(pk)@ == zeros(MLKEM_INDCCA_PUBLICKEYBYTES as nat)
+                && final(sk)@ == zeros(MLKEM_INDCCA_SECRETKEYBYTES as nat),
+)]
 pub fn kem_keypair(
     pk: &mut [u8; MLKEM_INDCCA_PUBLICKEYBYTES],
     sk: &mut [u8; MLKEM_INDCCA_SECRETKEYBYTES],
@@ -202,6 +302,26 @@ pub fn kem_keypair(
 ///
 /// [`Error::InvalidPublicKey`] if [`kem_check_pk`] rejects `pk`.
 #[cfg(feature = "encapsulate")]
+#[verus_spec(result =>
+    requires
+        encapsulation_key_check::<MLKEM_K>(pk@) ==>
+            sampling_terminates::<MLKEM_K>(ek_seed::<MLKEM_K>(pk@)),
+    ensures
+        result == if encapsulation_key_check::<MLKEM_K>(pk@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidPublicKey)
+        },
+        result is Ok ==> (final(ss)@, final(ct)@) == ML_KEM_Encaps_internal::<MLKEM_K>(
+            pk@,
+            coins@,
+            MLKEM_ETA1 as nat,
+            2,
+            MLKEM_DU as nat,
+            MLKEM_DV as nat,
+        ),
+        result is Err ==> final(ct)@ == old(ct)@ && final(ss)@ == old(ss)@,
+)]
 pub fn kem_enc_derand(
     ct: &mut [u8; MLKEM_INDCCA_CIPHERTEXTBYTES],
     ss: &mut [u8; MLKEM_SSBYTES],
@@ -220,6 +340,10 @@ pub fn kem_enc_derand(
     hash_h(buf.sub_mut::<MLKEM_SYMBYTES, MLKEM_SYMBYTES>(), pk)?;
     hash_g(&mut kr, &*buf)?;
 
+    proof! {
+        assert(buf@@ =~= coins@ + H(pk@));
+        assert(buf@@.subrange(0, 32) =~= coins@);
+    }
     /* coins are in kr+MLKEM_SYMBYTES */
     indcpa_enc(
         ct,
@@ -240,6 +364,20 @@ pub fn kem_enc_derand(
 /// [`Error::RngFail`] if `randombytes()` fails, and the errors of
 /// [`kem_enc_derand`].
 #[cfg(all(feature = "encapsulate", feature = "randomized"))]
+#[verus_spec(result =>
+    requires
+        encapsulation_key_check::<MLKEM_K>(pk@) ==>
+            sampling_terminates::<MLKEM_K>(ek_seed::<MLKEM_K>(pk@)),
+    ensures
+        result is Ok ==> encapsulation_key_check::<MLKEM_K>(pk@) && exists|m: Seq<u8>| {
+            &&& m.len() == 32
+            &&& (final(ss)@, final(ct)@) == #[trigger] ML_KEM_Encaps_internal::<MLKEM_K>(
+                pk@, m, MLKEM_ETA1 as nat, 2, MLKEM_DU as nat, MLKEM_DV as nat)
+        },
+        result matches Err(err) ==> err == Error::RngFail
+            || err == Error::InvalidPublicKey && !encapsulation_key_check::<MLKEM_K>(pk@),
+        result is Err ==> final(ct)@ == old(ct)@ && final(ss)@ == old(ss)@,
+)]
 pub fn kem_enc(
     ct: &mut [u8; MLKEM_INDCCA_CIPHERTEXTBYTES],
     ss: &mut [u8; MLKEM_SSBYTES],
@@ -262,6 +400,26 @@ pub fn kem_enc(
 ///
 /// [`Error::InvalidSecretKey`] if [`kem_check_sk`] rejects `sk`.
 #[cfg(feature = "decapsulate")]
+#[verus_spec(result =>
+    requires
+        decapsulation_key_check::<MLKEM_K>(sk@) ==>
+            sampling_terminates::<MLKEM_K>(dk_seed::<MLKEM_K>(sk@)),
+    ensures
+        result == if decapsulation_key_check::<MLKEM_K>(sk@) {
+            Ok::<(), Error>(())
+        } else {
+            Err(Error::InvalidSecretKey)
+        },
+        result is Ok ==> final(ss)@ == ML_KEM_Decaps_internal::<MLKEM_K>(
+            sk@,
+            ct@,
+            MLKEM_ETA1 as nat,
+            2,
+            MLKEM_DU as nat,
+            MLKEM_DV as nat,
+        ),
+        result is Err ==> final(ss)@ == old(ss)@,
+)]
 pub fn kem_dec(
     ss: &mut [u8; MLKEM_SSBYTES],
     ct: &[u8; MLKEM_INDCCA_CIPHERTEXTBYTES],
@@ -287,6 +445,12 @@ pub fn kem_dec(
         *sk.sub::<{ MLKEM_INDCCA_SECRETKEYBYTES - 2 * MLKEM_SYMBYTES }, MLKEM_SYMBYTES>();
     hash_g(&mut kr, &*buf)?;
 
+    proof! {
+        let message = K_PKE_Decrypt::<MLKEM_K>(
+            sk@.subrange(0, 384 * MLKEM_K), ct@, MLKEM_DU as nat, MLKEM_DV as nat);
+        assert(buf@@.subrange(0, 32) =~= message);
+        assert(buf@@ =~= message + sk@.subrange(768 * MLKEM_K + 32, 768 * MLKEM_K + 64));
+    }
     /* Recompute and compare ciphertext */
     /* coins are in kr+MLKEM_SYMBYTES */
     indcpa_enc(
@@ -295,12 +459,21 @@ pub fn kem_dec(
         pk,
         kr.sub::<MLKEM_SYMBYTES, MLKEM_SYMBYTES>(),
     )?;
+    proof! {
+        assert(tmp@@.subrange(0, MLKEM_INDCCA_CIPHERTEXTBYTES as int)
+            =~= K_PKE_Encrypt::<MLKEM_K>(
+                pk@, buf@@.subrange(0, 32), kr@@.subrange(32, 64),
+                MLKEM_ETA1 as nat, 2, MLKEM_DU as nat, MLKEM_DV as nat));
+    }
     let fail = ct_memcmp(ct, tmp.sub::<0, MLKEM_INDCCA_CIPHERTEXTBYTES>());
 
     /* Compute rejection key */
     *tmp.sub_mut::<0, MLKEM_SYMBYTES>() =
         *sk.sub::<{ MLKEM_INDCCA_SECRETKEYBYTES - MLKEM_SYMBYTES }, MLKEM_SYMBYTES>();
     *tmp.sub_mut::<MLKEM_SYMBYTES, MLKEM_INDCCA_CIPHERTEXTBYTES>() = *ct;
+    proof! {
+        assert(tmp@@ =~= sk@.subrange(768 * MLKEM_K + 64, 768 * MLKEM_K + 96) + ct@);
+    }
     hash_j(buf.sub_mut::<0, MLKEM_SYMBYTES>(), &*tmp)?;
 
     /* Replace rejection key by true key if fail is 0 */
