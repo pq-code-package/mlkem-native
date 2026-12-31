@@ -17,7 +17,7 @@
 
   outputs = inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [ ./nix/legacy/module.nix ];
+      imports = [ ./nix/legacy/module.nix ./nix/verus/module.nix ];
       systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
       perSystem = { config, pkgs, system, ... }:
         let
