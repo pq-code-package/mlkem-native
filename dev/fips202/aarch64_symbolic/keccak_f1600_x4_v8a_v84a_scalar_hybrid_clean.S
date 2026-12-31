@@ -20,13 +20,13 @@
       type: buffer
       size_bytes: 800
       permissions: read/write
-      c_parameter: uint64_t *state
+      c_parameter: uint64_t state[100]
       description: Four sequential Keccak states (state0[25], state1[25], state2[25], state3[25])
     x1:
       type: buffer
       size_bytes: 192
       permissions: read-only
-      c_parameter: uint64_t const *rc
+      c_parameter: const uint64_t rc[24]
       description: Round constants (24 x uint64_t)
   Stack:
     bytes: 224
