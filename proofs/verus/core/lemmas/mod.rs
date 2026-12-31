@@ -6,7 +6,13 @@
 
 pub(crate) mod algebra;
 pub(crate) mod bounds;
+pub(crate) mod hol_light_ntt;
 pub(crate) mod montgomery;
+pub(crate) mod mulcache;
+pub(crate) mod poly;
 pub(crate) mod ntt;
+pub(crate) mod ntt_order;
 pub(crate) mod polynomial;
+pub(crate) mod views;
 pub(crate) mod words;
+pub(crate) mod zetas;

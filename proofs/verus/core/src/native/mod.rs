@@ -5,7 +5,12 @@
 //! the specification of every function, and `mlkem/src/native/meta.h`, which
 //! selects the backend. build.rs sets the `mlk_*` options.
 
+#[cfg(verus_only)]
+use vstd::prelude::*;
+
 /// Result of a native function; `MLK_NATIVE_FUNC_SUCCESS` and `MLK_NATIVE_FUNC_FALLBACK` in C.
+#[verus_verify]
+#[cfg_attr(verus_only, derive(Structural))]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[must_use]
 #[allow(dead_code)]

@@ -7,6 +7,10 @@
 //! counterpart of a C build with `MLK_CONFIG_PARAMETER_SET=768`, and has
 //! the choices that C makes with `#if` where the types depend on them.
 
+#[cfg(verus_only)]
+use vstd::prelude::*;
+
+#[verus_verify]
 #[doc(hidden)]
 pub const MLK_CONFIG_PARAMETER_SET: usize = 768;
 

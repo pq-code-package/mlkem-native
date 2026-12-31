@@ -108,11 +108,11 @@ def update_file(filename, content, force_format=False):
 RUST_CRATE = "rust/mlkem-native-rs"
 
 
-def update_rust_file(name, content):
+def update_rust_file(name, content, annotated=None):
     """Write a source file of the Rust implementation, and the copy of it that
-    Verus checks."""
+    Verus checks: `annotated`, or the same content if that is not given."""
     update_file(f"{RUST_CRATE}/src/{name}", content)
-    update_file(f"proofs/verus/core/src/{name}", content)
+    update_file(f"proofs/verus/core/src/{name}", annotated or content)
 
 
 def finalize_format_batch(batch):
@@ -767,7 +767,7 @@ def gen_c_zeta_file():
 
     update_file("mlkem/src/zetas.inc", "\n".join(gen()), force_format=True)
 
-    def gen_rust():
+    def gen_rust(annotated=False):
         yield "// Copyright (c) The mlkem-native project authors"
         yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
         yield ""
@@ -778,7 +778,13 @@ def gen_c_zeta_file():
         yield "//! Table of zeta values used in the reference NTT and inverse NTT."
         yield "//! See autogen for details."
         yield ""
+        if annotated:
+            yield "#[cfg(verus_only)]"
+            yield "use vstd::prelude::*;"
+            yield ""
         yield "#[rustfmt::skip]"
+        if annotated:
+            yield "#[verus_spec(ensures ZETAS@ == crate::lemmas::zetas::zetas())]"
         yield "pub(crate) static ZETAS: [i16; 128] = ["
         zetas = list(gen_c_zetas())
         for i in range(0, 128, 8):
@@ -786,7 +792,9 @@ def gen_c_zeta_file():
         yield "];"
         yield ""
 
-    update_rust_file("zetas.rs", "\n".join(gen_rust()))
+    update_rust_file(
+        "zetas.rs", "\n".join(gen_rust()), "\n".join(gen_rust(annotated=True))
+    )
 
 
 def prepare_root_for_barrett(root):

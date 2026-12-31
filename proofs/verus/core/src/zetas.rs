@@ -8,7 +8,11 @@
 //! Table of zeta values used in the reference NTT and inverse NTT.
 //! See autogen for details.
 
+#[cfg(verus_only)]
+use vstd::prelude::*;
+
 #[rustfmt::skip]
+#[verus_spec(ensures ZETAS@ == crate::lemmas::zetas::zetas())]
 pub(crate) static ZETAS: [i16; 128] = [
     -1044, -758, -359, -1517, 1493, 1422, 287, 202,
     -171, 622, 1577, 182, 962, -1202, -1474, 1468,

@@ -38,6 +38,9 @@ mod lemmas;
 #[cfg(verus_only)]
 #[path = "../../specs/mod.rs"]
 mod specs;
+#[cfg(verus_only)]
+#[path = "../../toplevel.rs"]
+mod toplevel;
 
 #[allow(unsafe_code)]
 pub mod capability;

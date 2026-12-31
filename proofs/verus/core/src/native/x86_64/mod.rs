@@ -13,7 +13,10 @@ use crate::capability::{sys_check_capability, SysCap};
 use crate::params::*;
 use crate::poly::{Poly, PolyMulcache};
 use arith_native_x86_64::*;
+#[cfg(verus_only)]
+use vstd::prelude::*;
 
+#[verus_verify]
 pub(crate) const USE_NATIVE_NTT_CUSTOM_ORDER: bool = true;
 
 #[inline]
