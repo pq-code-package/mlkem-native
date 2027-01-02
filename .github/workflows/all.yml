@@ -85,7 +85,7 @@ jobs:
     needs: [ base ]
     uses: ./.github/workflows/integration-awslc.yml
     with:
-      commit: v5.17.0
+      commit: 1e7af4fc47b87c911b492f233ffaba32eeee635c # main (2027-01-01)
   ct-test:
     name: Constant-time
     permissions:
