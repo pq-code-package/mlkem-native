@@ -488,6 +488,54 @@ gh_group_start "Check HOL-Light theorems"
 check-theorems
 gh_group_end
 
+check-verus-assumptions()
+{
+  if python3 "$ROOT"/proofs/verus/check-hol-light; then
+    info "Check Verus assumptions"
+    gh_summary_success "Check Verus assumptions"
+  else
+    error "Check Verus assumptions"
+    gh_summary_failure "Check Verus assumptions"
+    SUCCESS=false
+  fi
+}
+
+check-rust-functions()
+{
+  if python3 "$ROOT"/rust/scripts/check-functions; then
+    info "Check Rust functions against C"
+    gh_summary_success "Check Rust functions against C"
+  else
+    error "Check Rust functions against C"
+    gh_summary_failure "Check Rust functions against C"
+    SUCCESS=false
+  fi
+}
+
+gh_group_start "Check Rust functions against C"
+check-rust-functions
+gh_group_end
+
+check-verus-copy()
+{
+  if python3 "$ROOT"/proofs/verus/verus-strip check; then
+    info "Check annotated copy of the Rust code"
+    gh_summary_success "Check annotated copy of the Rust code"
+  else
+    error "Check annotated copy of the Rust code"
+    gh_summary_failure "Check annotated copy of the Rust code"
+    SUCCESS=false
+  fi
+}
+
+gh_group_start "Check annotated copy of the Rust code"
+check-verus-copy
+gh_group_end
+
+gh_group_start "Check Verus assumptions against HOL-Light"
+check-verus-assumptions
+gh_group_end
+
 if ! $SUCCESS; then
   if $IN_GITHUB_CONTEXT; then
     printf "%b%s%b\n" "${RED}" "The following checks failed, expand each for more details." "${NORMAL}"

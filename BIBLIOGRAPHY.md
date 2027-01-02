@@ -453,6 +453,16 @@ source code and documentation.
   - [test/abicheck/README.md](test/abicheck/README.md)
   - [test/abicheck/x86_64/abicheck_x86_64.c](test/abicheck/x86_64/abicheck_x86_64.c)
 
+### `Verus`
+
+* Verus: Verified Rust for low-level systems code
+* Author(s):
+  - The Verus contributors
+* URL: https://github.com/verus-lang/verus
+* Referenced from:
+  - [README.md](README.md)
+  - [SOUNDNESS.md](SOUNDNESS.md)
+
 ### `clangover`
 
 * clangover

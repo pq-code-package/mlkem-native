@@ -69,12 +69,16 @@ This methodology introduces three fundamental soundness gaps:
 - Gap B: Is the formal model a faithful reflection of the real system?
 - Gap C: Is the formal argument trustworthy for why the formal model satisfies its specification?
 
-For mlkem-native, this structure is instantiated twice -- once for each verification
+For mlkem-native, this structure is instantiated three times -- once for each verification
 stack.
 
 - **CBMC[^CBMC]** for the C code: memory safety, type safety, and absence of undefined behavior.
 - **HOL-Light[^HOL-Light] + s2n-bignum[^s2n-bignum]** for the assembly backends: functional correctness, memory safety, and secret-independent
   execution.
+- **Verus[^Verus]** for the [Rust implementation](rust): functional correctness and absence of panics, on top of the HOL-Light specifications.
+
+The Verus proofs are about the Rust code only and say nothing about the C code. The diagram and most of this document
+describe the C code and the assembly; [Rust implementation: Verus](#rust-implementation-verus) covers the gaps for the Rust code.
 
 ```
          Informal                            Formal
@@ -166,7 +170,8 @@ full list of checked classes of undefined behavior.
 The CBMC proofs do **not** currently cover:
 
 - **Functional correctness.** There is no machine-checked proof that the C code computes
-  the right answer per FIPS 203.
+  the right answer per FIPS 203. The Rust implementation, which follows the C code, has such a proof, but
+  no proof relates the two.
 - **Constant-time execution.** Side-channel resistance at the C level is not formally
   proved.
 
@@ -196,8 +201,8 @@ risk is that a specification does not express what we informally intend it to ex
 
 **Correctness.** The informal intent is to express that the top-level
 API behaves as specified by NIST's ML-KEM standard FIPS 203. As we do not yet address
-functional correctness at the C level, there is no formal specification of ML-KEM as a
-whole in mlkem-native. In our current setting -- capturing functional behavior only at the
+functional correctness at the C level, no formal specification of ML-KEM as a
+whole applies to the C code. In our current setting -- capturing functional behavior only at the
 assembly level -- faithfulness requires that the HOL Light correctness specification style
 faithfully captures program behavior, and that the abstract HOL functions used in the
 specifications (e.g., the Number Theoretic Transform) are faithful representations of the
@@ -564,12 +569,51 @@ The CBMC trusted computing base is substantially larger than HOL Light's:
 no independent proof-checking mechanism analogous to Candle or HOLTrace. The soundness
 guarantee for the C proofs is therefore fundamentally weaker than for the assembly proofs.
 
+---
+
+## Rust implementation: Verus
+
+The [Rust implementation](rust) is proved functionally correct with Verus: For each parameter set, the top-level theorems in
+[toplevel.rs](proofs/verus/toplevel.rs) state that key generation, encapsulation, decapsulation and the key checks compute
+the functions of FIPS 203. The same three gaps apply.
+
+### R1. Specification (Gap A)
+
+- **Transcription of FIPS 203 and FIPS 202.** The [specifications](proofs/verus/specs) are written by hand and have to be
+  compared with the standards. An error there would make the theorems true but wrong. The test vectors reduce this risk:
+  the code that satisfies the specification also passes ACVP and Wycheproof.
+- **Termination of rejection sampling.** The theorems assume that the matrix can be sampled from its seed with a finite
+  number of bytes from SHAKE128. This is not proved for every seed. The theorem for randomized key generation assumes it
+  for all seeds.
+- **Coverage.** The proofs do not cover timing, the zeroization of dropped values, the C interface and the conversions
+  between keys and bytes. Verus skips functions without annotations. The script `verify` lists those that are
+  skipped on purpose and rejects any other.
+
+### R2. Model of the system (Gap B)
+
+- **Bridge to HOL Light.** Verus assumes the HOL Light theorems about the assembly. As for CBMC, the transcription in
+  [assumptions](proofs/verus/assumptions) is by hand. A check in `lint` detects when a HOL Light
+  specification changes, but not whether the transcription is right. In
+  contrast to CBMC, the transcription includes the functional behavior, so that an error could affect the correctness claim.
+- **Wrappers around the assembly.** The `unsafe` functions that call the assembly are not verified. They are assumed to
+  pass the right arguments, and check alignment at run time.
+- **Annotated copy.** Verus checks a copy of the code with annotations. [verus-strip](proofs/verus/verus-strip) compares it
+  with the code in [rust](rust), and accepts only annotations that define ghost code, which Verus rejects wherever the compiled code would
+  use it. `verus-strip` itself is trusted.
+- **Compiler.** As for C, the proofs are about source code and assume a correct compiler.
+
+### R3. Trusted computing base (Gap C)
+
+Verus translates Rust to SMT formulas, which Z3 solves. Verus, its standard library `vstd` and Z3 are trusted; there is no
+small kernel and no second solver, so this argument is weaker than that for the HOL Light proofs.
+
 <!--- bibliography --->
 [^CBMC]: Diffblue, Amazon Web Services: C Bounded Model Checker, [https://github.com/diffblue/cbmc](https://github.com/diffblue/cbmc)
 [^Candle]: Oskar Abrahamsson, Magnus O. Myreen, Ramana Kumar, Thomas Sewell: Candle: Formally Verified clone of HOL-Light, [https://cakeml.org/candle/](https://cakeml.org/candle/)
 [^FIPS203]: National Institute of Standards and Technology: FIPS 203 Module-Lattice-Based Key-Encapsulation Mechanism Standard, [https://csrc.nist.gov/pubs/fips/203/final](https://csrc.nist.gov/pubs/fips/203/final)
 [^HOL-Light]: John Harrison: HOL-Light Theorem Prover, [https://hol-light.github.io/](https://hol-light.github.io/)
 [^HOLTrace]: Daniel J. Bernstein: HOLTrace: A collection of tools for processing traces of a HOL Light session, [https://holtrace.cr.yp.to/](https://holtrace.cr.yp.to/)
+[^Verus]: The Verus contributors: Verus: Verified Rust for low-level systems code, [https://github.com/verus-lang/verus](https://github.com/verus-lang/verus)
 [^s2n-bignum]: Amazon Web Services: s2n-bignum: Library of formally verified assembly kernels in HOL-Light, [https://github.com/awslabs/s2n-bignum/](https://github.com/awslabs/s2n-bignum/)
 [^s2n-bignum-soundness]: Amazon Web Services: s2n-bignum soundness documentation, [https://github.com/awslabs/s2n-bignum/blob/main/SOUNDNESS.md](https://github.com/awslabs/s2n-bignum/blob/main/SOUNDNESS.md)
 [^wycheproof]: Community Cryptography Specification Project: Project Wycheproof, [https://github.com/C2SP/wycheproof](https://github.com/C2SP/wycheproof)

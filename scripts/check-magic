@@ -6,6 +6,7 @@
 # Looks for magic numbers without explanation
 #
 
+import os
 import re
 import math
 import pathlib
@@ -19,6 +20,11 @@ def get_c_source_files():
 
 def get_header_files():
     return get_files("mlkem/**/*.h")
+
+
+def get_rust_source_files():
+    files = get_files("rust/mlkem-native-rs/src/**/*.rs")
+    return [f for f in files if not f.endswith("/test.rs")]
 
 
 def get_files(pattern):
@@ -60,7 +66,12 @@ def check_magic_numbers():
     disable_marker = "check-magic: off"
     autogen_marker = "This file is auto-generated from scripts/autogen"
 
-    files = get_c_source_files() + get_header_files()
+    files = []
+    for group in [get_c_source_files(), get_header_files(), get_rust_source_files()]:
+        if not group:
+            print(f"{FAIL}: found no source files")
+            exit(1)
+        files += group
 
     def is_exception(filename, line, magic):
         return magic in exceptions
@@ -181,6 +192,7 @@ def check_magic_numbers():
 
 
 def _main():
+    os.chdir(pathlib.Path(__file__).resolve().parent.parent)
     check_magic_numbers()
 
 

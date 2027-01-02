@@ -6,7 +6,9 @@ import subprocess
 import fnmatch
 import glob
 import hashlib
+import json
 import tempfile
+import textwrap
 import platform
 import argparse
 import shutil
@@ -101,6 +103,16 @@ def update_file(filename, content, force_format=False):
         e = _file_cache[filename]
         e["content"] = content
         e["force_format"] = e.get("force_format", False) or force_format
+
+
+RUST_CRATE = "rust/mlkem-native-rs"
+
+
+def update_rust_file(name, content, annotated=None):
+    """Write a source file of the Rust implementation, and the copy of it that
+    Verus checks: `annotated`, or the same content if that is not given."""
+    update_file(f"{RUST_CRATE}/src/{name}", content)
+    update_file(f"proofs/verus/core/src/{name}", annotated or content)
 
 
 def finalize_format_batch(batch):
@@ -755,6 +767,35 @@ def gen_c_zeta_file():
 
     update_file("mlkem/src/zetas.inc", "\n".join(gen()), force_format=True)
 
+    def gen_rust(annotated=False):
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "//! Table of zeta values used in the reference NTT and inverse NTT."
+        yield "//! See autogen for details."
+        yield ""
+        if annotated:
+            yield "#[cfg(verus_only)]"
+            yield "use vstd::prelude::*;"
+            yield ""
+        yield "#[rustfmt::skip]"
+        if annotated:
+            yield "#[verus_spec(ensures ZETAS@ == crate::lemmas::zetas::zetas())]"
+        yield "pub(crate) static ZETAS: [i16; 128] = ["
+        zetas = list(gen_c_zetas())
+        for i in range(0, 128, 8):
+            yield "    " + " ".join(f"{z}," for z in zetas[i : i + 8])
+        yield "];"
+        yield ""
+
+    update_rust_file(
+        "zetas.rs", "\n".join(gen_rust()), "\n".join(gen_rust(annotated=True))
+    )
+
 
 def prepare_root_for_barrett(root):
     """Takes a constant that the code needs to Barrett-multiply with,
@@ -965,6 +1006,11 @@ def print_hol_light_array(g, as_int=True, entries_per_line=8, pad=0):
         yield "  " + " ".join(items[i : i + entries_per_line])
 
 
+# The arrays emitted by emit_c_array, as {name: (type_str, scalar elements)}.
+# gen_rust_native() emits them once more, for the Rust code.
+_c_arrays = {}
+
+
 def emit_c_array(type_str, name, data, formatter=None, suffix=""):
     """Emit a C array definition with explicit size.
 
@@ -981,9 +1027,13 @@ def emit_c_array(type_str, name, data, formatter=None, suffix=""):
     """
     data = list(data)
     if data and isinstance(data[0], (list, tuple)):
-        count = sum(len(row) for row in data)
+        elems = [elem for row in data for elem in row]
     else:
-        count = len(data)
+        elems = data
+    count = len(elems)
+    # Some backends define the same table under the same name.
+    if _c_arrays.setdefault(name, (type_str, elems)) != (type_str, elems):
+        raise ValueError(f"two different arrays are called {name}")
     yield f"MLK_ALIGN MLK_INTERNAL_DATA_DEFINITION {type_str}"
     yield f"    {name}[{count}]{suffix} = {{"
     if formatter is not None:
@@ -3457,6 +3507,11 @@ def check_macro_typos():
             if filename.endswith(".ml"):
                 return True
 
+        # The Verus assumptions name the HOL Light theorems behind them
+        if is_autogen or filename.startswith("proofs/verus/assumptions/"):
+            if m.endswith("_CORRECT") or rest.startswith("*_SUBROUTINE_CORRECT"):
+                return True
+
         # Exclude the HOL Light terms accepted by hol-trace
         if filename.startswith("proofs/hol_light/hol_trace/accepted/"):
             return True
@@ -5846,6 +5901,193 @@ def gen_rust_sys_declarations():
     update_file("rust-bind/mlkem-native-sys/src/lib.rs", "\n".join(gen()))
 
 
+# The Rust types of the C types in the assembly signatures and tables.
+RUST_TYPES = {
+    "uint8_t": ("u8", 1),
+    "int16_t": ("i16", 2),
+    "uint64_t": ("u64", 8),
+}
+
+
+def rust_cfg_of_condition(exp):
+    """Translate the preprocessor condition around an assembly file, as parsed
+    by CondParser, to a Rust `cfg` predicate.
+
+    Returns True or False if it is constant in Rust."""
+
+    def constant(name):
+        # The Rust modules of a backend are only compiled if it is selected,
+        # and Rust builds all parameter sets that need the function at once.
+        if name.startswith(("MLK_SYS_", "MLK_ARITH_BACKEND_")):
+            return True
+        if name.startswith("MLK_CONFIG_MULTILEVEL_"):
+            return False
+        return None
+
+    api_features = {
+        "MLK_CONFIG_NO_KEYPAIR_API": "keygen",
+        "MLK_CONFIG_NO_ENCAPS_API": "encapsulate",
+        "MLK_CONFIG_NO_DECAPS_API": "decapsulate",
+    }
+    levels = {"2": "mlkem512", "3": "mlkem768", "4": "mlkem1024"}
+
+    conn = CondParser.connective(exp)
+    if conn == "!":
+        name = exp[1]
+        if name in api_features:
+            return f'feature = "{api_features[name]}"'
+        value = constant(name) if isinstance(name, str) else None
+        if value is not None:
+            return not value
+    elif conn == "==" and exp[0] == "MLKEM_K":
+        return f'feature = "{levels[exp[2]]}"'
+    elif conn in ("&&", "||"):
+        args = [rust_cfg_of_condition(a) for a in CondParser.args(exp)]
+        absorbing = conn == "||"
+        if absorbing in args:
+            return absorbing
+        args = [a for a in args if a is not (not absorbing)]
+        if len(args) == 0:
+            return not absorbing
+        if len(args) == 1:
+            return args[0]
+        return f"{'all' if conn == '&&' else 'any'}({', '.join(args)})"
+    elif conn is None and exp.isidentifier():
+        value = constant(exp)
+        if value is not None:
+            return value
+        # build.rs sets this one under the same name.
+        if exp.startswith("MLK_FIPS202_"):
+            return exp.lower()
+    raise ValueError(f"cannot translate the condition {exp} to Rust")
+
+
+def gen_rust_native():
+    """Generate the Rust declarations of the assembly functions, from the YAML
+    headers and preprocessor guards of the assembly files, and the Rust
+    versions of their constant tables, from the data of the C tables."""
+
+    def gen_header():
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+
+    def rust_name(name):
+        return "r#in" if name == "in" else name
+
+    def gen_function(filename):
+        content = read_file(filename)
+        yaml_data = extract_yaml_from_assembly(filename)
+        abi = {"SysV": "sysv64", "AAPCS64": "C"}[
+            kernel_arch_calling(yaml_data, filename)[1]
+        ]
+        registers = list(kernel_registers(yaml_data, filename).values())
+
+        signature = " ".join(yaml_data["Signature"].split())
+        m = re.fullmatch(r"(\w+) mlk_(\w+)\((.*)\)", signature)
+        if m is None or m.group(2) != yaml_data["Name"]:
+            raise ValueError(f"{filename}: cannot parse signature `{signature}`")
+        ret, name, params = m.group(1), m.group(2), m.group(3).split(", ")
+        if len(params) != len(registers):
+            raise ValueError(f"{filename}: the ABI block misses parameters")
+
+        # The first condition is the guard of the entire function, so no other
+        # may come before the function. With --no-simplify, there are also
+        # macro definitions and comments starting with `#`.
+        head, found, _ = content.partition(f"\nMLK_ASM_FN_SYMBOL({name})\n")
+        guards = re.findall(r"^#((?:if|el|endif)(?:.*\\\n)*.*)$", head, re.M)
+        if not found or len(guards) != 1 or not guards[0].startswith("if "):
+            raise ValueError(f"{filename}: cannot find the guard of {name}")
+        guard = re.sub(r"defined\((\w+)\)", r"\1", guards[0][3:].replace("\\\n", " "))
+        cfg = rust_cfg_of_condition(CondParser().parse_condition(guard))
+
+        args = []
+        for param, reg in zip(params, registers):
+            p = re.fullmatch(r"(const )?(\w+) (\*?)(\w+)(\[\w+\])?", param)
+            if p is None or param != reg.get("c_parameter"):
+                raise ValueError(f"{filename}: cannot translate parameter `{param}`")
+            rust_type, elem_size = RUST_TYPES[p.group(2)]
+            if reg["type"] == "buffer":
+                if (p.group(1) is not None) != (reg["permissions"] == "read-only"):
+                    raise ValueError(f"{filename}: bad permissions of `{param}`")
+                pointer = "*const" if p.group(1) else "*mut"
+                # Pointers to arrays make the compiler check the sizes.
+                if isinstance(reg["size_bytes"], int):
+                    rust_type = f"[{rust_type}; {reg['size_bytes'] // elem_size}]"
+                rust_type = f"{pointer} {rust_type}"
+            args.append(f"{rust_name(p.group(4))}: {rust_type}")
+
+        yield "asm_fn! {"
+        yield f"    /// {yaml_data['Description']}"
+        if cfg is not True:
+            yield f"    #[cfg({cfg})]"
+        if "SHA3" in kernel_features(yaml_data, filename):
+            yield '    #[arch_extension("sha3")]'
+        yield f'    extern "{abi}"'
+        yield f"    fn {name}("
+        for arg in args:
+            yield f"        {arg},"
+        yield "    )" + ("" if ret == "void" else f" -> {RUST_TYPES[ret][0]}") + ";"
+        yield "}"
+        yield ""
+
+    def gen_table(filename, name):
+        type_str, elems = _c_arrays[name]
+        rust_type, elem_size = RUST_TYPES[type_str.removeprefix("const ")]
+        yield f"/// `{name}` in `{filename}`."
+        yield f"pub(crate) static {name.removeprefix('mlk_').upper()}: Aligned<[{rust_type}; {len(elems)}]> = Aligned(["
+        # The layout rustfmt gives: short elements fill lines of up to 99
+        # columns, others get a line each.
+        line = "   "
+        for elem in elems:
+            text = f"0x{elem:016x}," if elem_size == 8 else f"{elem},"
+            if elem_size == 8 or len(line) + 1 + len(text) > 99:
+                if line.strip():
+                    yield line
+                line = "   "
+            line += f" {text}"
+        yield line
+        yield "]);"
+        yield ""
+
+    def gen(sources, tables, use):
+        yield from gen_header()
+        yield "//! The assembly functions of this backend and their constant tables."
+        yield ""
+        yield f"use {use};"
+        yield ""
+        for filename in sources:
+            yield from gen_function(filename)
+        for filename in tables:
+            content = read_file(filename)
+            names = re.findall(
+                r"MLK_INTERNAL_DATA_DEFINITION\s+const\s+\w+\s+(\w+)\[", content
+            )
+            for name in names:
+                yield from gen_table(filename, name)
+
+    asm_files = sorted(get_asm_source_files(main_only=True))
+    c_files = sorted(get_c_source_files(main_only=True))
+    for selector, output in [
+        (native_arith_x86_64, "native/x86_64/arith_native_x86_64.rs"),
+        (native_arith_aarch64, "native/aarch64/arith_native_aarch64.rs"),
+        (native_fips202_x86_64, "fips202/native/x86_64/fips202_native_x86_64.rs"),
+        (native_fips202_aarch64, "fips202/native/aarch64/fips202_native_aarch64.rs"),
+    ]:
+        content = "\n".join(
+            gen(
+                list(filter(selector, asm_files)),
+                list(filter(selector, c_files)),
+                "crate::native::asm::*",
+            )
+        )
+        update_rust_file(output, content.rstrip("\n") + "\n")
+
+
 def gen_test_configs():
     """Generate all test configuration files from metadata."""
     # Load metadata
@@ -5856,13 +6098,406 @@ def gen_test_configs():
 
     # Generate each test config
     for config_spec in metadata["configs"]:
-        gen_test_config(config_spec["path"], config_spec, default_config)
+        if "path" in config_spec:
+            gen_test_config(config_spec["path"], config_spec, default_config)
+
+
+RUST_OPTION_FIELDS = {
+    "feature": {"rust", "doc"},
+    "cfg": {"rust", "doc"},
+    "hook": {"symbol"},
+    "c_only": set(),
+    "gap": set(),
+}
+
+
+def load_rust_options():
+    """Load test/configs/options.yml, which maps the C options to Rust, and
+    check it against the C and Rust code. Adds the C default as `c_default`."""
+    source = "test/configs/options.yml"
+    header_file = "mlkem/mlkem_native_config.h"
+    metadata = yaml.safe_load(read_file(source))
+    options = {o["c"]: o for o in metadata["options"]}
+    problems = []
+
+    # The same options on both sides
+    header = read_file(header_file)
+    c_default = {}
+    for m in re.finditer(
+        r"(?m)^\s*(/\*\s*)?#\s*define\s+(MLK_CONFIG_(?!H\b)\w+)", header
+    ):
+        c_default.setdefault(m.group(2), m.group(1) is None)
+    for name in sorted(c_default.keys() - options.keys()):
+        problems.append(f"{name} is in {header_file}, but not in {source}")
+    for name in sorted(options.keys() - c_default.keys()):
+        problems.append(f"{name} is in {source}, but not in {header_file}")
+
+    # Complete entries
+    for name, o in options.items():
+        o["c_default"] = c_default.get(name)
+        required = RUST_OPTION_FIELDS[o["class"]] | {"reason"}
+        if o["class"] == "hook" and "rust" in o:
+            required = required | {"doc"}
+        for field in sorted(required - o.keys()):
+            problems.append(f"{name} has no `{field}` in {source}")
+
+    # The same constraints on both sides
+    conflicts = {
+        frozenset([name, other])
+        for name, o in options.items()
+        for other in o.get("conflicts", [])
+    }
+    c_conflicts = {
+        frozenset(m.groups())
+        for m in re.finditer(
+            r"(?m)^#if defined\((MLK_CONFIG_\w+)\) && defined\((MLK_CONFIG_\w+)\)\n"
+            r"#error",
+            read_file("mlkem/src/common.h"),
+        )
+    }
+    for pair in sorted(map(sorted, conflicts ^ c_conflicts)):
+        where = source if frozenset(pair) in conflicts else "mlkem/src/common.h"
+        problems.append(f"only {where} makes {' and '.join(pair)} conflict")
+
+    # Both languages use each option
+    c_code = "".join(
+        read_file(f) for f in get_files("mlkem/**/*.[chS]") if f != header_file
+    )
+    rust_code = "".join(
+        read_file(f)
+        for f in get_files(f"{RUST_CRATE}/src/**/*.rs")
+        if f != f"{RUST_CRATE}/src/config.rs"
+    )
+    # build.rs selects the assembly
+    rust_code += read_file(f"{RUST_CRATE}/build.rs")
+    for name, o in options.items():
+        if not re.search(rf"\b{name}\b", c_code):
+            problems.append(f"{name} has no effect in mlkem/")
+        if o["class"] in ["c_only", "gap"]:
+            continue
+        # Rust code tests a feature or cfg directly or through config.rs.
+        words = rust_names(o) if "symbol" not in o else [o["symbol"]]
+        constant = name.replace("MLK_CONFIG_", "config::")
+        used = all(re.search(rf"\b({w}|{constant})\b", rust_code) for w in words)
+        if used and o.get("todo"):
+            problems.append(f"{name} is implemented in Rust: remove `todo`")
+        if not used and not o.get("todo"):
+            problems.append(f"{name} has no effect in {RUST_CRATE}/src")
+
+    # The bindings use the same names
+    known = {n for o in options.values() for n in rust_names(o)}
+    bind = read_file("rust-bind/mlkem-native-sys/Cargo.toml")
+    bind_names = re.findall(r"(?m)^(\w+) = \[\]$", bind) + re.findall(
+        r'"(mlkem_native_\w+)"', read_file("rust-bind/mlkem-native-sys/build.rs")
+    )
+    for name in bind_names:
+        if name not in known:
+            problems.append(f"rust-bind/ has the option {name}, but {source} does not")
+
+    if problems:
+        raise Exception("C and Rust options differ:\n  " + "\n  ".join(problems))
+    return metadata
+
+
+def rust_names(option):
+    """The Cargo features or the cfg of an option, as a list."""
+    names = option.get("rust", [])
+    return names if isinstance(names, list) else [names]
+
+
+def rust_options(metadata, *classes):
+    """The implemented options of the given classes that have a feature or cfg."""
+    return [
+        o
+        for o in metadata["options"]
+        if o["class"] in classes and "rust" in o and not o.get("todo")
+    ]
+
+
+def rust_default_features(metadata, as_in_c=False):
+    """The features on by default: those that match the default of the C option,
+    unless options.yml says otherwise. With `as_in_c`, those that match C."""
+
+    def on(o):
+        if o["c"] == "MLK_CONFIG_PARAMETER_SET":
+            return True
+        like_c = o["c_default"] != o.get("inverted", False)
+        return like_c if as_in_c else o.get("default", like_c)
+
+    features = rust_options(metadata, "feature")
+    return [n for o in features if on(o) for n in rust_names(o)]
+
+
+def rust_implied_features(metadata):
+    """Turn conflicts between a feature and the absence of another one into a
+    dependency: `keygen_pct` conflicts with MLK_CONFIG_NO_ENCAPS_API, so it
+    enables `encapsulate`. Returns the dependencies, and the conflicts that
+    Cargo cannot express."""
+    options = {o["c"]: o for o in rust_options(metadata, "feature", "cfg", "hook")}
+    implied, rest = {}, []
+    for a in options.values():
+        for name in a.get("conflicts", []):
+            b = options.get(name)
+            if b is None:
+                continue
+            if a["class"] == b["class"] == "feature" and b.get("inverted"):
+                implied.setdefault(a["rust"], []).append(b["rust"])
+            else:
+                rest.append((a, b))
+    return implied, rest
+
+
+def gen_rust_cargo_toml(metadata):
+    """Generate the features and the known cfgs in the Cargo.toml of the Rust
+    implementation; the rest of the file is written by hand."""
+    filename = f"{RUST_CRATE}/Cargo.toml"
+    note = "# Generated by scripts/autogen from test/configs/options.yml"
+    implied, _ = rust_implied_features(metadata)
+    features = rust_options(metadata, "feature")
+
+    def gen_features():
+        yield note
+        yield "default = ["
+        yield from (f'    "{n}",' for n in rust_default_features(metadata))
+        yield "]"
+        for o in features:
+            yield ""
+            yield f"# {'The opposite of ' if o.get('inverted') else ''}{o['c']}"
+            for n in rust_names(o):
+                needs = ", ".join(f'"{i}"' for i in implied.get(n, []))
+                yield f"{n} = [{needs}]"
+        for o in metadata["rust_only"]:
+            yield ""
+            yield f"# {o['doc']}"
+            yield f"{o['rust']} = []"
+
+    def gen_cfgs():
+        yield note
+        yield 'level = "warn"'
+        yield "check-cfg = ["
+        for o in rust_options(metadata, "cfg", "hook"):
+            yield f"    'cfg({o['rust']})', # {o['c']}"
+        for o in metadata["rust_only_cfgs"]:
+            yield f"    'cfg({o['rust']})',"
+        yield "]"
+
+    content = read_file(filename)
+    for table, gen in [
+        ("features", gen_features),
+        ("lints.rust.unexpected_cfgs", gen_cfgs),
+    ]:
+        body = "\n".join(gen())
+        # Up to the next table, but leave the comment in front of it alone
+        content, count = re.subn(
+            rf"(?ms)^\[{re.escape(table)}\]\n.*?(?=^(?:#[^\n]*\n)*\[|\Z)",
+            lambda m: f"[{table}]\n{body}\n\n",
+            content,
+        )
+        if count != 1:
+            raise Exception(f"{filename} needs one [{table}] table")
+    update_file(filename, content.rstrip() + "\n")
+
+
+def gen_rust_config_rs(metadata):
+    """Generate config.rs, which gives each option its C name."""
+    options = rust_options(metadata, "feature", "cfg", "hook")
+    by_name = {o["c"]: o for o in options}
+
+    def condition(o):
+        name = o["rust"]
+        cond = f'feature = "{name}"' if o["class"] == "feature" else name
+        return f"not({cond})" if o.get("inverted") else cond
+
+    def value(o):
+        cond = condition(o)
+        if "disabled_by" in o:
+            cond = f"all({cond}, not({condition(by_name[o['disabled_by']])}))"
+        return cond
+
+    def doc(text):
+        for line in textwrap.wrap(text, 72):
+            yield f"/// {line}"
+
+    def gen():
+        yield "// Copyright (c) The mlkem-native project authors"
+        yield "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT"
+        yield ""
+        yield "// WARNING: This file is auto-generated from scripts/autogen"
+        yield "//          in the mlkem-native repository."
+        yield "//          Do not modify it directly."
+        yield ""
+        yield "//! The configuration of this build, from the Cargo features and `--cfg`"
+        yield "//! options. Each constant has the name of the matching C option in"
+        yield "//! `mlkem_native_config.h`, without the prefix that all of them share."
+        yield "//! `test/configs/options.yml` lists all options."
+        for group in metadata["rust_one_of"]:
+            yield ""
+            any_of = ", ".join(f'feature = "{n}"' for n in group)
+            yield f"#[cfg(not(any({any_of})))]"
+            yield f'compile_error!("needs a feature out of {", ".join(group)}");'
+        for a, b in rust_implied_features(metadata)[1]:
+            yield ""
+            yield f"#[cfg(all({condition(a)}, {condition(b)}))]"
+            yield f'compile_error!("{a["c"]} and {b["c"]} exclude each other");'
+        for o in options:
+            name = o["c"].replace("MLK_CONFIG_", "")
+            yield ""
+            yield from doc(o["doc"])
+            yield "///"
+            if name == "PARAMETER_SET":
+                yield from doc(
+                    f"Cargo features {', '.join(f'`{n}`' for n in o['rust'])}."
+                )
+                yield "pub const PARAMETER_SETS: &[u16] = &["
+                for n in o["rust"]:
+                    yield f'    #[cfg(feature = "{n}")]'
+                    yield f"    {n.removeprefix('mlkem')},"
+                yield "];"
+                continue
+            if o["class"] != "feature":
+                yield from doc(f"Set with `--cfg {o['rust']}`.")
+            elif o.get("inverted"):
+                yield from doc(f"Set unless the Cargo feature `{o['rust']}` is on.")
+            else:
+                yield from doc(f"Set with the Cargo feature `{o['rust']}`.")
+            if "disabled_by" in o:
+                yield from doc(f"`{o['disabled_by']}` wins over it.")
+            yield f"pub const {name}: bool = cfg!({value(o)});"
+        yield ""
+        yield "/// All options by C name, for comparison with a C build."
+        yield "pub const C_OPTIONS: &[(&str, bool)] = &["
+        for o in options:
+            name = o["c"].replace("MLK_CONFIG_", "")
+            if name == "PARAMETER_SET":
+                continue
+            yield f'    ("{o["c"]}", {name}),'
+        yield "];"
+        yield ""
+
+    update_rust_file("config.rs", "\n".join(gen()))
+
+
+def check_config_variations(matrix):
+    """Check that the CI action config-variations tests C with the options of
+    configs.yml, for the names that both have."""
+    action = ".github/actions/config-variations/action.yml"
+    c_flags = {config["name"]: config["c_flags"] for config in matrix}
+
+    def options(flags):
+        # `-DX` and `-DX=` are the same option; quoting differs.
+        flags = re.sub(r"[\\\"']", "", flags)
+        return {o.rstrip("=") for o in re.findall(r"-D(MLK_CONFIG_\S+)", flags)}
+
+    checked = 0
+    for step in yaml.safe_load(read_file(action))["runs"]["steps"]:
+        name = re.search(r"contains\(inputs\.tests, '([^']+)'\)", step.get("if", ""))
+        if name is None or name[1] not in c_flags:
+            continue
+        flags = step["with"]["cflags"] if "with" in step else step["run"]
+        expected = options(c_flags[name[1]])
+        if options(flags) != expected:
+            raise Exception(
+                f"{name[1]} has the options {sorted(options(flags))} in {action}, "
+                f"but {sorted(expected)} in test/configs/configs.yml"
+            )
+        checked += 1
+    if checked == 0:
+        raise Exception(f"found no configuration of configs.yml in {action}")
+
+
+def gen_config_matrix(metadata):
+    """Generate configs.json, which has the flags for C and Rust of each named
+    configuration of configs.yml, and the Rust hooks of each. scripts/tests
+    --config, rust/scripts/build and rust/scripts/check-config read it."""
+    options = {o["c"]: o for o in metadata["options"]}
+    features = rust_options(metadata, "feature")
+    configs = yaml.safe_load(read_file("test/configs/configs.yml"))["configs"]
+
+    def c_flags(spec):
+        if "path" in spec:
+            path = os.path.relpath(spec["path"], "test")
+            return f'-Itest -DMLK_CONFIG_FILE=\\"{path}\\"'
+        return " ".join(
+            f"-D{name}" if value is True else f"-D{name}={value}"
+            for name, value in spec["defines"].items()
+        )
+
+    def rust_flags(spec):
+        """The Rust half of the entry, or why there is none"""
+        on = set(rust_default_features(metadata, as_in_c=True))
+        cfgs, hooks = [], []
+        for name, value in spec["defines"].items():
+            o = options[name]
+            if o["class"] == "c_only" or value is False:
+                continue
+            if o["class"] == "gap" or o.get("todo"):
+                return {"rust_skip": f"Rust does not implement {name}"}
+            if name == "MLK_CONFIG_PARAMETER_SET":
+                on = on - set(o["rust"]) | {f"mlkem{value}"}
+            elif o["class"] == "feature":
+                on = on - {o["rust"]} if o.get("inverted") else on | {o["rust"]}
+            elif "rust" in o:
+                cfgs.append(o["rust"])
+            if o["class"] == "hook" and "rust" in o:
+                if "rust" not in value:
+                    return {"rust_skip": f"no Rust code for {name}"}
+                hooks.append(value["rust"])
+        if spec["defines"] and all(
+            options[name]["class"] == "c_only" for name in spec["defines"]
+        ):
+            return {
+                "rust_skip": "the same as the default configuration in Rust",
+                "rust_as_default": True,
+            }
+        result = {
+            "rust_features": ",".join(
+                n for o in features for n in rust_names(o) if n in on
+            ),
+            "rust_cfgs": ",".join(cfgs),
+        }
+        if hooks:
+            path = spec["path"].removesuffix(".h") + ".rs"
+            header = [
+                "// Copyright (c) The mlkem-native project authors",
+                "// SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT",
+                "",
+                "// WARNING: This file is auto-generated from scripts/autogen",
+                "//          in the mlkem-native repository.",
+                "//          Do not modify it directly.",
+                "",
+            ]
+            update_file(path, "\n".join(header + hooks))
+            result["rust_hooks"] = path
+        return result
+
+    matrix = [
+        {
+            "name": spec["name"],
+            "parameter_sets": [spec["defines"]["MLK_CONFIG_PARAMETER_SET"]]
+            if "MLK_CONFIG_PARAMETER_SET" in spec["defines"]
+            else [512, 768, 1024],
+            "c_flags": c_flags(spec),
+            **rust_flags(spec),
+        }
+        for spec in configs
+        if "name" in spec
+    ]
+    check_config_variations(matrix)
+    update_file("test/configs/configs.json", json.dumps(matrix, indent=2) + "\n")
+
+
+def gen_rust_config():
+    """Check that C and Rust have the same options, and generate the Rust
+    configuration and the test matrix for both languages."""
+    metadata = load_rust_options()
+    gen_rust_cargo_toml(metadata)
+    gen_rust_config_rs(metadata)
+    gen_config_matrix(metadata)
 
 
 def extract_yaml_from_assembly(assembly_file):
     """Extract YAML metadata from assembly file."""
-    with open(assembly_file, "r") as f:
-        content = f.read()
+    content = read_file(assembly_file)
 
     yaml_match = re.search(r"/\*yaml\s*\n(.*?)\n\*/", content, re.DOTALL)
     if not yaml_match:
@@ -6595,8 +7230,10 @@ def _main():
         ("Generate monolithic source files", gen_monolithic),
         ("Generate undefs", gen_undefs),
         ("Generate test configs", gen_test_configs),
+        ("Generate Rust configuration", gen_rust_config),
         ("Generate Rust sys declarations", gen_rust_sys_declarations),
         ("Generate ABI checker tests", gen_abicheck),
+        ("Generate Rust declarations of assembly", gen_rust_native),
         ("Check macro typos", check_macro_typos),
         ("Generate preprocessor comments", gen_preprocessor_comments),
         (

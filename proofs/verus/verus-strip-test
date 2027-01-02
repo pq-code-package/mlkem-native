@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Tests verus-strip: which annotations it accepts, and that it finds changes
+of the code."""
+
+import sys
+import tempfile
+from importlib.machinery import SourceFileLoader
+from importlib.util import module_from_spec, spec_from_loader
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+loader = SourceFileLoader(
+    "verus_strip", str(Path(__file__).resolve().parent / "verus-strip")
+)
+strip = module_from_spec(spec_from_loader("verus_strip", loader))
+loader.exec_module(strip)
+
+PLAIN = """
+use a::b;
+/// Doc
+#[inline]
+pub(crate) fn f<'a>(x: &'a mut [u8; 4], y: i16) -> bool {
+    let g = |c: u8| c == b'{' || c == b'\\'';
+    for i in 0..4 { x[i] = x[i] << 1; }
+    y < -1 && g(x[0]) /* { */
+}
+"""
+
+# Pairs of code to replace in PLAIN and its replacement
+SAME = [
+    ("", ""),
+    (
+        "#[inline]",
+        "#[verus_spec(r => requires y < 3, ensures r == (y < 0))]\n#[inline]",
+    ),
+    ("#[inline]", "#[inline] #[verifier::rlimit(5)] #[verus_verify]"),
+    ("for i", "#[verus_spec(it => invariant x@.len() == 4)]\n for i"),
+    ("{ x[i]", "{ proof! { assert(x@[i as int] < 9) by { lemma(); } } x[i]"),
+    ("let g", 'proof_decl! { let ghost s = "}"; } let g'),
+    (
+        "use a::b;",
+        "use a::b;\n#[cfg(verus_only)] use {vstd::prelude::*, crate::{lemmas::{a, b::*}, specs::c as d, toplevel::zeros,},};",
+    ),
+    (
+        "use a::b;",
+        'use a::b;\n#[cfg(verus_only)] #[path = "../lemmas/mod.rs"] mod lemmas;',
+    ),
+    ("use a::b;", "use a::b;\n#[cfg(verus_only)] verus! { proof fn l() {} }"),
+    ("use a::b;", "#![cfg_attr(verus_only, feature(proc_macro_hygiene))]\nuse a::b;"),
+    ("#[inline]", "// a\n/* a /* nested */ comment */ #[inline]"),
+    ("y < -1", "y   <\n-1"),
+]
+DIFFERENT = [
+    ("<< 1", "<< 2"),
+    ("< -1", "<- 1"),
+    ("<< 1", "< < 1"),
+    ("b'{'", "b'}'"),
+    ("#[inline]", ""),
+    ("&'a mut", "&'b mut"),
+    ("x[i] = x[i] << 1;", ""),
+    ("let g", "#[cfg(verus_only)] let z = 1; let g"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] fn h() {}"),
+    ("use a::b;", "#[cfg(not(verus_only))] use a::b;"),
+    ("use a::b;", "use a::b; verus! { fn h() {} }"),
+    ("let g", "if cfg!(verus_only) { return true; } let g"),
+    ("let g", "proof!(x); let g"),
+    ("let g", "assert(true); let g"),
+    ("/// Doc", "/// Dog"),
+    ("/// Doc", "/** Doc */"),
+    # Annotations that change what the code means
+    ("#[inline]", "#[inline] proof! {}"),
+    ("#[inline]", "#[inline] #[verus_verify] proof! {}"),
+    ("#[inline]", "#[inline] #[cfg(verus_only)] use crate::lemmas::a;"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] use crate::verify::*;"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] use crate::{specs::c, d};"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] use {crate::specs::{c}, d};"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] use vstd::slice::*;"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] use vstd::prelude::f as g;"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] use crate::toplevel::c;"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] use crate::toplevel::*;"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] mod lemmas;"),
+    ("use a::b;", 'use a::b; #[cfg(verus_only)] #[path = "c.rs"] mod lemmas;'),
+    (
+        "use a::b;",
+        'use a::b; #[cfg(verus_only)] #[macro_use] #[path = "../lemmas/mod.rs"] mod lemmas;',
+    ),
+    ("use a::b;", '#[cfg_attr(verus_only, path = "c.rs")] use a::b;'),
+    ("use a::b;", "#[cfg_attr(verus_only, cfg(any()))] use a::b;"),
+    ("use a::b;", "#[cfg_attr(verus_only, allow(x), cfg(any()))] use a::b;"),
+    ("let g", "proof! { impl Marker for P {} } let g"),
+    ("use a::b;", "use a::b; #[cfg(verus_only)] verus! { mod m; }"),
+    ("#[inline]", "#[verus_verify(external_body)] #[inline]"),
+    ("#[inline]", "#[verifier(external)] #[inline]"),
+    ("#[inline]", "#[verifier::external] #[inline]"),
+    ("#[inline]", "#[verifier::when_used_as_spec(h)] #[inline]"),
+    ("#[inline]", "#[verifier::truncate] #[inline]"),
+]
+# Items for the annotated copy or for a ghost module, and whether they are ghost
+ITEMS = [
+    (True, "broadcast use crate::lemmas::a::b;"),
+    (
+        True,
+        "pub open spec fn f<const K: usize>(a: Seq<u8>) -> bool { let c = |x: int| x; true }",
+    ),
+    (
+        True,
+        "uninterp spec fn f() -> int; pub(crate) broadcast proof fn g() ensures seq![1int].len() == 1, {}",
+    ),
+    (
+        True,
+        "proof fn f(a: Set<int>) ensures a.union(a) == a, !(1 == 2), ({ &&& true }), { }",
+    ),
+    (
+        True,
+        "impl<T: Z> View for A<T> { type V = T; closed spec fn view(&self) -> T { self.0 } }",
+    ),
+    (
+        True,
+        "#[verifier::ext_equal] pub ghost struct P { pub a: int } pub trait H { spec fn h() -> int; }",
+    ),
+    (False, "const Q: i32 = 1665;"),
+    (False, "pub(crate) const Q: i32 = 1665;"),
+    (False, "spec fn f() -> int { 1 } static Q: i32 = 1665;"),
+    (False, "fn f() {}"),
+    (False, "pub exec fn f() {}"),
+    (False, "const fn f() {}"),
+    (False, "struct P { a: i32 }"),
+    (False, "tracked struct P { a: i32 }"),
+    (False, "type P = i32;"),
+    (False, "impl Drop for P { fn drop(&mut self) {} }"),
+    (False, "impl Marker for P {}"),
+    (False, "proof fn f() { impl Marker for P {} }"),
+    (False, "impl Tr for P { type V = u8; }"),
+    (False, "impl P { spec fn f() -> int { 1 } fn g() {} }"),
+    (False, "trait Tr { fn f(&self) -> u8 { 1 } }"),
+    (False, "macro_rules! f { () => {} }"),
+    (False, "asm_fn! { f }"),
+    (False, '#[path = "../core/src/params.rs"] mod m;'),
+    (False, "mod m { pub const Q: i32 = 1; }"),
+    (False, "pub use crate::params::Q;"),
+    (False, "#[derive(Clone)] ghost struct P { a: int }"),
+]
+# Code that must not occur in either tree, as it can differ between them
+REJECTED = [
+    '#[path = "../c.rs"] mod c;',
+    'include!("c.inc");',
+    "const L: u32 = line!();",
+    "#[cfg(verus_keep_ghost_body)] mod c;",
+]
+
+
+def agrees(old, new, plain=PLAIN):
+    assert old in plain, old
+    with tempfile.TemporaryDirectory() as d:
+        a, b = Path(d) / "a.rs", Path(d) / "b.rs"
+        a.write_text(plain)
+        b.write_text(plain.replace(old, new, 1) if old else plain)
+        try:
+            strip.check_file(a, b)
+        except strip.StripError:
+            return False
+        return True
+
+
+def is_ghost(source):
+    s = strip.Stripper(source, "ghost module")
+    try:
+        s.check_ghost(0, len(s.tokens), also="mod")
+    except strip.StripError:
+        return False
+    return True
+
+
+results = [(True, agrees(*c), c) for c in SAME]
+results += [(False, agrees(*c), c) for c in DIFFERENT]
+for ghost, item in ITEMS:
+    results.append(
+        (
+            ghost,
+            agrees("use a::b;", f"use a::b; #[cfg(verus_only)] verus! {{ {item} }}"),
+            item,
+        )
+    )
+    results.append(
+        (ghost, is_ghost(f"use a::b;\nverus! {{\n{item}\n}} // verus!\n"), item)
+    )
+    results.append((ghost, is_ghost(item), item))
+results += [(False, agrees("", "", code + PLAIN), code) for code in REJECTED]
+
+failed = [(expected, case) for expected, result, case in results if result != expected]
+for expected, case in failed:
+    print(f"wrongly {'rejected' if expected else 'accepted'}: {case!r}")
+if failed:
+    sys.exit(1)
+print(f"verus-strip-test: {len(results)} cases pass")

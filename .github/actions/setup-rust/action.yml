@@ -8,8 +8,11 @@ inputs:
   toolchain:
     description: >-
       `msrv` for the minimum supported Rust version, `rust-version` in
-      rust-bind/Cargo.toml, or a rustup toolchain name, such as `nightly`
+      `manifest`, or a rustup toolchain name, such as `nightly`
     required: true
+  manifest:
+    description: The Cargo.toml with the minimum supported Rust version
+    default: rust-bind/Cargo.toml
   targets:
     description: Comma-separated targets to install in addition to the host
     default: ''
@@ -21,10 +24,11 @@ runs:
       shell: bash
       env:
         TOOLCHAIN: ${{ inputs.toolchain }}
+        MANIFEST: ${{ inputs.manifest }}
         TARGETS: ${{ inputs.targets }}
       run: |
         if [[ "$TOOLCHAIN" == msrv ]]; then
-          TOOLCHAIN=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' rust-bind/Cargo.toml)
+          TOOLCHAIN=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' "$MANIFEST")
         fi
         rustup toolchain install "$TOOLCHAIN" --profile minimal ${TARGETS:+--target "$TARGETS"}
         rustup default "$TOOLCHAIN"

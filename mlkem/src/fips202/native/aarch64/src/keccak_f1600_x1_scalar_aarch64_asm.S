@@ -25,7 +25,7 @@
       type: buffer
       size_bytes: 192
       permissions: read-only
-      c_parameter: uint64_t const *rc
+      c_parameter: const uint64_t rc[24]
       description: Round constants (24 x uint64_t)
   Stack:
     bytes: 128

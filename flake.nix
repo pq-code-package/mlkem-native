@@ -17,7 +17,7 @@
 
   outputs = inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = [ ./nix/legacy/module.nix ];
+      imports = [ ./nix/legacy/module.nix ./nix/verus/module.nix ];
       systems = [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ];
       perSystem = { config, pkgs, system, ... }:
         let
@@ -136,10 +136,12 @@
           devShells.ci = util.mkShell {
             packages = builtins.attrValues { inherit (config.packages) linters toolchains_native; };
           };
-          # Rust toolchain for rust-bind/, at the version of the pinned nixpkgs,
-          # and Python for rust-bind/scripts/tests.
+          # Rust toolchain for rust/ and rust-bind/, at the version of the pinned
+          # nixpkgs, Python for scripts/tests and rust-bind/scripts/tests, and QEMU
+          # to test the CPU detection of rust/ on other CPUs.
           devShells.rust = util.mkShell {
-            packages = builtins.attrValues { inherit (pkgs) cargo rustc clippy rustfmt python3; };
+            packages = builtins.attrValues { inherit (pkgs) cargo rustc clippy rustfmt; }
+              ++ [ util.pythonEnv ] ++ pkgs.lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.qemu-user;
           };
           devShells.bench = util.mkShell {
             packages = builtins.attrValues { inherit (config.packages) toolchains_native; };

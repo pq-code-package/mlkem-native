@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Builds the Rust implementation for the C tests, configured by the flags of
+a C build: test/mk/rust.mk passes CFLAGS as they are. The options in them
+become Cargo features and `--cfg` options, as listed in
+test/configs/options.yml, flags such as `-mavx2` become target features, and
+`-DMLKEM_DEBUG` selects the profile `dev`.
+An option or CPU flag without a counterpart in Rust is an error."""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+CONFIGS = ROOT / "test/configs"
+
+# Flags for CPU features, such as those that test/mk/auto.mk sets
+TARGET_FEATURES = {
+    "-mavx2": ["avx2"],
+    "-mbmi": ["bmi1"],
+    "-mbmi2": ["bmi2"],
+    "-mavx512f": ["avx512f"],
+    "-mavx512vl": ["avx512vl"],
+    "-mavx512dq": ["avx512dq"],
+    "-march=armv8.4-a+sha3": ["sha3"],
+    "-march=armv8-a": [],
+}
+# These only tune the C code.
+IGNORED = ("-mmove-max=", "-mstore-max=", "-mprefer-vector-width=")
+
+
+def effect(option):
+    """What a C option without a value does to the Rust build: the fields of
+    the result are features to add and to remove, and `--cfg` options."""
+    if option["class"] == "c_only" or option["c"] == "MLK_CONFIG_PARAMETER_SET":
+        return [], [], []
+    # Hooks need Rust code, which only the entries of configs.yml have.
+    if option["class"] in ["gap", "hook"] or option.get("todo"):
+        sys.exit(f"Rust does not implement {option['c']} as a flag")
+    if option["class"] == "cfg":
+        return [], [], [option["rust"]]
+    if option.get("inverted"):
+        return [], [option["rust"]], []
+    return [option["rust"]], [], []
+
+
+def translate(cflags):
+    """The Cargo features, `--cfg` options, target features and file with
+    hooks for a C build with the given flags."""
+    metadata = yaml.safe_load((CONFIGS / "options.yml").read_text())
+    options = {o["c"]: o for o in metadata["options"]}
+    for o in metadata["rust_only_cfgs"]:
+        if "c" in o:
+            options[o["c"]] = {**o, "class": "cfg"}
+    configs = json.loads((CONFIGS / "configs.json").read_text())
+    base = configs[0]
+    defines, march, target_features = {}, [], []
+    for flag in cflags:
+        if flag.startswith("-DMLK_"):
+            name, _, value = flag[2:].partition("=")
+            defines[name] = value
+        elif flag.startswith("-march=") and flag in TARGET_FEATURES:
+            march = TARGET_FEATURES[flag]  # the last one counts
+        elif flag in TARGET_FEATURES:
+            target_features += TARGET_FEATURES[flag]
+        elif flag.startswith("-m") and not flag.startswith(IGNORED):
+            sys.exit(f"{flag} has no counterpart in rust/scripts/build")
+
+    file = defines.pop("MLK_CONFIG_FILE", None)
+    if file is not None:
+        name = os.path.basename(file.strip('"'))
+        found = [c for c in configs if f'/{name}\\"' in c["c_flags"]]
+        if not found:
+            sys.exit(f"{name} is not in test/configs/configs.yml")
+        base = found[0]
+        if "rust_skip" in base and not base.get("rust_as_default"):
+            sys.exit(f"{name}: {base['rust_skip']}")
+        if "rust_skip" in base:
+            base = configs[0]
+
+    features = set(base["rust_features"].split(","))
+    cfgs = [c for c in base["rust_cfgs"].split(",") if c]
+    for name in defines:
+        option = options.get(name)
+        if option is None:
+            if name.split("_")[1] in ["CONFIG", "SYS"]:
+                sys.exit(f"{name} is not in test/configs/options.yml")
+            continue
+        add, remove, cfg = effect(option)
+        features = (features | set(add)) - set(remove)
+        cfgs += cfg
+    return features, cfgs, target_features + march, base.get("rust_hooks")
+
+
+def cargo(args, kind):
+    """Runs cargo and returns the file that it built."""
+    features, cfgs, target_features, hooks = translate(args.cflags)
+    # The assertions in debug.rs are those that MLKEM_DEBUG adds to C.
+    profile = "dev" if "-DMLKEM_DEBUG" in args.cflags else args.profile
+    levels = {"mlkem512", "mlkem768", "mlkem1024"}
+    if args.level:
+        features = (features - levels) | {f"mlkem{args.level}"}
+    if kind == "lib":
+        cmd = ["cargo", "build", "-p", "mlkem-native-capi"]
+        features = {f"mlkem-native-rs/{f}" for f in features}
+    else:
+        cmd = ["cargo", "test", "--no-run", "--lib", "-p", "mlkem-native-rs"]
+    cmd += ["--locked", "--profile", profile, "--no-default-features"]
+    cmd += ["--features", ",".join(sorted(features))]
+    cmd += ["--quiet", "--message-format=json-render-diagnostics"]
+    if args.target:
+        cmd += ["--target", args.target]
+
+    env = dict(os.environ)
+    flags = [env.get("RUSTFLAGS", "")] + [f"--cfg {c}" for c in cfgs]
+    if target_features:
+        flags.append("-Ctarget-feature=" + ",".join(f"+{f}" for f in target_features))
+    env["RUSTFLAGS"] = " ".join(f for f in flags if f)
+    # One directory for each level, as make builds them at the same time
+    env["CARGO_TARGET_DIR"] = str(
+        Path(args.build_dir).resolve() / (args.level or "all")
+    )
+    if hooks:
+        env["RUST_TEST_HOOKS"] = str(ROOT / hooks)
+    if args.target and kind == "unit":
+        linker = f"CARGO_TARGET_{args.target.upper().replace('-', '_')}_LINKER"
+        env.setdefault(linker, os.environ.get("CROSS_PREFIX", "") + "gcc")
+    if args.verbose:
+        print(f"RUSTFLAGS='{env['RUSTFLAGS']}'", " ".join(cmd), file=sys.stderr)
+
+    p = subprocess.run(
+        cmd, cwd=ROOT / "rust", env=env, stdout=subprocess.PIPE, text=True
+    )
+    if p.returncode != 0:
+        sys.exit(p.returncode)
+    for message in map(json.loads, p.stdout.splitlines()):
+        if message["reason"] != "compiler-artifact":
+            continue
+        if kind == "unit" and message["executable"]:
+            return message["executable"]
+        if kind == "lib" and "staticlib" in message["target"]["kind"]:
+            return next(f for f in message["filenames"] if f.endswith((".a", ".lib")))
+    sys.exit("cargo did not report the file that it built")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("kind", choices=["lib", "unit"])
+    parser.add_argument("--level", default="", help="512, 768, 1024; empty for all")
+    parser.add_argument("--profile", default="release")
+    parser.add_argument("--target", help="Rust target (default: the host)")
+    parser.add_argument("--build-dir", required=True)
+    parser.add_argument("-o", "--output", required=True)
+    parser.add_argument("-v", "--verbose", action="store_true")
+    parser.add_argument("cflags", nargs="*", metavar="CFLAG", help="after --")
+    args = parser.parse_args()
+
+    built = cargo(args, args.kind)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(built, output)
+
+
+if __name__ == "__main__":
+    main()

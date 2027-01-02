@@ -1,0 +1,26 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+[workspace]
+members = [
+    "mlkem-native-capi",
+    "mlkem-native-rs",
+]
+default-members = ["mlkem-native-rs"]
+# Resolve dependencies to versions that support `rust-version`.
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "Apache-2.0 OR ISC OR MIT"
+repository = "https://github.com/pq-code-package/mlkem-native"
+
+# The static library is `no_std`, which rules out unwinding. Tests ignore
+# this setting.
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"

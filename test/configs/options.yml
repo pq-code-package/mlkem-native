@@ -1,0 +1,296 @@
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+# How each option of mlkem/mlkem_native_config.h appears in the Rust
+# implementation, rust/mlkem-native-rs.
+#
+# The C header stays the source of the option names, their C documentation
+# and their defaults. scripts/autogen fails if the header and this file list
+# different options, and generates from this file:
+#
+# - the [features] and check-cfg tables of rust/mlkem-native-rs/Cargo.toml
+# - rust/mlkem-native-rs/src/config.rs
+# - the Rust half of test/configs/configs.json (from configs.yml)
+#
+# rust/scripts/build reads it to translate the flags of a C build.
+#
+# Classes:
+#
+#   feature  A Cargo feature. Cargo builds a crate once with the features
+#            of all its users combined, so a feature may only add things.
+#            C options that remove something become features with the
+#            opposite meaning (`inverted`).
+#   cfg      `--cfg <rust>` in RUSTFLAGS. For options that remove or weaken
+#            something: only whoever builds the final program can set it,
+#            not some crate in the dependency tree.
+#   hook     Code supplied by the user: a trait, or a symbol that a `cfg`
+#            switches on, for the same reason as above.
+#   c_only   No meaning in Rust.
+#   gap      Rust ought to have it, but does not.
+#
+# Fields:
+#
+#   rust       Name of the feature or cfg.
+#   inverted   The feature is on when the C option is unset.
+#   symbol     hook: the trait or symbol to implement.
+#   conflicts  Options that must not be set as well. autogen checks that
+#              mlkem/src/common.h has the same #error.
+#   disabled_by  Option that makes the C code ignore this one.
+#   default    on or off, only where the default differs from the C header.
+#              `reason` says why.
+#   todo       Mapping decided, but not implemented in Rust. autogen leaves
+#              the option out of the generated files.
+#   doc        Rust documentation.
+#   reason     Why the option has this class.
+
+options:
+  #
+  # Cargo features
+  #
+  - c: MLK_CONFIG_PARAMETER_SET
+    class: feature
+    rust: [mlkem512, mlkem768, mlkem1024]
+    default: on
+    doc: The parameter sets in the build.
+    reason: >-
+      C selects one per build and combines several builds; a Rust crate is
+      built once and holds any set of them. All are on by default, as in
+      rust-bind, whereas C has to pick one.
+  - c: MLK_CONFIG_NO_KEYPAIR_API
+    class: feature
+    rust: keygen
+    inverted: true
+    doc: Leave out key generation and the code only it needs.
+    reason: Leaves out functions that another crate may need.
+  - c: MLK_CONFIG_NO_ENCAPS_API
+    class: feature
+    rust: encapsulate
+    inverted: true
+    doc: Leave out encapsulation, `check_pk` and the code only they need.
+    reason: Leaves out functions that another crate may need.
+  - c: MLK_CONFIG_NO_DECAPS_API
+    class: feature
+    rust: decapsulate
+    inverted: true
+    doc: Leave out decapsulation, `check_sk` and the code only they need.
+    reason: Leaves out functions that another crate may need.
+  - c: MLK_CONFIG_NO_RANDOMIZED_API
+    class: feature
+    rust: randomized
+    inverted: true
+    default: off
+    doc: >-
+      Leave out the functions that draw their own randomness, from an external
+      `randombytes`, and keep only the deterministic ones.
+    reason: >-
+      Leaves out functions that another crate may need. Off by default: a
+      program without `randombytes` would not link.
+  - c: MLK_CONFIG_KEYGEN_PCT
+    class: feature
+    rust: pct
+    conflicts:
+      - MLK_CONFIG_NO_ENCAPS_API
+      - MLK_CONFIG_NO_DECAPS_API
+      - MLK_CONFIG_NO_RANDOMIZED_API
+    doc: >-
+      Run the Pairwise Consistency Test of FIPS 140-3 on every generated key
+      pair. This makes key generation much slower.
+    reason: >-
+      Adds a check. Turning it on for everyone costs time but weakens nothing,
+      and who needs it can rely on having it.
+  - c: MLK_CONFIG_USE_NATIVE_BACKEND_ARITH
+    class: feature
+    rust: native_backend_arith
+    disabled_by: MLK_CONFIG_NO_ASM
+    doc: Use the assembly for the arithmetic, if the target has any.
+    reason: >-
+      Adds faster code with the same results. Who must not run assembly sets
+      MLK_CONFIG_NO_ASM, which wins in both languages.
+  - c: MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202
+    class: feature
+    rust: native_backend_fips202
+    disabled_by: MLK_CONFIG_NO_ASM
+    doc: Use the assembly for Keccak-f1600, if the target has any.
+    reason: As for MLK_CONFIG_USE_NATIVE_BACKEND_ARITH.
+
+  #
+  # --cfg options
+  #
+  - c: MLK_CONFIG_NO_ASM
+    class: cfg
+    rust: mlkem_native_no_asm
+    doc: >-
+      Use neither the assembly backends nor inline assembly. Value barriers and
+      zeroization then use volatile accesses.
+    reason: Removes the assembly and weakens the value barriers.
+  - c: MLK_CONFIG_NO_ASM_VALUE_BARRIER
+    class: cfg
+    rust: mlkem_native_no_asm_value_barrier
+    doc: Use a volatile read instead of inline assembly for value barriers.
+    reason: Weakens the value barriers.
+  - c: MLK_CONFIG_SERIAL_FIPS202_ONLY
+    class: cfg
+    rust: mlkem_native_serial_fips202
+    doc: >-
+      Run one Keccak computation at a time, for hardware accelerators that hold
+      a single state.
+    reason: Removes the batched code and its speed.
+  - c: MLK_CONFIG_CT_TESTING_ENABLED
+    class: cfg
+    rust: mlkem_native_ct_testing
+    todo: true
+    doc: Mark secrets as undefined for valgrind.
+    reason: For tests only.
+  - c: MLK_CONFIG_KEYGEN_PCT_BREAKAGE_TEST
+    class: cfg
+    rust: mlkem_native_break_pct
+    symbol: mlkem_native_break_pct
+    todo: true
+    doc: >-
+      Let `mlkem_native_break_pct() -> bool` decide whether the Pairwise
+      Consistency Test fails.
+    reason: For tests only; breaks key generation.
+
+  #
+  # Hooks
+  #
+  - c: MLK_CONFIG_CUSTOM_ZEROIZE
+    class: hook
+    rust: mlkem_native_custom_zeroize
+    symbol: mlkem_native_zeroize
+    doc: >-
+      Zeroize with `mlkem_native_zeroize(ptr: *mut u8, len: usize)`, which the
+      program defines.
+    reason: Replaces security-relevant code, so only the final program may.
+  - c: MLK_CONFIG_CUSTOM_CAPABILITY_FUNC
+    class: hook
+    rust: mlkem_native_custom_capability
+    symbol: mlkem_native_check_capability
+    doc: >-
+      Ask `mlkem_native_check_capability(cap: SysCap) -> bool`, which the
+      program defines, whether the CPU has a feature that the assembly needs.
+      Otherwise, the target features of the build decide.
+    reason: >-
+      A wrong answer runs instructions that the CPU lacks, so only the final
+      program may decide.
+  - c: MLK_CONFIG_CUSTOM_RANDOMBYTES
+    class: hook
+    symbol: randombytes
+    reason: >-
+      The program defines the symbol `randombytes`, as it does in C without
+      this option. C needs the option for a function with another name or
+      signature; in Rust, the program wraps that function.
+  - c: MLK_CONFIG_FIPS202_CUSTOM_HEADER
+    class: hook
+    symbol: Fips202
+    todo: true
+    reason: A trait with the functions of fips202.h.
+  - c: MLK_CONFIG_FIPS202X4_CUSTOM_HEADER
+    class: hook
+    symbol: Fips202
+    todo: true
+    reason: The batched functions of the same trait.
+  - c: MLK_CONFIG_FIPS202_CAN_FAIL
+    class: hook
+    symbol: Fips202::Error
+    todo: true
+    reason: >-
+      The error type of the same trait. With `Infallible`, the compiler
+      removes the error paths, so Rust needs no option for it.
+  - c: MLK_CONFIG_ARITH_BACKEND_FILE
+    class: hook
+    symbol: native::custom
+    todo: true
+    reason: >-
+      C includes a header by name. In Rust, the backend is a module with the
+      functions of native/api.h, selected by target; replacing it from outside
+      needs a symbol for each function.
+  - c: MLK_CONFIG_FIPS202_BACKEND_FILE
+    class: hook
+    symbol: fips202::native::custom
+    todo: true
+    reason: As for MLK_CONFIG_ARITH_BACKEND_FILE.
+
+  #
+  # C only
+  #
+  - c: MLK_CONFIG_FILE
+    class: c_only
+    reason: Names the C config header; Cargo carries the Rust configuration.
+  - c: MLK_CONFIG_NAMESPACE_PREFIX
+    class: c_only
+    reason: >-
+      Rust mangles symbols with crate and version. Only the feature `capi`
+      needs the prefix, and reads it from the environment at build time.
+  - c: MLK_CONFIG_MULTILEVEL_BUILD
+    class: c_only
+    reason: Follows from the set of enabled parameter sets.
+  - c: MLK_CONFIG_MULTILEVEL_WITH_SHARED
+    class: c_only
+    reason: A crate holds the shared code once.
+  - c: MLK_CONFIG_MULTILEVEL_NO_SHARED
+    class: c_only
+    reason: A crate holds the shared code once.
+  - c: MLK_CONFIG_MONOBUILD_KEEP_SHARED_HEADERS
+    class: c_only
+    reason: Controls `#undef`; Rust has no preprocessor.
+  - c: MLK_CONFIG_EXTERNAL_API_QUALIFIER
+    class: c_only
+    reason: Visibility is part of the Rust source.
+  - c: MLK_CONFIG_INTERNAL_API_QUALIFIER
+    class: c_only
+    reason: Visibility is part of the Rust source.
+  - c: MLK_CONFIG_CONSTANTS_ONLY
+    class: c_only
+    reason: Rust constants need no build option; unused functions cost nothing.
+  - c: MLK_CONFIG_CUSTOM_MEMCPY
+    class: c_only
+    reason: >-
+      The compiler emits calls to memcpy itself; a program that wants another
+      one defines the symbol `memcpy`.
+  - c: MLK_CONFIG_CUSTOM_MEMSET
+    class: c_only
+    reason: As for MLK_CONFIG_CUSTOM_MEMCPY.
+
+  #
+  # Gaps
+  #
+  - c: MLK_CONFIG_CUSTOM_ALLOC_FREE
+    class: gap
+    reason: >-
+      The Rust code keeps its buffers on the stack, in `verify::Alloc`. That
+      type could call a hook, but stable Rust cannot build a value in place,
+      and the functions would have to report a failed allocation.
+  - c: MLK_CONFIG_CONTEXT_PARAMETER
+    class: gap
+    reason: >-
+      Only the custom allocator uses it. A Rust hook would carry its context in
+      `self`.
+  - c: MLK_CONFIG_CONTEXT_PARAMETER_TYPE
+    class: gap
+    reason: As for MLK_CONFIG_CONTEXT_PARAMETER.
+
+# Cargo features without a C option.
+rust_only:
+  - rust: capi
+    doc: Export the functions of mlkem_native.h; see src/capi.rs.
+    reason: C has this interface anyway.
+
+# --cfg options without a C option: they stand for the macros and target
+# checks of mlkem/src/sys.h. `c` is the C macro, if there is one.
+rust_only_cfgs:
+  - rust: mlkem_native_runtime_cpu_detect
+    reason: CPUID on x86_64; in C, the user supplies such a check.
+  - rust: mlkem_native_aarch64_fast_sha3
+    c: MLK_SYS_AARCH64_FAST_SHA3
+    reason: Describes the CPU; no compiler flag tells.
+  - rust: mlkem_native_aarch64_slow_barrel_shifter
+    c: MLK_SYS_AARCH64_SLOW_BARREL_SHIFTER
+    reason: Describes the CPU; no compiler flag tells.
+
+# Features of which at least one is needed. C has a default parameter set and
+# accepts a build without operations; in Rust, both are mistakes, as in
+# rust-bind.
+rust_one_of:
+  - [mlkem512, mlkem768, mlkem1024]
+  - [keygen, encapsulate, decapsulate]

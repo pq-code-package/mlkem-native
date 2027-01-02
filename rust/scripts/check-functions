@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Checks that each function of the portable C code in mlkem/src has a Rust
+function of the same name, without the prefix `mlk_`. The exceptions are
+below, with their reasons. An import `use .. as NAME` counts as well."""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+RUST = ROOT / "rust/mlkem-native-rs/src"
+
+CAST = "`as` is defined for all values in Rust"
+OPTBLOCKER = "part of `verify::barrier`"
+DEBUG = "`assert_bound` in debug.rs checks and panics itself"
+INIT = "the constructor of the context"
+RELEASE = "`Drop` of the context"
+C_ONLY = {
+    "cast_int16_to_uint16": CAST,
+    "cast_int32_to_uint16": CAST,
+    "cast_uint16_to_int16": CAST,
+    "ct_get_optblocker_i32": OPTBLOCKER,
+    "ct_get_optblocker_u32": OPTBLOCKER,
+    "ct_get_optblocker_u64": OPTBLOCKER,
+    "ct_get_optblocker_u8": OPTBLOCKER,
+    "debug_check_assert": DEBUG,
+    "debug_check_bounds": DEBUG,
+    "shake128_init": INIT,
+    "shake128_release": RELEASE,
+    "shake128x4_init": INIT,
+    "shake128x4_release": RELEASE,
+    "value_barrier_u32": "not used in C either",
+}
+
+
+def c_functions(text):
+    """The names of the functions that C code defines."""
+    text = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    text = re.sub(r"^\s*#(?:.*\\\n)*.*$", "", text, flags=re.MULTILINE)
+    # Shorten each `(..)` to `@()` and each `{..}` to `@{}`, from the inside
+    # out. A definition is then `mlk_f@()@{}`, perhaps with a contract between.
+    count = 1
+    while count:
+        text, count = re.subn(
+            r"(?<!@)([({])(?:[^(){}]|@[({][)}])*([)}])", r"@\1\2", text
+        )
+    return re.findall(r"\bmlk_(\w+)@\(\)\s*(?:__contract__@\(\)\s*)?@\{\}", text)
+
+
+def main():
+    c = {}
+    for pattern in ["*.[ch]", "fips202/*.[ch]"]:
+        for path in sorted((ROOT / "mlkem/src").glob(pattern)):
+            for name in c_functions(path.read_text()):
+                c[name] = path.relative_to(ROOT)
+    rust = set()
+    for path in RUST.rglob("*.rs"):
+        rust |= set(re.findall(r"\b(?:fn|as) (\w+)", path.read_text()))
+
+    errors = [
+        f"{path}: mlk_{name} has no counterpart in {RUST.relative_to(ROOT)}"
+        for name, path in c.items()
+        if name not in rust and name not in C_ONLY
+    ]
+    errors += [
+        f"{name} is an exception, but {'exists in Rust' if name in c else 'not in C'}"
+        for name in C_ONLY
+        if name in rust or name not in c
+    ]
+    if len(c) < 100:
+        errors.append(f"found only {len(c)} functions in mlkem/src")
+    if errors:
+        sys.exit(
+            "\n".join(errors)
+            + "\nAdd the function to the Rust code, or a reason to rust/scripts/check-functions."
+        )
+
+
+if __name__ == "__main__":
+    main()

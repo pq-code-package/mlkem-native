@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+# Copyright (c) The mlkem-native project authors
+# SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
+
+"""Builds C and Rust from the same entries of test/configs/configs.json and
+compares them: which options are set, which assembly is selected, which
+functions of mlkem_native.h exist, and whether there is code for batched
+Keccak. In Rust, the library must also call each hook of the configuration. The preprocessor, the example show_config, build.rs and `nm` tell. Rust
+is built without optimization, so that no function is missing because it was
+inlined. Each configuration is built without assembly, and with the assembly
+for each CPU below that has the architecture of the host."""
+
+import argparse
+import json
+import os
+import platform
+import re
+import shlex
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+CC = os.environ.get("CC", "gcc")
+API = "keypair keypair_derand enc enc_derand check_pk dec check_sk".split()
+# The C options for the assembly, and the matching Cargo features
+NATIVE = {
+    "MLK_CONFIG_USE_NATIVE_BACKEND_ARITH": "native_backend_arith",
+    "MLK_CONFIG_USE_NATIVE_BACKEND_FIPS202": "native_backend_fips202",
+}
+# CPUs to select assembly for: the flags for C, and the target features and
+# --cfg options for Rust
+SHA3 = "-march=armv8.4-a+sha3"
+CPUS = {
+    "x86_64": {
+        "avx2": ("-mavx2 -mbmi -mbmi2", "+avx2,+bmi1,+bmi2", ""),
+        "avx512": (
+            "-mavx2 -mbmi -mbmi2 -mavx512f -mavx512vl -mavx512dq",
+            "+avx2,+bmi1,+bmi2,+avx512f,+avx512vl,+avx512dq",
+            "",
+        ),
+    },
+    "aarch64": {
+        "neon": ("", "+neon", ""),
+        "slow-shifter": (
+            "-DMLK_SYS_AARCH64_SLOW_BARREL_SHIFTER",
+            "+neon",
+            "mlkem_native_aarch64_slow_barrel_shifter",
+        ),
+        "sha3": (SHA3, "+neon,+sha3", ""),
+        "fast-sha3": (
+            f"{SHA3} -DMLK_SYS_AARCH64_FAST_SHA3",
+            "+neon,+sha3",
+            "mlkem_native_aarch64_fast_sha3",
+        ),
+    },
+}
+# The macros that select assembly; build.rs sets them in lower case.
+BACKEND = r"MLK_(?:ARITH_BACKEND|FIPS202_\w+_NEED)_\w+"
+
+
+def run(cmd, **kwargs):
+    p = subprocess.run(cmd, capture_output=True, text=True, **kwargs)
+    if p.returncode != 0:
+        sys.exit(f"{shlex.join(cmd)} failed:\n{p.stderr}")
+    return p.stdout
+
+
+HOST = re.search(r"^host: (.*)$", run(["rustc", "-vV"]), re.M).group(1)
+
+
+def symbols(library):
+    """The API functions in a library for each parameter set, and whether it
+    has the four-fold Keccak. Rust mangles the name of the latter."""
+    out = run(["nm", library])
+    api = re.findall(r" T _?PQCP_MLKEM_NATIVE_MLKEM(\d+)_(\w+)$", out, re.M)
+    return {
+        "api": {(int(level), name) for level, name in api if name in API},
+        "batched": "keccakf1600x4_permute" in out,
+        "undefined": set(re.findall(r" U _?(\w+)$", out, re.M)),
+    }
+
+
+def build_c(config, level, cpu):
+    flags = ["-std=c11", "-D_GNU_SOURCE", "-Imlkem", *shlex.split(config["c_flags"])]
+    if cpu:
+        flags += [f"-D{option}" for option in NATIVE] + cpu[0].split()
+    if "-DMLK_CONFIG_PARAMETER_SET" not in config["c_flags"]:
+        flags.append(f"-DMLK_CONFIG_PARAMETER_SET={level}")
+    macros = run([CC, *flags, "-dM", "-E", "mlkem/src/common.h"], cwd=ROOT)
+    with tempfile.TemporaryDirectory() as tmp:
+        obj = f"{tmp}/mlkem_native.o"
+        run([CC, *flags, "-c", "mlkem/mlkem_native.c", "-o", obj], cwd=ROOT)
+        return {
+            "options": set(re.findall(r"^#define (MLK_\w+)", macros, re.M)),
+            "assembly": set(re.findall(rf"^#define ({BACKEND})", macros, re.M)),
+            **symbols(obj),
+        }
+
+
+def build_rust(config, cpu, tmp):
+    # `capi` gives the functions their C names.
+    features = config["rust_features"].split(",") + ["capi"]
+    cfgs = [c for c in config["rust_cfgs"].split(",") if c]
+    if cpu:
+        features += NATIVE.values()
+        cfgs += cpu[2].split()
+    rustflags = " ".join(f"--cfg {c}" for c in cfgs)
+    env = dict(os.environ, CARGO_TARGET_DIR=tmp, RUSTFLAGS=rustflags)
+    if "rust_hooks" in config:
+        env["RUST_TEST_HOOKS"] = str(ROOT / config["rust_hooks"])
+    # With --target, RUSTFLAGS don't apply to build.rs, which runs on the host.
+    flags = ["--quiet", "--locked", "-p", "mlkem-native-rs", "--target", HOST]
+    flags += ["--no-default-features", "--features", ",".join(features)]
+    # This one runs, so it must not use instructions that the host may lack.
+    show = ["cargo", "run", *flags, "--example", "show_config"]
+    out = [line.split() for line in run(show, cwd=ROOT / "rust", env=env).splitlines()]
+    if cpu:
+        env["RUSTFLAGS"] += f" -Ctarget-feature={cpu[1]}"
+    build = ["cargo", "build", *flags, "--message-format=json"]
+    messages = run(build, cwd=ROOT / "rust", env=env).splitlines()
+    selected = [
+        cfg.upper()
+        for m in map(json.loads, messages)
+        if m["reason"] == "build-script-executed"
+        for cfg in m["cfgs"]
+    ]
+    return {
+        "levels": [int(o[1]) for o in out if o[0] == "level"],
+        "known": {o[1] for o in out if o[0] == "option"},
+        "options": {o[1] for o in out if o[0] == "option" and o[2] == "1"},
+        "assembly": {c for c in selected if re.fullmatch(BACKEND, c)},
+        **symbols(f"{tmp}/{HOST}/debug/libmlkem_native_rs.rlib"),
+    }
+
+
+def check(config, name, cpu):
+    """Compares one configuration for one CPU. Returns the report and whether it matches."""
+    problems = []
+    with tempfile.TemporaryDirectory() as tmp:
+        rust = build_rust(config, cpu, tmp)
+    if rust["levels"] != config["parameter_sets"]:
+        problems.append(f"parameter sets {rust['levels']}")
+    if cpu and not rust["assembly"] and "MLK_CONFIG_NO_ASM" not in rust["options"]:
+        problems.append("no assembly selected")
+    if "rust_hooks" in config:
+        source = (ROOT / config["rust_hooks"]).read_text()
+        hooks = set(re.findall(r"fn (mlkem_native_\w+)", source))
+        if not cpu:  # Only the assembly depends on the CPU.
+            hooks.discard("mlkem_native_check_capability")
+        for hook in sorted(hooks - rust["undefined"]):
+            problems.append(f"{hook} is not called")
+    for level in config["parameter_sets"]:
+        c = build_c(config, level, cpu)
+        c["options"] &= rust["known"]
+        own = {**rust, "api": {a for a in rust["api"] if a[0] == level}}
+        for key in ["options", "assembly", "api", "batched"]:
+            if c[key] != own[key]:
+                problems.append(f"{level}: {key}: C {c[key]}, Rust {own[key]}")
+    on = " ".join(sorted(o.split("_", 2)[2] for o in rust["options"]))
+    title = f"{config['name']}{f' +{name}' if name else ''}"
+    lines = [f"{'FAIL' if problems else 'ok  '} {title:<28} {on or '-'}"]
+    return "\n     ".join(lines + problems), not problems
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("names", nargs="*", help="configurations (default: all)")
+    parser.add_argument("-j", "--jobs", type=int, default=min(8, os.cpu_count() or 1))
+    args = parser.parse_args()
+
+    machine = platform.machine().replace("arm64", "aarch64")
+    cpus = {"": None, **CPUS.get(machine, {})}
+    jobs = []
+    configs = json.loads((ROOT / "test/configs/configs.json").read_text())
+    if unknown := set(args.names) - {config["name"] for config in configs}:
+        sys.exit(f"no configuration {', '.join(sorted(unknown))}")
+    for config in configs:
+        if args.names and config["name"] not in args.names:
+            continue
+        if "rust_skip" in config:
+            print(f"skip {config['name']}: {config['rust_skip']}")
+            continue
+        jobs += [(config, name, cpu) for name, cpu in cpus.items()]
+    with ThreadPoolExecutor(args.jobs) as pool:
+        ok = True
+        for report, matches in pool.map(lambda job: check(*job), jobs):
+            print(report)
+            ok &= matches
+    sys.exit(not ok)
+
+
+if __name__ == "__main__":
+    main()

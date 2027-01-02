@@ -1,11 +1,91 @@
 # Copyright (c) The mlkem-native project authors
 # SPDX-License-Identifier: Apache-2.0 OR ISC OR MIT
 
-# Metadata for test configuration files
-# Each entry describes how a test config differs from mlkem/mlkem_native_config.h
+# Metadata for test configurations
+#
+# Each entry describes how a configuration differs from
+# mlkem/mlkem_native_config.h. From one entry, scripts/autogen derives
+#
+# - if it has a `path`, the C config header;
+# - if it has a `name`, an entry of test/configs/configs.json, with the
+#   compiler flags for C and the Cargo features and --cfg options for Rust;
+#   options.yml maps the former to the latter. The names are those of
+#   .github/actions/config-variations.
+#
+# An option with C code in `content` has the Rust code for the same purpose
+# in `rust`. Without it, the configuration is tested for C only.
 
 configs:
-  - path: test/configs/no_asm_config.h
+  # Without a config header, the options go on the compiler command line.
+  - name: default
+    description: "The defaults of the C header, with all parameter sets"
+    defines: {}
+
+  - name: mlkem512
+    description: "ML-KEM-512 only"
+    defines:
+      MLK_CONFIG_PARAMETER_SET: 512
+
+  - name: mlkem768
+    description: "ML-KEM-768 only"
+    defines:
+      MLK_CONFIG_PARAMETER_SET: 768
+
+  - name: mlkem1024
+    description: "ML-KEM-1024 only"
+    defines:
+      MLK_CONFIG_PARAMETER_SET: 1024
+
+  - name: pct-enabled
+    description: "Pairwise consistency test in key generation"
+    defines:
+      MLK_CONFIG_KEYGEN_PCT: true
+
+  - name: serial-fips202
+    description: "No batched Keccak"
+    defines:
+      MLK_CONFIG_SERIAL_FIPS202_ONLY: true
+
+  - name: keygen-only
+    description: "Key generation only"
+    defines:
+      MLK_CONFIG_NO_ENCAPS_API: true
+      MLK_CONFIG_NO_DECAPS_API: true
+
+  - name: encaps-only
+    description: "Encapsulation only"
+    defines:
+      MLK_CONFIG_NO_KEYPAIR_API: true
+      MLK_CONFIG_NO_DECAPS_API: true
+
+  - name: decaps-only
+    description: "Decapsulation only"
+    defines:
+      MLK_CONFIG_NO_KEYPAIR_API: true
+      MLK_CONFIG_NO_ENCAPS_API: true
+
+  - name: keygen-encaps
+    description: "No decapsulation"
+    defines:
+      MLK_CONFIG_NO_DECAPS_API: true
+
+  - name: keygen-decaps
+    description: "No encapsulation"
+    defines:
+      MLK_CONFIG_NO_ENCAPS_API: true
+
+  - name: encaps-decaps
+    description: "No key generation"
+    defines:
+      MLK_CONFIG_NO_KEYPAIR_API: true
+
+  - name: no-randomized
+    description: "Deterministic API only"
+    defines:
+      MLK_CONFIG_NO_RANDOMIZED_API: true
+
+  - name: no-asm
+    path: test/configs/no_asm_config.h
     description: "Test configuration with no assembly code"
     defines:
       MLK_CONFIG_NO_ASM: true
@@ -21,8 +101,22 @@ configs:
             explicit_bzero(ptr, len);
           }
           #endif /* !__ASSEMBLER__ */
+        rust: |
+          /// Overwrites `len` bytes at `ptr` with zeros.
+          ///
+          /// # Safety
+          ///
+          /// `ptr` must be valid for writes of `len` bytes.
+          #[no_mangle]
+          unsafe extern "Rust" fn mlkem_native_zeroize(ptr: *mut u8, len: usize) {
+              for i in 0..len {
+                  // SAFETY: `i < len`, and the caller vouches for `len` bytes.
+                  unsafe { ptr.add(i).write_volatile(0) };
+              }
+          }
 
-  - path: test/configs/custom_randombytes_config.h
+  - name: custom-randombytes
+    path: test/configs/custom_randombytes_config.h
     description: "Test configuration with custom randombytes"
     defines:
       MLK_CONFIG_CUSTOM_RANDOMBYTES:
@@ -38,7 +132,8 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
 
-  - path: test/configs/custom_zeroize_config.h
+  - name: custom-zeroize
+    path: test/configs/custom_zeroize_config.h
     description: "Test configuration with custom zeroize"
     defines:
       MLK_CONFIG_CUSTOM_ZEROIZE:
@@ -53,8 +148,22 @@ configs:
             explicit_bzero(ptr, len);
           }
           #endif /* !__ASSEMBLER__ */
+        rust: |
+          /// Overwrites `len` bytes at `ptr` with zeros.
+          ///
+          /// # Safety
+          ///
+          /// `ptr` must be valid for writes of `len` bytes.
+          #[no_mangle]
+          unsafe extern "Rust" fn mlkem_native_zeroize(ptr: *mut u8, len: usize) {
+              for i in 0..len {
+                  // SAFETY: `i < len`, and the caller vouches for `len` bytes.
+                  unsafe { ptr.add(i).write_volatile(0) };
+              }
+          }
 
-  - path: test/configs/custom_memcpy_config.h
+  - name: custom-memcpy
+    path: test/configs/custom_memcpy_config.h
     description: "Test configuration with custom memcpy"
     defines:
       MLK_CONFIG_CUSTOM_MEMCPY:
@@ -77,7 +186,8 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
 
-  - path: test/configs/custom_memset_config.h
+  - name: custom-memset
+    path: test/configs/custom_memset_config.h
     description: "Test configuration with custom memset"
     defines:
       MLK_CONFIG_CUSTOM_MEMSET:
@@ -99,7 +209,8 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
 
-  - path: test/configs/custom_stdlib_config.h
+  - name: custom-stdlib
+    path: test/configs/custom_stdlib_config.h
     description: "Test configuration with custom stdlib functions"
     defines:
       MLK_CONFIG_CUSTOM_MEMCPY:
@@ -140,7 +251,8 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
 
-  - path: test/configs/break_pct_config.h
+  - name: pct-enabled-broken
+    path: test/configs/break_pct_config.h
     description: "Test configuration for PCT breakage testing"
     defines:
       MLK_CONFIG_KEYGEN_PCT: true
@@ -159,7 +271,8 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
 
-  - path: test/configs/custom_native_capability_config_0.h
+  - name: native-cap-OFF
+    path: test/configs/custom_native_capability_config_0.h
     description: "Test configuration with custom capability function returning 0"
     defines:
       MLK_CONFIG_CUSTOM_CAPABILITY_FUNC:
@@ -175,8 +288,15 @@ configs:
             return 0;
           }
           #endif /* !__ASSEMBLER__ */
+        rust: |
+          /// Claims no CPU feature.
+          #[no_mangle]
+          extern "Rust" fn mlkem_native_check_capability(_cap: SysCap) -> bool {
+              false
+          }
 
-  - path: test/configs/custom_native_capability_config_1.h
+  - name: native-cap-ON
+    path: test/configs/custom_native_capability_config_1.h
     description: "Test configuration with custom capability function returning 1"
     defines:
       MLK_CONFIG_CUSTOM_CAPABILITY_FUNC:
@@ -191,8 +311,15 @@ configs:
             return 1;
           }
           #endif /* !__ASSEMBLER__ */
+        rust: |
+          /// Claims every CPU feature.
+          #[no_mangle]
+          extern "Rust" fn mlkem_native_check_capability(_cap: SysCap) -> bool {
+              true
+          }
 
-  - path: test/configs/custom_native_capability_config_CPUID.h
+  - name: native-cap-CPUID
+    path: test/configs/custom_native_capability_config_CPUID.h
     description: "Test configuration with CPUID/XGETBV-based AVX2 and AVX-512 capability detection"
     defines:
       MLK_CONFIG_CUSTOM_CAPABILITY_FUNC:
@@ -270,7 +397,8 @@ configs:
           }
           #endif /* !__ASSEMBLER__ */
 
-  - path: test/configs/custom_native_capability_config_ID_AA64PFR1_EL1.h
+  - name: native-cap-ID_AA64PFR1_EL1
+    path: test/configs/custom_native_capability_config_ID_AA64PFR1_EL1.h
     description: "Test configuration with ARM system register capability detection"
     defines:
       MLK_CONFIG_CUSTOM_CAPABILITY_FUNC:
@@ -428,7 +556,8 @@ configs:
       MLK_CONFIG_FILE:
         comment: "/* No need to set this -- we _are_ already in a custom config */"
 
-  - path: test/configs/custom_heap_alloc_config.h
+  - name: custom-alloc-heap
+    path: test/configs/custom_heap_alloc_config.h
     description: "Test configuration with heap-based allocation"
     defines:
       MLK_CONFIG_CUSTOM_ALLOC_FREE:

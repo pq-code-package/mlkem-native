@@ -1,0 +1,271 @@
+[
+  {
+    "name": "default",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "mlkem512",
+    "parameter_sets": [
+      512
+    ],
+    "c_flags": "-DMLK_CONFIG_PARAMETER_SET=512",
+    "rust_features": "mlkem512,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "mlkem768",
+    "parameter_sets": [
+      768
+    ],
+    "c_flags": "-DMLK_CONFIG_PARAMETER_SET=768",
+    "rust_features": "mlkem768,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "mlkem1024",
+    "parameter_sets": [
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_PARAMETER_SET=1024",
+    "rust_features": "mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "pct-enabled",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_KEYGEN_PCT",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized,pct",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "serial-fips202",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_SERIAL_FIPS202_ONLY",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": "mlkem_native_serial_fips202"
+  },
+  {
+    "name": "keygen-only",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_NO_ENCAPS_API -DMLK_CONFIG_NO_DECAPS_API",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "encaps-only",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_NO_KEYPAIR_API -DMLK_CONFIG_NO_DECAPS_API",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,encapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "decaps-only",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_NO_KEYPAIR_API -DMLK_CONFIG_NO_ENCAPS_API",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "keygen-encaps",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_NO_DECAPS_API",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "keygen-decaps",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_NO_ENCAPS_API",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "encaps-decaps",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_NO_KEYPAIR_API",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,encapsulate,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "no-randomized",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-DMLK_CONFIG_NO_RANDOMIZED_API",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "no-asm",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/no_asm_config.h\\\"",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": "mlkem_native_no_asm,mlkem_native_custom_zeroize",
+    "rust_hooks": "test/configs/no_asm_config.rs"
+  },
+  {
+    "name": "custom-randombytes",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_randombytes_config.h\\\"",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": ""
+  },
+  {
+    "name": "custom-zeroize",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_zeroize_config.h\\\"",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": "mlkem_native_custom_zeroize",
+    "rust_hooks": "test/configs/custom_zeroize_config.rs"
+  },
+  {
+    "name": "custom-memcpy",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_memcpy_config.h\\\"",
+    "rust_skip": "the same as the default configuration in Rust",
+    "rust_as_default": true
+  },
+  {
+    "name": "custom-memset",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_memset_config.h\\\"",
+    "rust_skip": "the same as the default configuration in Rust",
+    "rust_as_default": true
+  },
+  {
+    "name": "custom-stdlib",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_stdlib_config.h\\\"",
+    "rust_skip": "the same as the default configuration in Rust",
+    "rust_as_default": true
+  },
+  {
+    "name": "pct-enabled-broken",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/break_pct_config.h\\\"",
+    "rust_skip": "Rust does not implement MLK_CONFIG_KEYGEN_PCT_BREAKAGE_TEST"
+  },
+  {
+    "name": "native-cap-OFF",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_native_capability_config_0.h\\\"",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": "mlkem_native_custom_capability",
+    "rust_hooks": "test/configs/custom_native_capability_config_0.rs"
+  },
+  {
+    "name": "native-cap-ON",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_native_capability_config_1.h\\\"",
+    "rust_features": "mlkem512,mlkem768,mlkem1024,keygen,encapsulate,decapsulate,randomized",
+    "rust_cfgs": "mlkem_native_custom_capability",
+    "rust_hooks": "test/configs/custom_native_capability_config_1.rs"
+  },
+  {
+    "name": "native-cap-CPUID",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_native_capability_config_CPUID.h\\\"",
+    "rust_skip": "no Rust code for MLK_CONFIG_CUSTOM_CAPABILITY_FUNC"
+  },
+  {
+    "name": "native-cap-ID_AA64PFR1_EL1",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_native_capability_config_ID_AA64PFR1_EL1.h\\\"",
+    "rust_skip": "no Rust code for MLK_CONFIG_CUSTOM_CAPABILITY_FUNC"
+  },
+  {
+    "name": "custom-alloc-heap",
+    "parameter_sets": [
+      512,
+      768,
+      1024
+    ],
+    "c_flags": "-Itest -DMLK_CONFIG_FILE=\\\"configs/custom_heap_alloc_config.h\\\"",
+    "rust_skip": "Rust does not implement MLK_CONFIG_CUSTOM_ALLOC_FREE"
+  }
+]
