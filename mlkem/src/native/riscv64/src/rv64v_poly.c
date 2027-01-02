@@ -28,6 +28,7 @@
 /* check-magic: 1441 == pow(2,32-7,MLKEM_Q) */
 #define MLK_RVV_MONT_NR 1441
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE vint16m1_t fq_redc(vint16m1_t rh, vint16m1_t rl, size_t vl)
 {
   vint16m1_t t;
@@ -41,6 +42,7 @@ static MLK_INLINE vint16m1_t fq_redc(vint16m1_t rh, vint16m1_t rl, size_t vl)
 
 /* Narrowing reduction */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE vint16m1_t fq_redc2(vint32m2_t z, size_t vl)
 {
   vint16m1_t t;
@@ -56,6 +58,7 @@ static MLK_INLINE vint16m1_t fq_redc2(vint32m2_t z, size_t vl)
 
 /* Narrowing Barrett */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE vint16m1_t fq_barrett(vint16m1_t a, size_t vl)
 {
   vint16m1_t t;
@@ -81,6 +84,7 @@ static MLK_INLINE vint16m1_t fq_barrett(vint16m1_t a, size_t vl)
  * (mlk_ct_cmask_neg_i16, verify.h) and AArch64
  * (mlkem_poly_reduce_aarch64_asm.S) implementations. */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE vint16m1_t fq_cadd(vint16m1_t rx, size_t vl)
 {
   vint16m1_t m;
@@ -93,6 +97,7 @@ static MLK_INLINE vint16m1_t fq_cadd(vint16m1_t rx, size_t vl)
 
 /* Montgomery multiply: vector-vector  */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE vint16m1_t fq_mul_vv(vint16m1_t rx, vint16m1_t ry, size_t vl)
 {
   vint16m1_t rl, rh;
@@ -104,6 +109,7 @@ static MLK_INLINE vint16m1_t fq_mul_vv(vint16m1_t rx, vint16m1_t ry, size_t vl)
 
 /* Montgomery multiply: vector-scalar  */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE vint16m1_t fq_mul_vx(vint16m1_t rx, int16_t ry, size_t vl)
 {
   vint16m1_t rl, rh;
@@ -115,6 +121,7 @@ static MLK_INLINE vint16m1_t fq_mul_vx(vint16m1_t rx, int16_t ry, size_t vl)
 
 /* full normalization  */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static MLK_INLINE vint16m1_t fq_mulq_vx(vint16m1_t rx, int16_t ry, size_t vl)
 {
   vint16m1_t result;
@@ -127,6 +134,7 @@ static MLK_INLINE vint16m1_t fq_mulq_vx(vint16m1_t rx, int16_t ry, size_t vl)
 
 /* create a permutation for swapping index bits a and b, a < b */
 
+MLK_MUST_CHECK_RETURN_VALUE
 static vuint16m2_t bitswap_perm(unsigned a, unsigned b, size_t vl)
 {
   const vuint16m2_t v2id = __riscv_vid_v_u16m2(vl);
@@ -176,6 +184,7 @@ static vuint16m2_t bitswap_perm(unsigned a, unsigned b, size_t vl)
     mlk_assert_abs_bound_int16m1(u1, vl, (layer + 1) * MLKEM_Q); \
   }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static vint16m2_t mlk_rv64v_ntt2(vint16m2_t vp, vint16m1_t cz)
 {
   size_t vl = 16; /* We work with 256-bit vectors of 16x16-bit elements */
@@ -341,6 +350,7 @@ void mlk_rv64v_poly_ntt(int16_t *r)
     u1 = fq_mul_vv(ut, uc, vl);                \
   }
 
+MLK_MUST_CHECK_RETURN_VALUE
 static vint16m2_t mlk_rv64v_intt2(vint16m2_t vp, vint16m1_t cz)
 {
   size_t vl = 16; /* We work with 256-bit vectors of 16x16-bit elements */

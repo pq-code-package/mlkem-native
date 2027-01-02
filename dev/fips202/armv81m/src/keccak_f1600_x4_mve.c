@@ -18,6 +18,7 @@
  */
 #define mlk_keccak_f1600_x4_native_impl \
   MLK_NAMESPACE(keccak_f1600_x4_native_impl)
+MLK_MUST_CHECK_RETURN_VALUE
 int mlk_keccak_f1600_x4_native_impl(uint64_t *state)
 {
   MLK_ALIGN uint64_t state_tmp[100];

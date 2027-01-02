@@ -383,6 +383,22 @@ gh_group_start "Check contracts"
 check-contracts
 gh_group_end
 
+check-return-values()
+{
+  if python3 "$ROOT"/scripts/check-return-values >/dev/null; then
+    info "Check return values"
+    gh_summary_success "Check return values"
+  else
+    error "Check return values"
+    gh_summary_failure "Check return values"
+    SUCCESS=false
+  fi
+}
+
+gh_group_start "Check return values"
+check-return-values
+gh_group_end
+
 check-hol-light-imports()
 {
   if python3 "$ROOT"/proofs/hol_light/scripts/deps check; then

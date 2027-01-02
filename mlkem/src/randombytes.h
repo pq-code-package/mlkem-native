@@ -26,6 +26,7 @@
  * @retval 0     Success.
  * @retval other Failure; top-level APIs propagate this as MLK_ERR_RNG_FAIL.
  */
+MLK_MUST_CHECK_RETURN_VALUE
 int randombytes(uint8_t *out, size_t outlen);
 
 /**
