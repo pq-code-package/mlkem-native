@@ -42,7 +42,7 @@
 
 #include "hal.h"
 
-#if defined(__ZEPHYR__)
+#if defined(ZEPHYR_CYCLES)
 
 /* Zephyr: use the kernel cycle counter. */
 #include <zephyr/kernel.h>
@@ -409,10 +409,10 @@ uint64_t get_cyclecounter(void)
   return g_counters[2];
 }
 
-#else /* !__ZEPHYR__ && !PMU_CYCLES && !PERF_CYCLES && MAC_CYCLES */
+#else /* !ZEPHYR_CYCLES && !PMU_CYCLES && !PERF_CYCLES && MAC_CYCLES */
 
 void enable_cyclecounter(void) { return; }
 void disable_cyclecounter(void) { return; }
 uint64_t get_cyclecounter(void) { return (0); }
 
-#endif /* !__ZEPHYR__ && !PMU_CYCLES && !PERF_CYCLES && !MAC_CYCLES */
+#endif /* !ZEPHYR_CYCLES && !PMU_CYCLES && !PERF_CYCLES && !MAC_CYCLES */

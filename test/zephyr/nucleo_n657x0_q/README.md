@@ -59,8 +59,8 @@ Known exceptions:
 Benchmark targets remain explicit and require the usual `CYCLES` setting:
 
 ```sh
-make run_bench_512 CYCLES=NO EXTRA_MAKEFILE=test/zephyr/platform.mk ZEPHYR_TARGET=nucleo-n657x0-q
-make run_bench_components_512 CYCLES=NO EXTRA_MAKEFILE=test/zephyr/platform.mk ZEPHYR_TARGET=nucleo-n657x0-q
+make run_bench_512 CYCLES=ZEPHYR EXTRA_MAKEFILE=test/zephyr/platform.mk ZEPHYR_TARGET=nucleo-n657x0-q
+make run_bench_components_512 CYCLES=ZEPHYR EXTRA_MAKEFILE=test/zephyr/platform.mk ZEPHYR_TARGET=nucleo-n657x0-q
 ```
 
 Useful environment variables:

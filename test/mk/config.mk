@@ -75,6 +75,10 @@ ifeq ($(CYCLES),MAC)
 	CFLAGS += -DMAC_CYCLES
 endif
 
+ifeq ($(CYCLES),ZEPHYR)
+	CFLAGS += -DZEPHYR_CYCLES
+endif
+
 ##############################
 # Include retained variables #
 ##############################
